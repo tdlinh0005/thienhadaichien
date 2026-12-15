@@ -4,6 +4,7 @@
 'use strict';
 (function () {
   var G = window.G, U = window.U, APP = window.APP;
+  G.CHO_SOLO = true;
   var KEY = 'thdc_save_v6', KEY_CU = ['thdc_save_v5', 'thdc_save_v4', 'thdc_save_v3'];
   var ST = null;
   var LOI_NAP = '';

@@ -795,6 +795,11 @@ G.baoTri = function (st) {
     return;
   }
   bt.cycle = Math.max(0, Math.floor(Number(bt.cycle) || 0)) + 1;
+  if (st.nganHang && st.nganHang.laiLuc >= 1) {
+    var lai = Math.floor(st.nganHang.laiLuc);
+    st.nganHang.soDu += lai;
+    st.nganHang.laiLuc -= lai;
+  }
   var tinhPhi = G.phiBaoTriNhip(st);
   var noCu = Math.max(0, Number(bt.arrearsGalana) || 0);
   var can = noCu + tinhPhi.phi;
@@ -1238,6 +1243,22 @@ function nextTimelineCandidate(st, ownerAccountId, options, localOnly) {
   ownerAccountId = ownerFrom(st, ownerAccountId);
   var best = null, i;
   var nextNhip = st.baoTri ? st.baoTri.nextAt : st.nextMaint;
+  var giaoLuc = Infinity;
+  for (var planet of st.planets) {
+    for (var hang of planet.giaoHang || []) {
+      if (finiteDue(hang.xongAt)) giaoLuc = Math.min(giaoLuc, hang.xongAt);
+    }
+  }
+  if (isFinite(giaoLuc)) best = candidate('LOCAL_EVENT', giaoLuc, 0, 0,
+    'market-delivery', null, function () { G.nhanHangCho(st, st.now); });
+  if (st.dauTuST && st.dauTuST.von > 0 && finiteDue(st.dauTuST.ketThucAt))
+    best = betterCandidate(candidate('LOCAL_EVENT', st.dauTuST.ketThucAt, 0, 1,
+      'market-investment', null, function () { G.daoHanST(st); }), best);
+  if (G.CHO_SOLO && st.choDon && st.choDon.length) {
+    var muaLuc = Math.min.apply(null, st.choDon.map(G.nhipMuaNPC));
+    if (finiteDue(muaLuc)) best = betterCandidate(candidate('LOCAL_EVENT', muaLuc, 0, 2,
+      'market-npc', null, function () { G.tickCho(st, st.now); }), best);
+  }
   if (finiteDue(nextNhip)) best = betterCandidate(candidate('LOCAL_EVENT', nextNhip, 1, 0,
     'maintenance', null, function () { G.baoTri(st); }), best);
   for (i = 0; i < st.planets.length; i++) {
@@ -1368,6 +1389,10 @@ function validateOptions(st, options, localOnly) {
 function advancePassive(st, targetS) {
   if (targetS <= st.lastTick) { st.now = st.lastTick; return; }
   var dt = targetS - st.lastTick;
+  if (st.nganHang && st.nganHang.soDu > 0 && !G.MO_PHONG_NHE) {
+    var bank = st.nganHang;
+    bank.laiLuc += bank.soDu * G.laiNganHangGio(bank.soDu) * dt / 3600;
+  }
   for (var i = 0; i < st.planets.length; i++) {
     G.sanXuat(st, st.planets[i], dt);
     G.chayXuong(st, st.planets[i], dt);

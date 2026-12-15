@@ -318,10 +318,38 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     return json(res, 200, g);
   }
 
+  if (duong === '/api/cho' && req.method === 'GET') {
+    var loaiCho = truyVan.get('loai');
+    if (!['sieuthi', 'tudo'].includes(loaiCho)) return json(res, 400, { loi: 'Loại chợ không hợp lệ.' });
+    await self.markLastSeen(p);
+    return json(res, 200, self.tg.choDS(loaiCho));
+  }
+
+  if (req.method === 'POST' && ['/api/cho', '/api/cho/mua', '/api/cho/huy'].includes(duong)) {
+    var don = await docBodyDaXacThuc();
+    if (duong === '/api/cho' && !['sieuthi', 'tudo'].includes(don.loai))
+      return json(res, 400, { loi: 'Loại chợ không hợp lệ.' });
+    var maDon = Number(don.choId);
+    if (duong !== '/api/cho' && (!Number.isSafeInteger(maDon) || maDon <= 0))
+      return json(res, 400, { loi: 'Mã đơn không hợp lệ.' });
+    if (duong !== '/api/cho/huy' && (!Number.isSafeInteger(don.so) || don.so <= 0))
+      return json(res, 400, { loi: 'Số lượng không hợp lệ.' });
+    await self.markLastSeen(p);
+    var loiCho = await self.commandFor(p, 'market', function () {
+      if (duong === '/api/cho/mua') return self.tg.choMua(p.tk, maDon, don.so, don.pi);
+      if (duong === '/api/cho/huy') return self.tg.choHuy(p.tk, maDon);
+      return self.tg.choDangBan(p.tk, don.pi, don.loai, don.res, don.so, don.gia);
+    });
+    if (loiCho) return json(res, 400, { loi: loiCho });
+    return json(res, 200, await self.commandFor(p, 'state-read', function () { return self.goiState(p); }));
+  }
+
   if (duong === '/api/lam' && req.method === 'POST') {
     await self.markLastSeen(p);
     var b3 = await docBodyDaXacThuc();
     var ten3 = chuoi(b3.ten, 24);
+    if (['dangBan', 'muaDon', 'huyDon'].includes(ten3))
+      return json(res, 400, { loi: 'Giao dịch phải thực hiện qua chợ chung.' });
     if (!G.HANHDONG[ten3]) return json(res, 400, { loi: 'Hành động không tồn tại.' });
     /* Multiplayer phải qua đơn xin + chủ duyệt; không cho gọi thẳng luật dùng
        chung để lách bộ máy điều hành liên minh. */

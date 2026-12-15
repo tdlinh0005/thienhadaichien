@@ -41,6 +41,11 @@ xây dựng, nghiên cứu, đóng hạm đội và đánh nhau.
 
 ## 3. Cơ chế được xác nhận từ tư liệu
 
+> **[TÁI DỰNG]** Bảng dự báo kho ở màn Tài Nguyên dùng khoảng thời gian bằng một
+> chu kỳ (6 giờ kể từ lúc xem, không phải đến kỳ bảo trì kế tiếp). Đây là tiện ích
+> mới, không phải bằng chứng giao diện gốc có dự báo. Bảng chỉ ngoại suy tốc độ
+> hiện tại, không thay đổi sản lượng, giới hạn kho hay dữ liệu lưu.
+
 Những điểm này lấy trực tiếp từ mô tả của người chơi/báo game thời đó:
 
 1. **Tài nguyên nhiều hơn OGame.** Nguồn “Theo ITD” gọi năm tài nguyên chính là
@@ -190,6 +195,15 @@ schema hay công thức đầy đủ:
 - Ngân hàng cho gửi tiền lấy lãi khoảng **2%/ngày**; còn có khoản đầu tư vào Siêu
   Thị Thiên Hà không rút giữa kỳ. Chữ “khoảng” trong chính nguồn khiến 2% chỉ là
   neo, không phải hằng số chắc chắn cho mọi phiên bản.
+- **[TÁI DỰNG]** Bản này tính lãi theo thời gian thực gửi, dựa trên số dư từng
+  đoạn. Ở kỳ bảo trì 6 giờ, phần nguyên được nhập vào số dư ngân hàng, phần lẻ
+  chuyển sang kỳ sau. Công thức giảm lãi, sàn 0,07% và lịch nhập lãi không phải
+  thông số đã xác minh từ bản gốc. Nút Xem kho ở ma trận hành tinh là tiện ích mới.
+- **[TÁI DỰNG]** Sau 7 ngày, khoản đầu tư Siêu Thị tự hoàn vốn vào ví. Lãi bằng
+  thuế thực thu từ các đơn Siêu Thị của người bán trong kỳ, tối đa 5% vốn (làm
+  tròn xuống). Không bán được hàng thì chỉ nhận lại vốn. Bản solo cho NPC mua
+  mỗi giờ khoảng 8% lượng còn lại (ít nhất một đơn vị), nếu giá không vượt
+  120% giá gốc. NPC không tham gia chợ nhiều người.
 - Siêu thị chỉ có hàng do người chơi bán vào, dùng giá gốc và thuế **10%**; Thị
   Trường Tự Do là giao dịch trực tiếp người chơi, thuế **5%**; hàng mua tới hành
   tinh sau **6 giờ**. Tư liệu còn kể một khủng hoảng nhiên liệu vì siêu thị hết

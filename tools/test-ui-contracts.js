@@ -201,6 +201,10 @@ var WORKSPACE_BY_ID = {
 };
 var registryCtx = napUi({ addEventListener: function () {}, getElementById: function () { return null; } });
 var registryU = registryCtx.window.U;
+ktra(bangNhau(registryU.duBaoKho(20, -5, 100, 6), { ton: 0, giay: 14400 }), 'Kho cạn sau 4 giờ');
+ktra(bangNhau(registryU.duBaoKho(90, 5, 100, 6), { ton: 100, giay: 7200 }), 'Kho đầy sau 2 giờ');
+ktra(bangNhau(registryU.duBaoKho(110, 5, 100, 6), { ton: 110, giay: 0 }), 'Giữ phần vượt kho');
+ktra(bangNhau(registryU.duBaoKho(30, 0, 100, 6), { ton: 30, giay: null }), 'Kho không đổi');
 var soloMenu = typeof registryU.taoMAN === 'function' ? registryU.taoMAN('solo') : [];
 var mpMenu = typeof registryU.taoMAN === 'function' ? registryU.taoMAN('mp') : [];
 ktra(bangNhau((registryU.WORKSPACES || []).map(function (x) { return x.id; }), WORKSPACE_EXPECTED),

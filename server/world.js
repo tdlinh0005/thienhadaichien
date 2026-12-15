@@ -569,7 +569,7 @@ TheGioi.prototype.choDangBan = function (tk, pi, loai, res, so, gia) {
 };
 
 /* Mua đơn của người khác: unit-of-work bọc cả hai đế quốc. */
-TheGioi.prototype.choMua = function (tkA, choId, so) {
+TheGioi.prototype.choMua = function (tkA, choId, so, pi = 0) {
   choId = Math.floor(+choId);
   var hang = this.kho.q.choGet.get(choId);
   if (!hang || hang.so <= 0) return 'Đơn này vừa hết hàng hoặc đã bị huỷ.';
@@ -606,13 +606,14 @@ TheGioi.prototype.choMua = function (tkA, choId, so) {
     var tongGL = Math.ceil(so * donBan.gia);
     var thue = donBan.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
     if (a.st.galana < tongGL) { this.ketThuc(false); return 'Cần ' + G.so(tongGL) + ' Galana.'; }
+    var pa = a.st.planets[pi];
+    if (!Number.isInteger(pi) || !pa) { this.ketThuc(false); return 'Hành tinh nhận không tồn tại.'; }
     a.st.galana -= tongGL;
+    if (hang.loai === 'sieuthi') G.ghiThueDauTu(b.st, tongGL - Math.floor(tongGL * (1 - thue)));
     b.st.galana += Math.floor(tongGL * (1 - thue));       // người bán nhận sau thuế
     donBan.soConLai -= so;
     donBan.daBan = (donBan.daBan || 0) + so;
     donBan.thuNhap = (donBan.thuNhap || 0) + Math.floor(tongGL * (1 - thue));
-    /* giao hàng: siêu thị ngay, tự do lên đường 6 giờ vào kho hành tinh mẹ tạm */
-    var pa = a.st.planets[0] || a.st.planets[a.st.planets.length - 1];
     var resTen = G.byId(G.RES, donBan.res).ten;
     if (hang.loai === 'sieuthi') {
       pa.res[donBan.res] = (pa.res[donBan.res] || 0) + so;
@@ -635,14 +636,14 @@ TheGioi.prototype.choMua = function (tkA, choId, so) {
       (hang.loai === 'tudo' ? '; hàng về sau 6 giờ.' : '.'));
     this.luu(tkA, a.st);
     this.luu(hang.tk, b.st);
-    for (var k2 = 0; k2 < capTk.length; k2++) this.dangTick.delete(capTk[k2]);
     this.ketThuc();
     return null;
   } catch (e) {
-    var capTkLui = [tkA, hang.tk].sort(function (x, y) { return x - y; });
-    for (var k3 = capTkLui.length - 1; k3 >= 0; k3--) this.dangTick.delete(capTkLui[k3]);
     try { this.ketThuc(false); } catch (e2) { }
     throw e;
+  } finally {
+    this.dangTick.delete(tkA);
+    this.dangTick.delete(hang.tk);
   }
 };
 
@@ -658,7 +659,7 @@ TheGioi.prototype.choHuy = function (tk, choId) {
     var i, don = null;
     for (i = 0; i < d.st.choDon.length; i++) if (d.st.choDon[i].choId === choId) { don = d.st.choDon[i]; break; }
     if (don && don.soConLai > 0) {
-      var p = d.st.planets[Math.min(Math.max(0, don.pi | 0), d.st.planets.length - 1)] || d.st.planets[0];
+      var p = G.khoHoanDon(d.st, don);
       p.res[don.res] = (p.res[don.res] || 0) + don.soConLai;
       d.st.choDon.splice(i, 1);
       G.ghi(d.st, 'Huỷ đơn bán ' + G.byId(G.RES, don.res).ten + ', hoàn ' + G.so(don.soConLai) + ' vào kho.');

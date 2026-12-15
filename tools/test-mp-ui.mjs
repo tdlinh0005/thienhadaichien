@@ -94,7 +94,7 @@ async function moTrang(ctx, ai) {
   var page = await ctx.newPage();
   theoDoi(ai, page);
   await page.goto(URL + '/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction('window.MP && window.APP && window.APP.mp === true', null, { timeout: 20000 });
+  await page.waitForFunction(() => window.MP && window.APP && window.APP.mp === true, null, { timeout: 20000 });
   await page.waitForSelector('#tab-dk', { state: 'visible' });
   return page;
 }
@@ -261,11 +261,12 @@ async function chay() {
   ktra(dsMan.indexOf('huongdan') >= 0, 'menu có mục Hướng Dẫn');
   ktra(dsMan.indexOf('mophong') >= 0, 'menu có mục Máy Tính Trận');
   var CHO_API = { thienha: '/api/he', xephang: '/api/xephang', lienminh: '/api/lm',
-    taichinh: '/api/cho', bangtin: '/api/bangtin', chat: '/api/chat' };
+    bangtin: '/api/bangtin', chat: '/api/chat' };
   for (var j = 0; j < dsMan.length; j++) {
     var m = dsMan[j];
     var truoc = soLoi.length;
     await vaoMan(p1, m, CHO_API[m]);
+    if (m === 'taichinh') ktra(await p1.evaluate('U.tabTC === "nganhang"'), 'Tài chính mặc định mở Ngân hàng');
     var nd = await chuNoiDung(p1);
     var manHT = await p1.evaluate('U.man');
     ktra(manHT === m, 'mục "' + m + '" đổi được màn');
@@ -322,11 +323,14 @@ async function chay() {
   ktra(await p1.isVisible('[data-act="huyxay"]'), 'hàng đợi có nút Huỷ');
 
   await vaoMan(p1, 'tainguyen');
+  ktra(await p1.getByRole('heading', { name: 'Dự báo kho sau 6 giờ' }).isVisible(),
+    'Tài Nguyên hiển thị dự báo kho một chu kỳ');
   ktra(await p1.isHidden('#cho-metal') &&
     await p1.isVisible('#noidung [data-act="man"][data-man="taichinh"]'),
     'màn Tài Nguyên đã bỏ chợ cũ và có CTA tới Ngân Hàng & Thị Trường');
   await p1.click('#noidung [data-act="man"][data-man="taichinh"]');
   await p1.waitForFunction(function () { return U.man === 'taichinh'; });
+  ktra((await chuNoiDung(p1)).includes('Thu chi toàn đế quốc'), 'Ngân hàng có dự báo thu chi');
   ktra(await p1.evaluate('U.tabTC === "nganhang"'),
     'mở Tài chính ở tab Ngân hàng không gửi loại chợ không hợp lệ');
   await nhan(p1, '[data-act="tab-tc"][data-tab="tudo"]', '/api/cho?loai=tudo');
@@ -514,8 +518,8 @@ async function chay() {
 
   /* Client người xin tự nhận membership qua nhịp đồng bộ 8 giây. */
   await p2.waitForFunction(
-    'window.ST && window.ST.lm && window.ST.lm.ten === "' + TEN_LM + '"',
-    null,
+    ten => window.ST && window.ST.lm && window.ST.lm.ten === ten,
+    TEN_LM,
     { timeout: 15000 }
   );
   var lmCua2 = await p2.evaluate('window.ST.lm ? window.ST.lm.ten : null');
@@ -543,7 +547,7 @@ async function chay() {
   });
   var taiTau2 = p2.waitForResponse(function (r) { return r.url().indexOf('/api/state') >= 0; }, { timeout: 20000 });
   await p2.evaluate('APP.hienLai()'); await taiTau2;
-  await p2.waitForFunction('window.ST && ST.planets[0].ships.fighterL === 10', null, { timeout: 20000 });
+  await p2.waitForFunction(() => window.ST && ST.planets[0].ships.fighterL === 10, null, { timeout: 20000 });
   await vaoMan(p2, 'thienha', '/api/he');
   await diTuiHe(p2, nha1.g, nha1.h);
   var nutDongQuan = p2.locator('#noidung tr.nguoi', { hasText: 'Quốc Bình' }).locator('[data-act="nv"][data-m="hold"]');
@@ -591,7 +595,7 @@ async function chay() {
   });
   var taiDen2 = p2.waitForResponse(function (r) { return r.url().indexOf('/api/state') >= 0; }, { timeout: 20000 });
   await p2.evaluate('APP.hienLai()'); await taiDen2;
-  await p2.waitForFunction('ST.fleets[0] && ST.fleets[0].pha === "giu"', null, { timeout: 20000 });
+  await p2.waitForFunction(() => ST.fleets[0] && ST.fleets[0].pha === 'giu', null, { timeout: 20000 });
   await vaoMan(p2, 'hamdoi');
   ktra(/đang đóng quân quỹ đạo/.test(await chuNoiDung(p2)) &&
     /Rời quỹ đạo/.test(await chuNoiDung(p2)) && /Tiếp NL/.test(await chuNoiDung(p2)) &&
@@ -599,7 +603,7 @@ async function chay() {
     'chủ thấy trạng thái đóng quân, mốc hết hạn/tiếp nhiên liệu và nút Gọi Về');
   var taiGiu1 = p1.waitForResponse(function (r) { return r.url().indexOf('/api/state') >= 0; }, { timeout: 20000 });
   await p1.evaluate('APP.hienLai()'); await taiGiu1;
-  await p1.waitForFunction('window.ST && ST.pvpGiu && ST.pvpGiu.length === 1', null, { timeout: 20000 });
+  await p1.waitForFunction(() => window.ST && ST.pvpGiu && ST.pvpGiu.length === 1, null, { timeout: 20000 });
   await vaoMan(p1, 'hamdoi');
   var thayGiuUI = await p1.waitForFunction(function () {
     var n = document.querySelector('#noidung'), s = n ? n.textContent : '';
@@ -853,6 +857,7 @@ async function chay() {
   for (var vp of cacViewport) {
     var rw = vp.width;
     await p3.setViewportSize(vp);
+    await p3.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await nghi(120);
     var responsive = await p3.evaluate(function () {
       var strip = document.querySelector('#thanh-canh'), canh = document.querySelector('.tinh-hinh-canh');
@@ -885,7 +890,7 @@ async function chay() {
       };
     });
     ktra(responsive.ngang && responsive.stripTrongKhung && responsive.canhTrongFold,
-      'responsive ' + rw + 'px: không tràn ngang và cảnh báo nằm trong viewport đầu');
+      'responsive ' + rw + 'px: không tràn ngang và cảnh báo nằm trong viewport đầu ' + JSON.stringify(responsive));
     ktra(rw <= 639 ? responsive.mobileToiGian : responsive.tabletDayDu,
       'responsive ' + rw + 'px: Dải tình hình đúng mức chi tiết theo breakpoint');
     ktra(responsive.hitTarget && responsive.ctaMotDong && responsive.hauQuaHien && responsive.matrixUuTien,
@@ -900,7 +905,7 @@ async function chay() {
   var pSolo = await ctxSolo.newPage();
   theoDoi('một người', pSolo);
   await pSolo.goto(URL + '/motnguoi', { waitUntil: 'domcontentloaded' });
-  await pSolo.waitForFunction('window.G && G.STATE_VERSION === 7', null, { timeout: 20000 });
+  await pSolo.waitForFunction(() => window.G && G.STATE_VERSION === 7, null, { timeout: 20000 });
   await pSolo.evaluate(function () {
     var s = G.moiGame('Cựu Chỉ Huy', 'THDC-LOCAL-V3');
     s.v = 3;
@@ -933,6 +938,23 @@ async function chay() {
     'ST.moHinhNhip === "bao-tri-dan-su-v1" && ST.moHinhQuyDao === "giu-quy-dao-v1" && ' +
     'ST.moHinhKT === "kinh-te-that-v1"'),
     'bàn solo tiếp tục bằng state v7');
+  await pSolo.evaluate(function () {
+    var colony = structuredClone(ST.planets[0]);
+    colony.ten = 'Thuộc địa thứ hai';
+    colony.c.p += 1;
+    ST.planets.push(colony);
+    U.denMan('tongquan');
+  });
+  for (var width of [1100, 375]) {
+    await pSolo.setViewportSize({ width: width, height: 800 });
+    await pSolo.evaluate(() => U.denMan('tongquan', { pi: 0 }));
+    if (width < 960) await pSolo.click('#tq-planet-summary-1');
+    await pSolo.getByRole('button', { name: /Xem kho Thuộc địa thứ hai/ }).click();
+    ktra(await pSolo.evaluate(() => U.pi === 1 && U.man === 'tainguyen') &&
+      (await chuNoiDung(pSolo)).includes('Sản lượng Thuộc địa thứ hai'), 'Xem kho đúng thuộc địa ở ' + width + 'px');
+  }
+  await pSolo.evaluate(() => { ST.planets.pop(); U.denMan('tongquan', { pi: 0 }); });
+  await pSolo.setViewportSize({ width: 1100, height: 800 });
 
   /* Xoá thật phải vô hiệu state trước khi reload; nếu không beforeunload sẽ
      ghi lại compatibility slot v6 vừa xoá. */
@@ -979,7 +1001,7 @@ async function chay() {
   var pFuture = await ctxFuture.newPage();
   theoDoi('save tương lai', pFuture);
   await pFuture.goto(URL + '/motnguoi', { waitUntil: 'domcontentloaded' });
-  await pFuture.waitForFunction('window.G && G.STATE_VERSION === 7', null, { timeout: 20000 });
+  await pFuture.waitForFunction(() => window.G && G.STATE_VERSION === 7, null, { timeout: 20000 });
   await pFuture.evaluate(function () {
     var s = G.moiGame('Từ Tương Lai', 'THDC-FUTURE');
     s.v = 999; s.moHinhCT = 'future';

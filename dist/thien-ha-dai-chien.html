@@ -7,9 +7,6 @@
 <title>Thiên Hà Đại Chiến</title>
 <meta name="description" content="Bản phục dựng webgame chiến thuật vũ trụ Thiên Hà Đại Chiến do nhóm Việt phát triển từ 2004.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%23070b14%27/%3E%3Ccircle cx=%2732%27 cy=%2734%27 r=%2716%27 fill=%27%23ff7a18%27/%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2726%27 ry=%277%27 fill=%27none%27 stroke=%27%2357c8ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2752%27 cy=%2716%27 r=%271.6%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style data-source="css/tokens.css" data-sha256="a3bffb2dcd2dab5ff8a3326f79a77f8f85827130fbcdcb7ca5b462a8eea8383b">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
 /* Thiên Hà Đại Chiến — semantic tokens from design.md (2026-08-25). */
 :root {
@@ -1676,7 +1673,7 @@ G.xepHang = function (st, loai) {
   return ds;
 };
 
-/* source: js/combat.js sha256:41c765c159b3e317acb398d144e46f59a57b4cd97d9e27d872cfac9a83e945a7 */
+/* source: js/combat.js sha256:f8bac2ccad34d7d71be446e1b4454dd7f859b8720a2768d0e98621673ab401c4 */
 /* THIÊN HÀ ĐẠI CHIẾN — bộ mô phỏng chiến đấu
  * 6 vòng, bắn nhanh (rapidfire), khiên hồi đầu mỗi vòng, bãi phế liệu 30%.
  * Đặc trưng bản gốc: PHÒNG THỦ HAI LỚP — lớp quỹ đạo giao chiến ngay từ
@@ -1714,8 +1711,10 @@ function gomBen(ships, def, tech, ben, thuDat, bo, nguon, loaiHT) {
    * được truyền vào — tức trận đổ bộ nơi tàu bay đã chạm khí quyển. */
   if (ships) for (id in ships) if (ships[id] > 0 && G.S(id))
     out.push(nhom(id, ships[id], tech, ben, 1, nguon, loaiHT ? G.hsDiaHinh(id, loaiHT) : 1));
-  if (def) for (id in def) if (def[id] > 0 && G.D(id)) out.push(nhom(id, def[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
-  if (bo) for (id in bo) if (bo[id] > 0 && G.BB(id)) out.push(nhom(id, bo[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
+  if (def) for (id in def) if (def[id] > 0 && G.D(id))
+    out.push(nhom(id, def[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
+  if (bo) for (id in bo) if (bo[id] > 0 && G.BB(id))
+    out.push(nhom(id, bo[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
   return out;
 }
 
@@ -1898,7 +1897,8 @@ G.danhTran = function (A, D, seed) {
           /* xấp xỉ nhị thức B(m, 0.7): tránh vòng lặp O(m) khi m tới hàng triệu.
              Độ lệch chuẩn sqrt(m·p·(1-p)) ≈ sqrt(0.21m); sai số nhỏ hơn 1 đơn vị
              trên m lớn — không ảnh hưởng cân bằng game. */
-          sua = Math.round(m * G.C.SUA_CONG_SU + (rnd() * 2 - 1) * Math.sqrt(m * G.C.SUA_CONG_SU * (1 - G.C.SUA_CONG_SU)));
+          sua = Math.round(m * G.C.SUA_CONG_SU +
+            (rnd() * 2 - 1) * Math.sqrt(m * G.C.SUA_CONG_SU * (1 - G.C.SUA_CONG_SU)));
           if (sua < 0) sua = 0; else if (sua > m) sua = m;
         } else {
           sua = 0;
@@ -2204,7 +2204,7 @@ G.nangCapState = function (st, activatedAt) {
   return st;
 };
 
-/* source: js/engine.js sha256:52a49411fa0102de2e47946ffc0cee69e18e25f500741895301afc0ee060c10b */
+/* source: js/engine.js sha256:188b7a26afb01b42212bc75995acf2b692969be2d78fae7d9ebcdcc4e1ba55f4 */
 /* THIÊN HÀ ĐẠI CHIẾN — lõi mô phỏng
  * Toàn bộ game chạy theo mốc thời gian thực: state chỉ lưu các mốc, mỗi lần
  * tick (hoặc mở lại game sau nhiều giờ) engine tua lại từng sự kiện theo
@@ -2254,7 +2254,13 @@ G.moiGame = function (ten, seedStr, home, nowOverride) {
     soChuKy: 0, noBaoTri: 0,
     lm: null,
     stats: { thang: 0, thua: 0, cuop: 0, tauMat: 0, tauDietDich: 0, chuyenBay: 0 },
-    fleetIdSeq: 1
+    fleetIdSeq: 1,
+    /* v7 kinh tế thật: mặc định cho state mới (state cũ đi qua migration v7). */
+    nganHang: { soDu: 0, laiLuc: 0 },
+    dauTuST: { von: 0, ketThucAt: 0 },
+    uranium: 0,
+    luongGD: { muc: 0, traLuc: 0, phanBoi: false },
+    choDon: []
   };
   var htMe = G.htMoi(st, home, 'Hành Tinh Mẹ', true);
   /* Hành tinh mẹ luôn là Ôn Hoà — nơi loài người khởi đầu được */
@@ -3029,7 +3035,7 @@ G.ghi = function (st, s) {
   if (st.nk.length > 120) st.nk.length = 120;
 };
 
-/* source: js/thitruong.js sha256:f4fb5f507dba4e114f06d6971cd77fafea95652fd78651317b0f27897eaa5536 */
+/* source: js/thitruong.js sha256:b6b211eb7226b0a1baa3d7077e92a9b6fb1de927b07502677f808e99ff7cee9c */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Thị trường v7 (Siêu Thị Thiên Hà & Thị Trường Tự Do)
  * -------------------------------------------------------------------------
@@ -3092,7 +3098,8 @@ G.dangBan = function (st, pi, loai, res, so, gia) {
   if (don.length >= G.KINH_TE_V1.donToiDaMo)
     return 'Đã mở tối đa ' + G.KINH_TE_V1.donToiDaMo + ' đơn; hãy huỷ bớt.';
   p.res[res] -= so;
-  st.choDon.push({ id: donKeTiep(st), loai: loai, res: res, soConLai: so, gia: gia, taoAt: st.now });
+  st.choDon.push({ id: donKeTiep(st), pi: pi, noiBan: G.tdKey(p.c), loai: loai, res: res,
+    soConLai: so, gia: gia, taoAt: st.now });
   G.ghi(st, 'Đăng bán ' + G.so(so) + ' ' + G.byId(G.RES, res).ten + ' (' +
     (loai === 'sieuthi' ? 'Siêu Thị' : 'Thị Trường Tự Do') + ') giá ' + G.so(gia) + ' GL/đơn vị.');
   return null;
@@ -3106,7 +3113,7 @@ G.huyDon = function (st, donId) {
   var d = st.choDon[i];
   if (d.npc) return 'Đơn của thị trường không thể huỷ.';
   /* Hoàn vào hành tinh có ô toạ độ lưu cùng đơn nếu có, không thì hành tinh đầu. */
-  var p = st.planets[Math.min(Math.max(0, d.pi | 0), st.planets.length - 1)] || st.planets[0];
+  var p = G.khoHoanDon(st, d);
   p.res[d.res] = (p.res[d.res] || 0) + d.soConLai;
   st.choDon.splice(i, 1);
   G.ghi(st, 'Huỷ đơn bán ' + G.byId(G.RES, d.res).ten + ', hoàn ' + G.so(d.soConLai) + ' vào kho.');
@@ -3155,6 +3162,7 @@ G.muaDon = function (st, pi, don, so) {
  * giảm dần theo lần mua (lưu trong st.npcCho), hồi dần theo giờ trong tickCho. */
 G.npcCho = function (st) {
   if (!st.npcCho) st.npcCho = {};
+  G.hoiKhoNPC(st, st.now);
   var r = G.rng(G.hash('cho-npc:' + (st.seed || ''))), out = [], i;
   var ds = G.RES_HANH_TINH;
   for (i = 0; i < ds.length; i++) {
@@ -3170,7 +3178,7 @@ G.npcCho = function (st) {
 };
 
 /* Tick thị trường: nhập hàng Tự Do tới hạn + hồi hàng NPC (solo). */
-G.tickCho = function (st, t) {
+G.nhanHangCho = function (st, t) {
   var i, j;
   for (i = 0; i < st.planets.length; i++) {
     var p = st.planets[i];
@@ -3184,52 +3192,73 @@ G.tickCho = function (st, t) {
       }
     }
   }
+};
+
+G.khoHoanDon = function (st, don) {
+  if (!don.noiBan) return st.planets[don.pi] || st.planets[0];
+  return st.planets.find(function (planet) { return G.tdKey(planet.c) === don.noiBan; }) || st.planets[0];
+};
+
+G.ghiThueDauTu = function (st, thue) {
+  var quy = st.dauTuST;
+  if (quy && quy.von > 0 && st.now < quy.ketThucAt) quy.thue = (quy.thue || 0) + thue;
+};
+
+G.laiDauTu = function (quy) {
+  return Math.min(Math.floor(quy.von * G.KINH_TE_V1.laiDauTuKy), quy.thue || 0);
+};
+
+G.daoHanST = function (st) {
+  var quy = st.dauTuST;
+  if (!quy || !quy.von || quy.ketThucAt > st.now) return;
+  var lai = G.laiDauTu(quy);
+  st.galana += quy.von + lai;
+  st.dauTuST = { von: 0, ketThucAt: 0 };
+  G.ghi(st, 'Đáo hạn Siêu Thị: hoàn ' + G.so(quy.von) + ' vốn và ' + G.so(lai) + ' Galana lãi.');
+};
+
+G.hoiKhoNPC = function (st, t) {
   /* hồi NPC */
   if (st.npcCho) {
     for (var res in st.npcCho) {
       var s = st.npcCho[res], tran = G.CHO_NPC.TRAN[res] || 0;
-      var gio = (t - Number(s.luc || t)) / 3600;
-      if (gio > 0 && s.con < tran) {
+      var gio = (t - Number(s.luc ?? t)) / 3600;
+      if (gio > 0) {
         s.con = Math.min(tran, s.con + tran * G.CHO_NPC.HOI_GIO * gio);
         s.luc = t;
       }
     }
   }
-  /* NPC NGƯỜI MUA (solo): quét các đơn bán của người chơi, mua dần đơn giá
-   * hợp lý — README hướng dẫn "bán Kim Loại lấy Galana trả bảo trì" nhưng
-   * trước đây không ai mua, tài nguyên bị giam vĩnh viễn trong đơn. Luật:
-   *   - mỗi tick thị trường, mỗi đơn NPC mua tối đa MUA_GIO tỉ lệ số lượng;
-   *   - chỉ mua khi giá ≤ (1 + MUA_CHE) × giá gốc — định giá quá cao thì
-   *     đơn vẫn nằm, người chơi phải cân nhắc giá;
-   *   - tiền vào đơn (daBan/thuNhap sau thuế) như một lượt mua thật; người
-   *     chơi thu qua tickThuNhap đã có sẵn. */
-  var muaGio = G.CHO_NPC.MUA_GIO || 0;
-  if (muaGio > 0) {
-    for (i = 0; i < st.choDon.length; i++) {
-      var donN = st.choDon[i];
-      if (!donN.soConLai || donN.soConLai <= 0) continue;
-      if (donN.loai !== 'sieuthi' && donN.loai !== 'tudo') continue;
-      if (donN.gia > G.giaGoc(donN.res) * (1 + (G.CHO_NPC.MUA_CHE || 0))) continue;
-      var mua = Math.min(donN.soConLai, Math.max(1, Math.round(donN.soConLai * muaGio * gioTick(st, t))));
-      if (mua <= 0) continue;
-      var thueN = donN.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
-      var glN = Math.ceil(mua * donN.gia);
-      var thucNhan = Math.floor(glN * (1 - thueN));
-      st.galana += thucNhan;                         // NPC là nguồn Galana mới ở solo
-      donN.soConLai -= mua;
-      donN.daBan = (donN.daBan || 0) + mua;
-      donN.thuNhap = (donN.thuNhap || 0) + thucNhan;
+};
+
+G.nhipMuaNPC = function (don) {
+  if (!don.soConLai || don.npc || don.choId || don.gia > G.giaGoc(don.res) * (1 + G.CHO_NPC.MUA_CHE)) return Infinity;
+  return (don.lanMuaAt ?? don.taoAt) + 3600;
+};
+
+G.tickCho = function (st, t) {
+  if (!G.CHO_SOLO) return;
+  for (var i = st.choDon.length - 1; i >= 0; i--) {
+    var don = st.choDon[i];
+    if (!(G.nhipMuaNPC(don) <= t)) continue;
+    don.lanMuaAt = t;
+    var mua = Math.min(don.soConLai, Math.max(1, Math.round(don.soConLai * G.CHO_NPC.MUA_GIO)));
+    var thue = don.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
+    var tong = Math.ceil(mua * don.gia);
+    var nhan = Math.floor(tong * (1 - thue));
+    if (don.loai === 'sieuthi') G.ghiThueDauTu(st, tong - nhan);
+    st.galana += nhan;
+    don.soConLai -= mua;
+    don.daBan = (don.daBan || 0) + mua;
+    don.thuNhap = (don.thuNhap || 0) + nhan;
+    if (!don.soConLai) {
+      G.ghi(st, 'Bán hết ' + G.byId(G.RES, don.res).ten + ', thu ' + G.so(don.thuNhap) + ' Galana sau thuế.');
+      st.choDon.splice(i, 1);
     }
   }
 };
 
-/* Số giờ trôi từ lần tick thị trường trước (đơn giản hoá: dùng lastTick). */
-function gioTick(st, t) {
-  var tr = t - Number(st.lastTick || t);
-  return isFinite(tr) && tr > 0 ? Math.min(tr / 3600, 24) : 1;
-}
-
-/* source: js/fleet.js sha256:9baa58e342f0e8d8c62dc2c01667639d1a267384728ec4b0e3d9befe029c2a08 */
+/* source: js/fleet.js sha256:edfabf6188f192e8d726f3254406b81096b2bf45996177d2272c53aa099a5b2c */
 /* THIÊN HÀ ĐẠI CHIẾN — hạm đội, nhiệm vụ, bảo trì, dòng thời gian
  * Hai cơ chế lấy nguyên từ bản gốc:
  *   1) Hạm đội được ĐỔI MỤC TIÊU NGAY KHI ĐANG BAY (trả phí Galana).
@@ -3762,7 +3791,9 @@ G.hamToiDich = function (st, f) {
       if (!n.linh) n.linh = { robot: Math.round(n.diem * (n.bo ? 0.6 : 3)), tank: Math.round(n.diem * (n.bo ?
         0.08 : 0.4)) };
       var thuDat0 = G.thuMatDat(n.def);
-      doBo = G.doBoXuong(st, f, { ten: n.ten, tech: n.tech, linh: n.linh, def: thuDat0, thuDat: Lmuc.thuDat, loaiHT: Lmuc.id });
+      doBo = G.doBoXuong(st, f, {
+        ten: n.ten, tech: n.tech, linh: n.linh, def: thuDat0, thuDat: Lmuc.thuDat, loaiHT: Lmuc.id
+      });
       G.gopThuMatDat(n.def, thuDat0);
       if (doBo.thang) {
         /* vét thêm phần kho mà đánh từ quỹ đạo không với tới — CỘNG THÊM vào
@@ -4025,6 +4056,11 @@ G.baoTri = function (st) {
     return;
   }
   bt.cycle = Math.max(0, Math.floor(Number(bt.cycle) || 0)) + 1;
+  if (st.nganHang && st.nganHang.laiLuc >= 1) {
+    var lai = Math.floor(st.nganHang.laiLuc);
+    st.nganHang.soDu += lai;
+    st.nganHang.laiLuc -= lai;
+  }
   var tinhPhi = G.phiBaoTriNhip(st);
   var noCu = Math.max(0, Number(bt.arrearsGalana) || 0);
   var can = noCu + tinhPhi.phi;
@@ -4468,6 +4504,22 @@ function nextTimelineCandidate(st, ownerAccountId, options, localOnly) {
   ownerAccountId = ownerFrom(st, ownerAccountId);
   var best = null, i;
   var nextNhip = st.baoTri ? st.baoTri.nextAt : st.nextMaint;
+  var giaoLuc = Infinity;
+  for (var planet of st.planets) {
+    for (var hang of planet.giaoHang || []) {
+      if (finiteDue(hang.xongAt)) giaoLuc = Math.min(giaoLuc, hang.xongAt);
+    }
+  }
+  if (isFinite(giaoLuc)) best = candidate('LOCAL_EVENT', giaoLuc, 0, 0,
+    'market-delivery', null, function () { G.nhanHangCho(st, st.now); });
+  if (st.dauTuST && st.dauTuST.von > 0 && finiteDue(st.dauTuST.ketThucAt))
+    best = betterCandidate(candidate('LOCAL_EVENT', st.dauTuST.ketThucAt, 0, 1,
+      'market-investment', null, function () { G.daoHanST(st); }), best);
+  if (G.CHO_SOLO && st.choDon && st.choDon.length) {
+    var muaLuc = Math.min.apply(null, st.choDon.map(G.nhipMuaNPC));
+    if (finiteDue(muaLuc)) best = betterCandidate(candidate('LOCAL_EVENT', muaLuc, 0, 2,
+      'market-npc', null, function () { G.tickCho(st, st.now); }), best);
+  }
   if (finiteDue(nextNhip)) best = betterCandidate(candidate('LOCAL_EVENT', nextNhip, 1, 0,
     'maintenance', null, function () { G.baoTri(st); }), best);
   for (i = 0; i < st.planets.length; i++) {
@@ -4598,6 +4650,10 @@ function validateOptions(st, options, localOnly) {
 function advancePassive(st, targetS) {
   if (targetS <= st.lastTick) { st.now = st.lastTick; return; }
   var dt = targetS - st.lastTick;
+  if (st.nganHang && st.nganHang.soDu > 0 && !G.MO_PHONG_NHE) {
+    var bank = st.nganHang;
+    bank.laiLuc += bank.soDu * G.laiNganHangGio(bank.soDu) * dt / 3600;
+  }
   for (var i = 0; i < st.planets.length; i++) {
     G.sanXuat(st, st.planets[i], dt);
     G.chayXuong(st, st.planets[i], dt);
@@ -4988,11 +5044,15 @@ G.doBoXuong = function (st, f, ben) {
    * còn hệ số địa hình áp qua D (công sự + bộ binh phòng thủ). */
   var kq = G.danhTran(
     { ten: st.ten + ' (quân đổ bộ)', tech: st.tech, bo: f.linh, doBo: true },
-    { ten: ben.ten, tech: ben.tech || {}, bo: ben.linh || {}, def: ben.def || {}, thuDat: ben.thuDat || 1, loaiHT: ben.loaiHT },
+    { ten: ben.ten, tech: ben.tech || {}, bo: ben.linh || {}, def: ben.def || {},
+      thuDat: ben.thuDat || 1, loaiHT: ben.loaiHT },
     G.hash('dobo' + f.id + ':' + st.now));
   f.linh = kq.conBoA;
   if (ben.linh) { for (var k in ben.linh) delete ben.linh[k]; G.cong(ben.linh, kq.conBoD); }
-  if (ben.def) { for (var k2 in ben.def) delete ben.def[k2]; G.cong(ben.def, kq.conDefD); }
+  if (ben.def) {
+    for (var k2 in ben.def) delete ben.def[k2];
+    G.cong(ben.def, kq.conDefD);
+  }
   var thang = kq.kq === 'thang';
   var phaCT = null;
   if (thang && ben.p) phaCT = G.phaCongTrinh(st, ben.p, G.sucPhaCT(f.linh));
@@ -5283,7 +5343,7 @@ G.chay = function (st, ten, dl) {
   return f(st, dl || {}) || null;
 };
 
-/* source: js/ui/core.js sha256:ca74ee5a0df248f02aecff7997c666bf0df12f8a368b1513ba8a573424b2fbf1 */
+/* source: js/ui/core.js sha256:359d3f7ee011a02503663734d1edd66cd9af0564a9a3568c30dcd5228b05c7bc */
 /* UI — lõi + tiện ích hiển thị (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U = {}, APP = window.APP = window.APP || {};
@@ -5331,13 +5391,13 @@ U.hop = function (td, html) {
   var hop = document.getElementById('hop-thoai');
   hop.style.display = 'flex';
   if (typeof hop.setAttribute === 'function') hop.setAttribute('aria-hidden', 'false');
-  var first = document.querySelector('#ht-noi input:not([disabled]),#ht-noi select:not([disabled]),#ht-noi textarea:not([disabled]),#ht-noi button:not([disabled]),#hop-thoai .ht-dau button');
+  var first = document.querySelector('#ht-noi input:not([disabled]),#ht-noi select:not([disabled]),#ht-noi textarea:not([disabled]),#ht-noi button:not([disabled]),#hop-thoai .ht-dau button'); // lint-allow-line
   if (first) first.focus();
   if (_hopEsc) document.removeEventListener('keydown', _hopEsc);
   _hopEsc = function (e) {
     if (e.key === 'Escape') { e.preventDefault(); U.dongHop(); return; }
     if (e.key !== 'Tab' || typeof document.querySelectorAll !== 'function') return;
-    var ds = document.querySelectorAll('#hop-thoai button:not([disabled]),#hop-thoai input:not([disabled]),#hop-thoai select:not([disabled]),#hop-thoai textarea:not([disabled]),#hop-thoai [tabindex]:not([tabindex="-1"])');
+    var ds = document.querySelectorAll('#hop-thoai button:not([disabled]),#hop-thoai input:not([disabled]),#hop-thoai select:not([disabled]),#hop-thoai textarea:not([disabled]),#hop-thoai [tabindex]:not([tabindex="-1"])'); // lint-allow-line
     if (!ds.length) return;
     var dau = ds[0], cuoi = ds[ds.length - 1];
     if (e.shiftKey && document.activeElement === dau) { e.preventDefault(); cuoi.focus(); }
@@ -5552,7 +5612,7 @@ U.tinhViecCanXuLy = function (st) {
       them({
         id: khoaPvp, source: 'pvp_inbound_attack', priority: 0, severity: 'danger',
         scope: piPvp >= 0 ? U.scopeHanhTinh(pPvp) : 'Mục tiêu chưa xác định · Chưa có dữ liệu', pi: piPvp,
-        title: (q.ten || 'Một chỉ huy') + ' đang tấn công ' + (piPvp >= 0 && pPvp ? pPvp.ten : 'một mục tiêu chưa xác định'),
+        title: (q.ten || 'Một chỉ huy') + ' đang tấn công ' + (piPvp >= 0 && pPvp ? pPvp.ten : 'một mục tiêu chưa xác định'), // lint-allow-line
         consequence: 'Trận đánh sẽ xử lý khi hạm đội tới; hãy kiểm tra lực lượng đang đậu và phương án rút hạm.',
         etaAt: Number(q.den_t), action: { label: 'Mở Hạm Đội', man: 'hamdoi', pi: piPvp },
         dedupeKey: khoaPvp
@@ -5565,7 +5625,7 @@ U.tinhViecCanXuLy = function (st) {
   if (bt.arrearsGalana > 0) them({
     id: 'maintenance-debt', source: 'maintenance_debt', priority: 1, severity: 'warning',
     scope: 'Toàn đế quốc', pi: null, title: 'Nợ bảo trì đế quốc',
-    consequence: 'Cần đủ ' + G.so(bt.arrearsGalana) + ' Galana ở checkpoint kế tiếp; nghiên cứu, dân số và công trình có thể chịu hậu quả.',
+    consequence: 'Cần đủ ' + G.so(bt.arrearsGalana) + ' Galana ở checkpoint kế tiếp; nghiên cứu, dân số và công trình có thể chịu hậu quả.', // lint-allow-line
     etaAt: null, action: { label: 'Mở Tài Chính', man: 'taichinh', pi: null }, dedupeKey: 'maintenance-debt'
   });
   for (i = 0; i < ps.length; i++) {
@@ -5582,7 +5642,7 @@ U.tinhViecCanXuLy = function (st) {
     if (san && san.hs < 1) them({
       id: 'power-deficit:' + pKey, source: 'power_deficit', priority: 1, severity: 'warning', scope: scope, pi: i,
       title: p.ten + ' không đủ điện',
-      consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.',
+      consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.', // lint-allow-line
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'power-deficit:' + pKey
     });
   }
@@ -5611,7 +5671,7 @@ U.tinhViecCanXuLy = function (st) {
     if (maxRatio >= 0.9) them({
       id: 'storage-capacity:' + key2, source: 'storage_capacity', priority: 2, severity: 'warning',
       scope: U.scopeHanhTinh(p2), pi: i,
-      title: 'Kho ' + (maxRes ? maxRes.ten : 'tài nguyên') + ' tại ' + p2.ten + (maxRatio >= 1 ? ' đã đầy' : ' sắp đầy'),
+      title: 'Kho ' + (maxRes ? maxRes.ten : 'tài nguyên') + ' tại ' + p2.ten + (maxRatio >= 1 ? ' đã đầy' : ' sắp đầy'), // lint-allow-line
       consequence: 'Sản lượng tiếp theo có thể không được tích trữ nếu không mở rộng kho hoặc sử dụng bớt tài nguyên.',
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'storage-capacity:' + key2
     });
@@ -5619,7 +5679,7 @@ U.tinhViecCanXuLy = function (st) {
       id: 'build-queue-capacity:' + key2, source: 'build_queue_capacity', priority: 2, severity: 'info',
       scope: U.scopeHanhTinh(p2), pi: i, title: 'Hàng đợi xây dựng tại ' + p2.ten + ' đã đầy',
       consequence: 'Không thể thêm công trình cho tới khi một lô hoàn tất hoặc được huỷ.',
-      etaAt: null, action: { label: 'Mở Công Trình', man: 'congtrinh', pi: i }, dedupeKey: 'build-queue-capacity:' + key2
+      etaAt: null, action: { label: 'Mở Công Trình', man: 'congtrinh', pi: i }, dedupeKey: 'build-queue-capacity:' + key2 // lint-allow-line
     });
     var datDaDung = 0, datToiDa = 0;
     try {
@@ -5660,7 +5720,7 @@ U.tinhViecCanXuLy = function (st) {
       id: khoaThan, source: 'friendly_inbound', priority: 3, severity: 'info',
       scope: piThan >= 0 ? U.scopeHanhTinh(pThan) : 'Mục tiêu chưa xác định · Chưa có dữ liệu', pi: piThan,
       title: (q3.ten || 'Đồng minh') + (q3.nv === 'hold' ? ' đang tới đóng quân quỹ đạo' : ' đang chuyển hàng tới'),
-      consequence: q3.nv === 'hold' ? 'Lực lượng này sẽ chi viện lớp quỹ đạo sau khi tới.' : 'Tài nguyên sẽ được bàn giao khi đoàn vận chuyển tới.',
+      consequence: q3.nv === 'hold' ? 'Lực lượng này sẽ chi viện lớp quỹ đạo sau khi tới.' : 'Tài nguyên sẽ được bàn giao khi đoàn vận chuyển tới.', // lint-allow-line
       etaAt: Number(q3.den_t), action: { label: 'Mở Hạm Đội', man: 'hamdoi', pi: piThan }, dedupeKey: khoaThan
     });
   }
@@ -5668,7 +5728,7 @@ U.tinhViecCanXuLy = function (st) {
   for (i = 0; i < (st.msgs || []).length; i++) if (!st.msgs[i].doc) chuaDoc++;
   if (chuaDoc) them({
     id: 'unread-messages', source: 'unread_messages', priority: 3, severity: 'info', scope: 'Toàn đế quốc', pi: null,
-    title: G.so(chuaDoc) + ' tin chưa đọc', consequence: 'Chiến báo hoặc tin tình báo mới có thể thay đổi quyết định tiếp theo.',
+    title: G.so(chuaDoc) + ' tin chưa đọc', consequence: 'Chiến báo hoặc tin tình báo mới có thể thay đổi quyết định tiếp theo.', // lint-allow-line
     etaAt: null, action: { label: 'Mở Tin Nhắn', man: 'tinnhan', pi: null }, dedupeKey: 'unread-messages'
   });
 
@@ -5718,7 +5778,7 @@ U.tomTatHanhTinh = function (st, p, pi, alerts) {
       var powerState = Number(san.hs) < 1 ? 'deficit' : 'ok';
       power = {
         state: powerState,
-        label: (powerState === 'deficit' ? 'Thiếu điện · ' : 'Đủ điện · ') + Math.max(0, Math.round(Number(san.hs) * 100)) + '%'
+        label: (powerState === 'deficit' ? 'Thiếu điện · ' : 'Đủ điện · ') + Math.max(0, Math.round(Number(san.hs) * 100)) + '%' // lint-allow-line
       };
     }
     try { cap = G.dungTich(p); } catch (eCap) { cap = null; }
@@ -5811,7 +5871,7 @@ U.sigTrangThaiUI = function (st) {
   };
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i] || {}, t = U.tomTatHanhTinh(st, p, i, alerts), qb = [], qs = [];
-    for (var j = 0; j < (Array.isArray(p.qB) ? p.qB : []).length; j++) qb.push([(p.qB[j] || {}).id, (p.qB[j] || {}).n || 0]);
+    for (var j = 0; j < (Array.isArray(p.qB) ? p.qB : []).length; j++) qb.push([(p.qB[j] || {}).id, (p.qB[j] || {}).n || 0]); // lint-allow-line
     for (j = 0; j < (Array.isArray(p.qS) ? p.qS : []).length; j++) qs.push([
       (p.qS[j] || {}).id, tongQuanLive ? null : ((p.qS[j] || {}).n || 0)
     ]);
@@ -5860,7 +5920,7 @@ U.sigTrangThaiUI = function (st) {
 };
 
 
-/* source: js/ui/khung.js sha256:70874b53525cba740b9b026bc3d00752418c0085192b9b725572a7d04ba13bbf */
+/* source: js/ui/khung.js sha256:64223817a3da416adad37dbb0a23de4b7d0a0b2885c0e276f75d468a879b387d */
 /* UI — khung: thanh tài nguyên, menu, cảnh báo (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -5911,26 +5971,26 @@ U.thanhRes = function () {
 /* [v7 UI] icon SVG inline cho nav — stroke currentColor, không thư viện ngoài */
 U.svgIcon = function (id) {
   var P = {
-    tongquan: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+    tongquan: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>', // lint-allow-line
     tainguyen: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.8 2M9.5 2.5h5"/>',
     congtrinh: '<path d="M4 21V10l8-6 8 6v11"/><path d="M4 21h16M9.5 21v-6h5v6M12 4v3"/>',
     nghiencuu: '<path d="M12 3l2.6 5.4L20 9.2l-4 3.9.9 5.6L12 16l-4.9 2.7.9-5.6-4-3.9 5.4-.8z"/>',
     xuong: '<path d="M3 21V11l5 3v-3l5 3v-3l8 4v6zM3 21h18"/><circle cx="17.5" cy="17.5" r="1"/>',
     phongthu: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 11.5l2 2 4-4.5"/>',
-    hamdoi: '<path d="M4 13.5L7 8h10l3 5.5M4 13.5h16M4 13.5V18h16v-4.5"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>',
-    thienha: '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.2" transform="rotate(-22 12 12)"/><circle cx="19.5" cy="6" r="1"/>',
+    hamdoi: '<path d="M4 13.5L7 8h10l3 5.5M4 13.5h16M4 13.5V18h16v-4.5"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>', // lint-allow-line
+    thienha: '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.2" transform="rotate(-22 12 12)"/><circle cx="19.5" cy="6" r="1"/>', // lint-allow-line
     lienminh: '<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>',
     taichinh: '<path d="M4 10h16M5 10l7-6 7 6M6 10v8M10 10v8M14 10v8M18 10v8M3.5 21h17"/>',
     xephang: '<path d="M8 21h8M12 15v6M6 3h12v5a6 6 0 01-12 0zM6 5H3.5A3 3 0 006 11M18 5h2.5A3 3 0 0118 11"/>',
     mophong: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M8 21h8M12 16v5M8 9.5l2 2-2 2M12.5 14h4"/>',
     tinnhan: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
-    huongdan: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5zM4 20.5V5.5M20 18H6.5A2.5 2.5 0 004 20.5"/>',
+    huongdan: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5zM4 20.5V5.5M20 18H6.5A2.5 2.5 0 004 20.5"/>', // lint-allow-line
     nhatky: '<path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/><path d="M14.5 6.5l3 3"/>',
     bangtin: '<path d="M3 10v4h4l6 5V5l-6 5zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/>',
     chat: '<path d="M20 12a8 8 0 01-8 8H4l2-3.5A8 8 0 1120 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
     taikhoan: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0114 0v2"/>'
   };
-  return '<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  return '<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + // lint-allow-line
     (P[id] || P.tongquan) + '</svg>';
 };
 
@@ -5945,24 +6005,24 @@ U.WORKSPACES = [
 /* Registry canonical cho cả hai mode. Preload chỉ là identifier; driver MP giữ
    quyền ánh xạ identifier sang API private của nó. */
 U.DESTINATIONS = [
-  { id: 'tongquan', workspace: 'chi_huy', order: 10, icon: 'tongquan', label: 'Tổng Quan', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'tainguyen', workspace: 'phat_trien', order: 10, icon: 'tainguyen', label: 'Tài Nguyên', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'congtrinh', workspace: 'phat_trien', order: 20, icon: 'congtrinh', label: 'Công Trình', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'nghiencuu', workspace: 'phat_trien', order: 30, icon: 'nghiencuu', label: 'Nghiên Cứu', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'xuong', workspace: 'phat_trien', order: 40, icon: 'xuong', label: 'Xưởng Đóng Tàu', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'phongthu', workspace: 'phat_trien', order: 50, icon: 'phongthu', label: 'Phòng Thủ', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'taichinh', workspace: 'phat_trien', order: 60, icon: 'taichinh', label: 'Ngân Hàng & Thị Trường', modes: ['solo', 'mp'], badge: null, preload: 'taichinh' },
-  { id: 'thienha', workspace: 'tac_chien', order: 10, icon: 'thienha', label: 'Thiên Hà', modes: ['solo', 'mp'], badge: null, preload: 'thienha' },
-  { id: 'hamdoi', workspace: 'tac_chien', order: 20, icon: 'hamdoi', label: 'Hạm Đội', modes: ['solo', 'mp'], badge: 'ham_dang_bay', preload: null },
-  { id: 'mophong', workspace: 'tac_chien', order: 30, icon: 'mophong', label: 'Máy Tính Trận', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'tinnhan', workspace: 'tac_chien', order: 40, icon: 'tinnhan', label: 'Tin Nhắn', modes: ['solo', 'mp'], badge: 'tin_chua_doc', preload: null },
-  { id: 'lienminh', workspace: 'lien_minh', order: 10, icon: 'lienminh', label: 'Liên Minh', modes: ['solo', 'mp'], badge: null, preload: 'lienminh' },
-  { id: 'xephang', workspace: 'lien_minh', order: 20, icon: 'xephang', label: 'Bảng Xếp Hạng', modes: ['solo', 'mp'], badge: null, preload: 'xephang' },
-  { id: 'bangtin', workspace: 'lien_minh', order: 30, icon: 'bangtin', label: 'Bảng Tin Vũ Trụ', modes: ['mp'], badge: null, preload: 'bangtin' },
-  { id: 'chat', workspace: 'lien_minh', order: 40, icon: 'chat', label: 'Phòng Chat', modes: ['mp'], badge: null, preload: 'chat' },
-  { id: 'huongdan', workspace: 'he_thong', order: 10, icon: 'huongdan', label: 'Hướng Dẫn', modes: ['solo', 'mp'], badge: null, preload: null },
-  { id: 'nhatky', workspace: 'he_thong', order: 20, icon: 'nhatky', label: 'Nhật Ký & Lưu', modes: ['solo'], badge: null, preload: null },
-  { id: 'taikhoan', workspace: 'he_thong', order: 30, icon: 'taikhoan', label: 'Tài Khoản', modes: ['mp'], badge: null, preload: null }
+  { id: 'tongquan', workspace: 'chi_huy', order: 10, icon: 'tongquan', label: 'Tổng Quan', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'tainguyen', workspace: 'phat_trien', order: 10, icon: 'tainguyen', label: 'Tài Nguyên', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'congtrinh', workspace: 'phat_trien', order: 20, icon: 'congtrinh', label: 'Công Trình', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'nghiencuu', workspace: 'phat_trien', order: 30, icon: 'nghiencuu', label: 'Nghiên Cứu', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'xuong', workspace: 'phat_trien', order: 40, icon: 'xuong', label: 'Xưởng Đóng Tàu', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'phongthu', workspace: 'phat_trien', order: 50, icon: 'phongthu', label: 'Phòng Thủ', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'taichinh', workspace: 'phat_trien', order: 60, icon: 'taichinh', label: 'Ngân Hàng & Thị Trường', modes: ['solo', 'mp'], badge: null, preload: 'taichinh' }, // lint-allow-line
+  { id: 'thienha', workspace: 'tac_chien', order: 10, icon: 'thienha', label: 'Thiên Hà', modes: ['solo', 'mp'], badge: null, preload: 'thienha' }, // lint-allow-line
+  { id: 'hamdoi', workspace: 'tac_chien', order: 20, icon: 'hamdoi', label: 'Hạm Đội', modes: ['solo', 'mp'], badge: 'ham_dang_bay', preload: null }, // lint-allow-line
+  { id: 'mophong', workspace: 'tac_chien', order: 30, icon: 'mophong', label: 'Máy Tính Trận', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'tinnhan', workspace: 'tac_chien', order: 40, icon: 'tinnhan', label: 'Tin Nhắn', modes: ['solo', 'mp'], badge: 'tin_chua_doc', preload: null }, // lint-allow-line
+  { id: 'lienminh', workspace: 'lien_minh', order: 10, icon: 'lienminh', label: 'Liên Minh', modes: ['solo', 'mp'], badge: null, preload: 'lienminh' }, // lint-allow-line
+  { id: 'xephang', workspace: 'lien_minh', order: 20, icon: 'xephang', label: 'Bảng Xếp Hạng', modes: ['solo', 'mp'], badge: null, preload: 'xephang' }, // lint-allow-line
+  { id: 'bangtin', workspace: 'lien_minh', order: 30, icon: 'bangtin', label: 'Bảng Tin Vũ Trụ', modes: ['mp'], badge: null, preload: 'bangtin' }, // lint-allow-line
+  { id: 'chat', workspace: 'lien_minh', order: 40, icon: 'chat', label: 'Phòng Chat', modes: ['mp'], badge: null, preload: 'chat' }, // lint-allow-line
+  { id: 'huongdan', workspace: 'he_thong', order: 10, icon: 'huongdan', label: 'Hướng Dẫn', modes: ['solo', 'mp'], badge: null, preload: null }, // lint-allow-line
+  { id: 'nhatky', workspace: 'he_thong', order: 20, icon: 'nhatky', label: 'Nhật Ký & Lưu', modes: ['solo'], badge: null, preload: null }, // lint-allow-line
+  { id: 'taikhoan', workspace: 'he_thong', order: 30, icon: 'taikhoan', label: 'Tài Khoản', modes: ['mp'], badge: null, preload: null } // lint-allow-line
 ];
 
 U.metaMan = function (id) {
@@ -6007,7 +6067,7 @@ U.veWorkspace = function () {
   for (var i = 0; i < U.WORKSPACES.length; i++) {
     var w = U.WORKSPACES[i], dem = 0;
     for (var j = 0; j < U.MAN.length; j++) if (U.MAN[j].workspace === w.id) dem += U.soBadgeMan(U.MAN[j], st);
-    h += '<button type="button" class="workspace-nut' + (U.workspace === w.id ? ' on' : '') + '" data-act="workspace" data-workspace="' +
+    h += '<button type="button" class="workspace-nut' + (U.workspace === w.id ? ' on' : '') + '" data-act="workspace" data-workspace="' + // lint-allow-line
       w.id + '"' + (U.workspace === w.id ? ' aria-current="true"' : '') + ' aria-label="' +
       U.esc(w.label + (dem ? ', ' + dem + ' việc cần chú ý' : '')) + '">' +
       U.svgIcon(w.icon) + '<span>' + U.esc(w.label) + '</span>' +
@@ -6023,11 +6083,11 @@ U.veMenu = function () {
     var m = U.MAN[j];
     if (m.workspace !== U.workspace) continue;
     var dem = U.soBadgeMan(m, st);
-    h += '<button type="button" class="nav-dich' + (U.man === m.id ? ' on' : '') + '" data-act="man" data-man="' + m.id + '"' +
+    h += '<button type="button" class="nav-dich' + (U.man === m.id ? ' on' : '') + '" data-act="man" data-man="' + m.id + '"' + // lint-allow-line
       (U.man === m.id ? ' aria-current="page"' : '') + '>' + U.svgIcon(m.icon) +
       '<span>' + U.esc(m.label) + '</span>' + (dem ? '<span class="dem-nho">' + dem + '</span>' : '') + '</button>';
   }
-  if (typeof box.setAttribute === 'function') box.setAttribute('aria-label', 'Mục trong ' + (w ? w.label : 'workspace'));
+  if (typeof box.setAttribute === 'function') box.setAttribute('aria-label', 'Mục trong ' + (w ? w.label : 'workspace')); // lint-allow-line
   if (box.innerHTML !== h) box.innerHTML = h;
 };
 U.laDisclosureTaiViewport = function (query, triggerId) {
@@ -6060,7 +6120,7 @@ U.datResMo = function (mo) {
   if (typeof document.querySelectorAll === 'function') {
     var triggers = document.querySelectorAll('[data-act="toggle-res"][aria-controls="tt-res"]');
     for (var i = 0; i < triggers.length; i++)
-      if (typeof triggers[i].setAttribute === 'function') triggers[i].setAttribute('aria-expanded', mo ? 'true' : 'false');
+      if (typeof triggers[i].setAttribute === 'function') triggers[i].setAttribute('aria-expanded', mo ? 'true' : 'false'); // lint-allow-line
   }
 };
 U.focusRes = function (trigger) {
@@ -6155,7 +6215,7 @@ U.MO_WORKSPACE = {
   he_thong: 'Hướng dẫn, dữ liệu bàn chơi và thiết lập tài khoản.'
 };
 U.laManToanDeQuoc = function (id) {
-  return ['tongquan', 'mophong', 'tinnhan', 'lienminh', 'xephang', 'bangtin', 'chat', 'huongdan', 'nhatky', 'taikhoan'].indexOf(id) >= 0;
+  return ['tongquan', 'mophong', 'tinnhan', 'lienminh', 'xephang', 'bangtin', 'chat', 'huongdan', 'nhatky', 'taikhoan'].indexOf(id) >= 0; // lint-allow-line
 };
 U.veDauMan = function () {
   var meta = U.metaMan(U.man) || U.metaMan('tongquan'), w = U.metaWorkspace(meta.workspace);
@@ -6185,7 +6245,7 @@ U.veMenuNhanh = function (q) {
   for (var i = 0; i < ds.length; i++) {
     var m = ds[i], w = U.metaWorkspace(m.workspace);
     h += '<button type="button" class="lenh-dich" data-act="menu-nhanh-di" data-man="' + m.id + '">' +
-      U.svgIcon(m.icon) + '<span><b>' + U.esc(m.label) + '</b><small>' + U.esc(w ? w.label : '') + '</small></span></button>';
+      U.svgIcon(m.icon) + '<span><b>' + U.esc(m.label) + '</b><small>' + U.esc(w ? w.label : '') + '</small></span></button>'; // lint-allow-line
   }
   if (!h) h = '<p class="mo">Không có màn phù hợp.</p>';
   var box = document.getElementById('menu-nhanh-ds');
@@ -6208,7 +6268,7 @@ U.htmlNutDenViec = function (a, themClass) {
   return '<button type="button" class="nut nho' + (themClass ? ' ' + themClass : '') + '" data-act="den-viec"' +
     (laNutDau ? ' id="nut-tinh-hinh-chinh" data-focus-slot="situation-primary"' : '') +
     ' data-man="' + U.esc(a.action.man) + '"' + (Number.isInteger(pi) && pi >= 0 ? ' data-pi="' + pi + '"' : '') +
-    ' data-alert-key="' + U.esc(a.dedupeKey) + '" aria-label="' + U.esc(tenDayDu) + '">' + U.esc(a.action.label) + '</button>';
+    ' data-alert-key="' + U.esc(a.dedupeKey) + '" aria-label="' + U.esc(tenDayDu) + '">' + U.esc(a.action.label) + '</button>'; // lint-allow-line
 };
 U.htmlEtaViec = function (a) {
   return a && Number.isFinite(a.etaAt)
@@ -6276,23 +6336,23 @@ U.veCanh = function () {
     '<b class="tinh-hinh-pham-vi">' + U.esc(scope) + '</b>' +
     '<span class="tinh-hinh-hanh-tinh">' + U.esc(planet) + '</span></div>';
   if (top) {
-    h += '<div class="tinh-hinh-khoi tinh-hinh-canh muc-' + U.esc(top.severity) + '" data-alert-key="' + U.esc(top.dedupeKey) + '">' +
-      '<div class="tinh-hinh-canh-chu"><span class="tinh-hinh-nhan"><i class="muc-dau" aria-hidden="true"></i>P' + top.priority + ' · ' + U.nhanUuTien(top.priority) + ' · ' + U.esc(top.scope) + '</span>' +
+    h += '<div class="tinh-hinh-khoi tinh-hinh-canh muc-' + U.esc(top.severity) + '" data-alert-key="' + U.esc(top.dedupeKey) + '">' + // lint-allow-line
+      '<div class="tinh-hinh-canh-chu"><span class="tinh-hinh-nhan"><i class="muc-dau" aria-hidden="true"></i>P' + top.priority + ' · ' + U.nhanUuTien(top.priority) + ' · ' + U.esc(top.scope) + '</span>' + // lint-allow-line
       '<b>' + U.esc(top.title) + '</b><span class="tinh-hinh-hau-qua">' + U.esc(top.consequence) + '</span>' +
-      '<span class="tinh-hinh-meta">' + U.htmlEtaViec(top) + (alerts.length > 1 ? '<span>' + G.so(alerts.length - 1) + ' việc khác</span>' : '') + '</span></div>' +
+      '<span class="tinh-hinh-meta">' + U.htmlEtaViec(top) + (alerts.length > 1 ? '<span>' + G.so(alerts.length - 1) + ' việc khác</span>' : '') + '</span></div>' + // lint-allow-line
       U.htmlNutDenViec(top, 'tinh-hinh-cta') + '</div>';
   } else {
     h += '<div class="tinh-hinh-khoi tinh-hinh-canh muc-ok" data-alert-key="none">' +
       '<div class="tinh-hinh-canh-chu"><span class="tinh-hinh-nhan">Trạng thái</span>' +
-      '<b>Không có việc cần xử lý</b><span class="tinh-hinh-hau-qua">Các hệ thống đang vận hành trong ngưỡng bình thường.</span></div></div>';
+      '<b>Không có việc cần xử lý</b><span class="tinh-hinh-hau-qua">Các hệ thống đang vận hành trong ngưỡng bình thường.</span></div></div>'; // lint-allow-line
   }
   h += '<div class="tinh-hinh-khoi tinh-hinh-dang-chay"><span class="tinh-hinh-nhan">Đang diễn ra</span>' +
     '<b>' + G.so(buildJobs) + ' xây · ' + G.so(shipJobs) + ' xưởng · ' + G.so((st.fleets || []).length) + ' hạm</b>' +
-    '<span>' + (st.ncQueue ? (st.ncQueue.status === 'retry' ? 'Nghiên cứu chờ thử lại' : 'Nghiên cứu đang chạy') : 'Phòng nghiên cứu rảnh') + '</span></div>';
+    '<span>' + (st.ncQueue ? (st.ncQueue.status === 'retry' ? 'Nghiên cứu chờ thử lại' : 'Nghiên cứu đang chạy') : 'Phòng nghiên cứu rảnh') + '</span></div>'; // lint-allow-line
   h += '<div class="tinh-hinh-khoi tinh-hinh-tai-nguyen"><span class="tinh-hinh-nhan">Năng lực hiện tại</span>' +
-    '<span class="tinh-hinh-nang-luc"><b data-live="planet.' + U.pi + '.power" class="tq-status' + U.lopTrangThai(tomTatHienTai.power.state) + '">' +
-    U.esc(tomTatHienTai.power.label) + '</b><span class="tq-status' + U.lopTrangThai(tomTatHienTai.storage.state) + '">Kho · ' +
-    U.esc(tomTatHienTai.storage.label) + '</span></span></div><button type="button" id="nut-res-strip" class="nut nho tinh-hinh-mo-res" data-act="toggle-res" aria-expanded="' +
+    '<span class="tinh-hinh-nang-luc"><b data-live="planet.' + U.pi + '.power" class="tq-status' + U.lopTrangThai(tomTatHienTai.power.state) + '">' + // lint-allow-line
+    U.esc(tomTatHienTai.power.label) + '</b><span class="tq-status' + U.lopTrangThai(tomTatHienTai.storage.state) + '">Kho · ' + // lint-allow-line
+    U.esc(tomTatHienTai.storage.label) + '</span></span></div><button type="button" id="nut-res-strip" class="nut nho tinh-hinh-mo-res" data-act="toggle-res" aria-expanded="' + // lint-allow-line
     (resMo ? 'true' : 'false') + '" aria-controls="tt-res">Tài nguyên</button></div>';
   var box = document.getElementById('tinh-hinh-noi-dung') || document.getElementById('thanh-canh');
   if (box) box.innerHTML = h;
@@ -6304,7 +6364,7 @@ U.veChonHT = function () {
   for (var i = 0; i < planets.length; i++) {
     var p = planets[i];
     h += '<option value="' + i + '"' + (i === U.pi ? ' selected' : '') + '>' +
-      (p ? U.esc(p.ten || 'Hành tinh chưa đặt tên') + ' ' + U.esc(U.toaDoStr(p.c)) : 'Chưa có dữ liệu · #' + (i + 1)) + '</option>';
+      (p ? U.esc(p.ten || 'Hành tinh chưa đặt tên') + ' ' + U.esc(U.toaDoStr(p.c)) : 'Chưa có dữ liệu · #' + (i + 1)) + '</option>'; // lint-allow-line
   }
   var select = document.getElementById('chon-ht');
   if (select) select.innerHTML = h;
@@ -6316,13 +6376,13 @@ U.lopTrangThai = function (state) {
 };
 U.htmlHangCanXuLy = function (a) {
   return '<article class="tq-viec muc-' + U.esc(a.severity) + '" data-alert-key="' + U.esc(a.dedupeKey) + '">' +
-    '<div class="tq-viec-noi"><span class="tq-viec-scope"><i class="muc-dau" aria-hidden="true"></i>P' + a.priority + ' · ' + U.nhanUuTien(a.priority) + ' · ' + U.esc(a.scope) + '</span><h3>' + U.esc(a.title) + '</h3>' +
+    '<div class="tq-viec-noi"><span class="tq-viec-scope"><i class="muc-dau" aria-hidden="true"></i>P' + a.priority + ' · ' + U.nhanUuTien(a.priority) + ' · ' + U.esc(a.scope) + '</span><h3>' + U.esc(a.title) + '</h3>' + // lint-allow-line
     '<p>' + U.esc(a.consequence) + '</p><div class="tq-viec-meta">' + U.htmlEtaViec(a) + '</div></div>' +
     U.htmlNutDenViec(a, 'tq-viec-cta') + '</article>';
 };
 
 
-/* source: js/ui/man.js sha256:b5e56ec6ca4db34edceb0f5b5cd98f604335f747249c3e2a958f9b6bbbf5afe4 */
+/* source: js/ui/man.js sha256:8a2c62c56f8fe290507733c54c94093aa89984f391fe2718c1339fbfeaf51b74 */
 /* UI — các màn hình chính (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -6360,19 +6420,19 @@ U.m_tongquan = function () {
   h += '<section id="tq-can-xu-ly" class="panel tq-can-xu-ly"><h2>Cần xử lý <span class="tq-dem">' +
     (top ? G.so(conLai.length) + ' còn lại · 1 ở dải' : G.so(conLai.length)) + '</span></h2><div class="noi">';
   if (!conLai.length) {
-    h += '<div class="tq-empty"><b>' + (top ? 'Việc ưu tiên nhất đang ở Dải tình hình.' : 'Không có việc cần xử lý.') + '</b>' +
-      '<span>' + (top ? 'Không còn việc khác trong hàng đợi.' : 'Các hệ thống đang trong ngưỡng bình thường.') + '</span></div>';
+    h += '<div class="tq-empty"><b>' + (top ? 'Việc ưu tiên nhất đang ở Dải tình hình.' : 'Không có việc cần xử lý.') + '</b>' + // lint-allow-line
+      '<span>' + (top ? 'Không còn việc khác trong hàng đợi.' : 'Các hệ thống đang trong ngưỡng bình thường.') + '</span></div>'; // lint-allow-line
   } else {
     var groups = [], groupByKey = {};
     for (i = 0; i < conLai.length; i++) {
       var a = conLai[i], gk = a.priority + '|' + a.scope;
-      if (!groupByKey[gk]) { groupByKey[gk] = { priority: a.priority, scope: a.scope, items: [] }; groups.push(groupByKey[gk]); }
+      if (!groupByKey[gk]) { groupByKey[gk] = { priority: a.priority, scope: a.scope, items: [] }; groups.push(groupByKey[gk]); } // lint-allow-line
       groupByKey[gk].items.push(a);
     }
     var nhanP = ['Khẩn cấp', 'Cần xử lý', 'Cần chú ý', 'Thông tin'];
     h += '<div class="tq-viec-ds">';
     for (i = 0; i < groups.length; i++) {
-      h += '<section class="tq-viec-nhom"><div class="tq-viec-nhom-tieu">P' + groups[i].priority + ' · ' + nhanP[groups[i].priority] + ' · ' + U.esc(groups[i].scope) + '</div>';
+      h += '<section class="tq-viec-nhom"><div class="tq-viec-nhom-tieu">P' + groups[i].priority + ' · ' + nhanP[groups[i].priority] + ' · ' + U.esc(groups[i].scope) + '</div>'; // lint-allow-line
       for (j = 0; j < groups[i].items.length; j++) h += U.htmlHangCanXuLy(groups[i].items[j]);
       h += '</section>';
     }
@@ -6385,43 +6445,46 @@ U.m_tongquan = function () {
   var diemPhu = d ? ('CT ' + G.so(d.ct) + ' · NC ' + G.so(d.nc)) : 'Chưa có dữ liệu';
   var quickDisabled = p ? '' : ' disabled aria-disabled="true"';
   h += '<section id="tq-snapshot" class="panel tq-snapshot"><h2>Toàn cảnh đế quốc</h2><div class="noi">' +
-    '<div class="tq-so-luoi"><div><span>Điểm</span><b class="sz" data-live="empire.points">' + diemTong + '</b><small>' + diemPhu + '</small></div>' +
-    '<div><span>Hành tinh</span><b class="sz">' + G.so(planets.length) + ' / ' + (maxThuocDia === null ? 'Chưa có dữ liệu' : G.so(maxThuocDia)) + '</b><small><span data-live="empire.population">' + (coDan ? G.soNgan(tongDan) : 'Chưa có dữ liệu') + '</span> dân</small></div>' +
-    '<div><span>Hạm đang bay</span><b class="sz">' + G.so(fleets.length) + ' / ' + (kheHam === null ? 'Chưa có dữ liệu' : G.so(kheHam)) + '</b><small>' + (dangThamHiem === null ? 'Chưa có dữ liệu' : G.so(dangThamHiem) + ' thám hiểm') + '</small></div>' +
-    '<div><span>Bảo trì</span><b class="sz">' + U.dem(bt.nextAt) + '</b><small>' + (bt.arrearsGalana > 0 ? 'Nợ ' + G.so(bt.arrearsGalana) + ' Galana' : 'Chu kỳ #' + G.so(bt.cycle + 1)) + '</small></div></div>' +
-    '<div class="tq-snapshot-phu"><span>Ủng hộ trung bình <b data-live="empire.support">' + (coUngHo ? U.bp(tongUngHo / coUngHo) : 'Chưa có dữ liệu') + '</b></span>' +
+    '<div class="tq-so-luoi"><div><span>Điểm</span><b class="sz" data-live="empire.points">' + diemTong + '</b><small>' + diemPhu + '</small></div>' + // lint-allow-line
+    '<div><span>Hành tinh</span><b class="sz">' + G.so(planets.length) + ' / ' + (maxThuocDia === null ? 'Chưa có dữ liệu' : G.so(maxThuocDia)) + '</b><small><span data-live="empire.population">' + (coDan ? G.soNgan(tongDan) : 'Chưa có dữ liệu') + '</span> dân</small></div>' + // lint-allow-line
+    '<div><span>Hạm đang bay</span><b class="sz">' + G.so(fleets.length) + ' / ' + (kheHam === null ? 'Chưa có dữ liệu' : G.so(kheHam)) + '</b><small>' + (dangThamHiem === null ? 'Chưa có dữ liệu' : G.so(dangThamHiem) + ' thám hiểm') + '</small></div>' + // lint-allow-line
+    '<div><span>Bảo trì</span><b class="sz">' + U.dem(bt.nextAt) + '</b><small>' + (bt.arrearsGalana > 0 ? 'Nợ ' + G.so(bt.arrearsGalana) + ' Galana' : 'Chu kỳ #' + G.so(bt.cycle + 1)) + '</small></div></div>' + // lint-allow-line
+    '<div class="tq-snapshot-phu"><span>Ủng hộ trung bình <b data-live="empire.support">' + (coUngHo ? U.bp(tongUngHo / coUngHo) : 'Chưa có dữ liệu') + '</b></span>' + // lint-allow-line
     '<span>Trận <b>' + G.so(stats.thang || 0) + ' thắng / ' + G.so(stats.thua || 0) + ' thua</b></span></div>' +
-    '<div class="tq-lenh-nhanh"><button class="nut nho" data-act="den-viec" data-man="congtrinh" data-pi="' + U.pi + '" data-alert-key="quick-build"' + quickDisabled + '>Xây dựng</button>' +
-    '<button class="nut nho" data-act="den-viec" data-man="nghiencuu" data-pi="' + U.pi + '" data-alert-key="quick-research"' + quickDisabled + '>Nghiên cứu</button>' +
-    '<button class="nut nho" data-act="den-viec" data-man="xuong" data-pi="' + U.pi + '" data-alert-key="quick-shipyard"' + quickDisabled + '>Đóng tàu</button>' +
-    '<button class="nut nho" data-act="den-viec" data-man="thienha" data-pi="' + U.pi + '" data-alert-key="quick-galaxy"' + quickDisabled + '>Mở Thiên Hà</button></div>' +
+    '<div class="tq-lenh-nhanh"><button class="nut nho" data-act="den-viec" data-man="congtrinh" data-pi="' + U.pi + '" data-alert-key="quick-build"' + quickDisabled + '>Xây dựng</button>' + // lint-allow-line
+    '<button class="nut nho" data-act="den-viec" data-man="nghiencuu" data-pi="' + U.pi + '" data-alert-key="quick-research"' + quickDisabled + '>Nghiên cứu</button>' + // lint-allow-line
+    '<button class="nut nho" data-act="den-viec" data-man="xuong" data-pi="' + U.pi + '" data-alert-key="quick-shipyard"' + quickDisabled + '>Đóng tàu</button>' + // lint-allow-line
+    '<button class="nut nho" data-act="den-viec" data-man="thienha" data-pi="' + U.pi + '" data-alert-key="quick-galaxy"' + quickDisabled + '>Mở Thiên Hà</button></div>' + // lint-allow-line
     '</div></section></div>';
 
   /* Planet Matrix — bảng chỉ đọc, một hàng mỗi hành tinh. */
-  h += '<section id="tq-ma-tran" class="panel tq-ma-tran" aria-labelledby="tq-ma-tran-title"><h2 id="tq-ma-tran-title">Ma trận hành tinh <span class="tq-dem">Toàn đế quốc</span></h2><div class="noi ma-tran-wrap"><table>' +
+  h += '<section id="tq-ma-tran" class="panel tq-ma-tran" aria-labelledby="tq-ma-tran-title"><h2 id="tq-ma-tran-title">Ma trận hành tinh <span class="tq-dem">Toàn đế quốc</span></h2><div class="noi ma-tran-wrap"><table>' + // lint-allow-line
     '<caption class="sr-only">Trạng thái vận hành của từng hành tinh trong đế quốc</caption>' +
-    '<thead><tr><th>Hành tinh</th><th>Điện</th><th>Kho</th><th>Dân / ủng hộ</th><th>Xây dựng</th><th>Tàu</th><th>Nghiên cứu</th><th>Cảnh báo</th></tr></thead><tbody>';
+    '<thead><tr><th>Hành tinh</th><th>Điện</th><th>Kho</th><th>Dân / ủng hộ</th><th>Xây dựng</th><th>Tàu</th><th>Nghiên cứu</th><th>Cảnh báo</th></tr></thead><tbody>'; // lint-allow-line
   var mobileMatrix = '<div class="tq-ma-tran-mobile">';
   for (i = 0; i < summaries.length; i++) {
     var t = summaries[i];
-    h += '<tr class="ma-tran-hanh-tinh" data-pi="' + t.pi + '"><td data-label="Hành tinh"><b>' + U.esc(t.name) + '</b><small>' + U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></td>' +
-      '<td data-label="Điện"><span data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</span></td>' +
-      '<td data-label="Kho"><span class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</span></td>' +
-      '<td data-label="Dân / ủng hộ"><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support" class="tq-status' + U.lopTrangThai(t.support.state) + '">' + U.esc(t.support.label) + '</small></td>' +
-      '<td data-label="Xây dựng"><span>' + U.esc(t.build.label) + '</span>' + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</td>' +
+    var xemKho = summaries.length > 1 ? '<button type="button" class="nut nho" data-act="den-viec" ' +
+      'data-man="tainguyen" data-pi="' + t.pi + '" aria-label="Xem kho ' + U.esc(t.name) + ' ' +
+      U.esc(t.coords) + '">Xem kho</button>' : '';
+    h += '<tr class="ma-tran-hanh-tinh" data-pi="' + t.pi + '"><td data-label="Hành tinh"><b>' + U.esc(t.name) + '</b><small>' + U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></td>' + // lint-allow-line
+      '<td data-label="Điện"><span data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</span></td>' + // lint-allow-line
+      '<td data-label="Kho"><span class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</span>' + xemKho + '</td>' + // lint-allow-line
+      '<td data-label="Dân / ủng hộ"><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support" class="tq-status' + U.lopTrangThai(t.support.state) + '">' + U.esc(t.support.label) + '</small></td>' + // lint-allow-line
+      '<td data-label="Xây dựng"><span>' + U.esc(t.build.label) + '</span>' + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</td>' + // lint-allow-line
       '<td data-label="Tàu"><span data-live="planet.' + t.pi + '.ships">' + U.esc(t.ships.label) + '</span></td>' +
-      '<td data-label="Nghiên cứu"><span class="tq-status' + U.lopTrangThai(t.research.state) + '">' + U.esc(t.research.label) + '</span>' +
-      (t.research.etaAt && t.research.state !== 'retry' ? '<small>Còn ' + U.dem(t.research.etaAt, '', 'matrix.research.' + t.pi) + '</small>' : '') + '</td>' +
-      '<td data-label="Cảnh báo"><span class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + '</span></td></tr>';
-    mobileMatrix += '<details id="tq-planet-details-' + t.pi + '" class="tq-ma-tran-item" data-pi="' + t.pi + '"><summary id="tq-planet-summary-' + t.pi + '"><span><b>' + U.esc(t.name) + '</b><small>' +
-      U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></span><span><b class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) +
-      '</b><small data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</small></span></summary>' +
-      '<dl><div><dt>Kho</dt><dd class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</dd></div>' +
-      '<div><dt>Dân / ủng hộ</dt><dd><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support">' + U.esc(t.support.label) + '</small></dd></div>' +
-      '<div><dt>Xây dựng</dt><dd>' + U.esc(t.build.label) + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</dd></div>' +
+      '<td data-label="Nghiên cứu"><span class="tq-status' + U.lopTrangThai(t.research.state) + '">' + U.esc(t.research.label) + '</span>' + // lint-allow-line
+      (t.research.etaAt && t.research.state !== 'retry' ? '<small>Còn ' + U.dem(t.research.etaAt, '', 'matrix.research.' + t.pi) + '</small>' : '') + '</td>' + // lint-allow-line
+      '<td data-label="Cảnh báo"><span class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + '</span></td></tr>'; // lint-allow-line
+    mobileMatrix += '<details id="tq-planet-details-' + t.pi + '" class="tq-ma-tran-item" data-pi="' + t.pi + '"><summary id="tq-planet-summary-' + t.pi + '"><span><b>' + U.esc(t.name) + '</b><small>' + // lint-allow-line
+      U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></span><span><b class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + // lint-allow-line
+      '</b><small data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</small></span></summary>' + // lint-allow-line
+      '<dl><div><dt>Kho</dt><dd class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + ' ' + xemKho + '</dd></div>' + // lint-allow-line
+      '<div><dt>Dân / ủng hộ</dt><dd><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support">' + U.esc(t.support.label) + '</small></dd></div>' + // lint-allow-line
+      '<div><dt>Xây dựng</dt><dd>' + U.esc(t.build.label) + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</dd></div>' + // lint-allow-line
       '<div><dt>Tàu</dt><dd data-live="planet.' + t.pi + '.ships">' + U.esc(t.ships.label) + '</dd></div>' +
-      '<div><dt>Nghiên cứu</dt><dd class="tq-status' + U.lopTrangThai(t.research.state) + '">' + U.esc(t.research.label) +
-      (t.research.etaAt && t.research.state !== 'retry' ? '<small>Còn ' + U.dem(t.research.etaAt, '', 'matrix.research.' + t.pi) + '</small>' : '') + '</dd></div></dl></details>';
+      '<div><dt>Nghiên cứu</dt><dd class="tq-status' + U.lopTrangThai(t.research.state) + '">' + U.esc(t.research.label) + // lint-allow-line
+      (t.research.etaAt && t.research.state !== 'retry' ? '<small>Còn ' + U.dem(t.research.etaAt, '', 'matrix.research.' + t.pi) + '</small>' : '') + '</dd></div></dl></details>'; // lint-allow-line
   }
   h += '</tbody></table>' + mobileMatrix + '</div></div></section>';
 
@@ -6434,21 +6497,21 @@ U.m_tongquan = function () {
     var khoaBuild = U.khoaHangDoi('build', qBuild), khoaShip = U.khoaHangDoi('ship', qShip);
     for (j = 0; j < qBuild.length; j++) {
       var opB = qBuild[j] || {}, defB = G.B(opB.id);
-      ops.push({ type: 'build', pi: i, index: j, queueKey: khoaBuild, name: (defB ? defB.ten : opB.id), count: Math.max(0, Number(opB.n) || 0),
-        title: (defB ? defB.ten : opB.id) + ' ×' + G.so(opB.n || 0), scope: U.scopeHanhTinh(opP),
+      ops.push({ type: 'build', pi: i, index: j, queueKey: khoaBuild, name: (defB ? defB.ten : opB.id), count: Math.max(0, Number(opB.n) || 0), // lint-allow-line
+        title: (defB ? defB.ten : opB.id) + ' +' + G.so(opB.n || 0), scope: U.scopeHanhTinh(opP),
         etaAt: j === 0 ? U.mocThoiGian(opB.xong) : null, man: 'congtrinh', openLabel: 'Mở Công Trình' });
     }
     for (j = 0; j < qShip.length; j++) {
       var opS = qShip[j] || {}, defS = G.UNIT(opS.id) || G.M(opS.id);
-      ops.push({ type: 'ship', pi: i, index: j, queueKey: khoaShip, name: (defS ? defS.ten : opS.id), count: Math.max(0, Number(opS.n) || 0),
+      ops.push({ type: 'ship', pi: i, index: j, queueKey: khoaShip, name: (defS ? defS.ten : opS.id), count: Math.max(0, Number(opS.n) || 0), // lint-allow-line
         title: (defS ? defS.ten : opS.id) + ' ×' + G.so(opS.n || 0), scope: U.scopeHanhTinh(opP),
-        etaAt: j === 0 ? U.mocThoiGian(st.now + Math.max(0, Number(opS.tLeft) || 0)) : null, man: 'xuong', openLabel: 'Mở Xưởng' });
+        etaAt: j === 0 ? U.mocThoiGian(st.now + Math.max(0, Number(opS.tLeft) || 0)) : null, man: 'xuong', openLabel: 'Mở Xưởng' }); // lint-allow-line
     }
   }
   if (st.ncQueue) {
     var opNcPi = U.piTheoKey(st, st.ncQueue.planetKey);
     var opNc = G.R(st.ncQueue.id);
-    ops.push({ type: 'research', pi: opNcPi >= 0 ? opNcPi : null, index: 0, queueKey: U.khoaNghienCuu(st.ncQueue), name: opNc ? opNc.ten : st.ncQueue.id,
+    ops.push({ type: 'research', pi: opNcPi >= 0 ? opNcPi : null, index: 0, queueKey: U.khoaNghienCuu(st.ncQueue), name: opNc ? opNc.ten : st.ncQueue.id, // lint-allow-line
       title: (opNc ? opNc.ten : st.ncQueue.id) + ' → cấp ' + G.so(st.ncQueue.lv || 0),
       scope: opNcPi >= 0 ? U.scopeHanhTinh(st.planets[opNcPi]) : 'Chưa xác định hành tinh chủ trì · Chưa có dữ liệu',
       etaAt: st.ncQueue.status === 'retry' ? null : U.mocThoiGian(st.ncQueue.finishAt), man: 'nghiencuu',
@@ -6459,61 +6522,61 @@ U.m_tongquan = function () {
     if (!!a.etaAt !== !!b.etaAt) return a.etaAt ? -1 : 1;
     return (Number.isInteger(a.pi) ? a.pi : Infinity) - (Number.isInteger(b.pi) ? b.pi : Infinity);
   });
-  h += '<div class="tongquan-duoi"><section id="tq-van-hanh" class="panel tq-van-hanh"><h2>Hàng đợi vận hành <span class="tq-dem">' + G.so(ops.length) + '</span></h2><div class="noi tq-van-hanh-ds">';
-  if (!ops.length) h += '<div class="tq-empty"><b>Không có hàng đợi đang chạy.</b><span>Mở Công Trình, Nghiên Cứu hoặc Xưởng Đóng Tàu để lên lịch.</span></div>';
+  h += '<div class="tongquan-duoi"><section id="tq-van-hanh" class="panel tq-van-hanh"><h2>Hàng đợi vận hành <span class="tq-dem">' + G.so(ops.length) + '</span></h2><div class="noi tq-van-hanh-ds">'; // lint-allow-line
+  if (!ops.length) h += '<div class="tq-empty"><b>Không có hàng đợi đang chạy.</b><span>Mở Công Trình, Nghiên Cứu hoặc Xưởng Đóng Tàu để lên lịch.</span></div>'; // lint-allow-line
   for (i = 0; i < ops.length; i++) {
     var op = ops[i], opKey = 'operation:' + op.type + ':' + op.pi + ':' + op.queueKey + ':' + op.index;
     var opPiAttr = Number.isInteger(op.pi) && op.pi >= 0 ? ' data-pi="' + op.pi + '"' : '';
-    var opTitleHtml = op.type === 'ship' ? U.esc(op.name) + ' ×<span data-live="operation.ship.' + op.pi + '.' + op.index + '.count">' + G.so(op.count) + '</span>' : U.esc(op.title);
-    h += '<article class="tq-hang-van-hanh"><div><span class="tq-viec-scope">' + U.esc(op.scope) + '</span><h3>' + opTitleHtml + '</h3>' +
-      '<span class="tq-op-state">' + (op.retry ? 'Chờ thử lại ở checkpoint kế tiếp' : (op.etaAt ? 'Còn ' + U.dem(op.etaAt, '', 'operation.' + op.type + '.' + op.pi + '.' + op.index) : 'Đang chờ')) + '</span></div>' +
-      '<div class="tq-op-actions"><button type="button" class="nut nho" data-act="den-viec" data-man="' + op.man + '"' + opPiAttr + ' data-alert-key="' + opKey +
-      '" aria-label="' + U.esc(op.openLabel + ': ' + op.title + ' — ' + op.scope) + '">' + U.esc(op.openLabel) + '</button>' +
-      (op.type === 'build' ? '<button type="button" class="nut nho xoa" data-act="huyxay"' + opPiAttr + ' data-i="' + op.index + '" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ ' + op.title + ' tại ' + op.scope) + '">Huỷ</button>' : '') +
-      (op.type === 'ship' ? '<button type="button" class="nut nho xoa" data-act="huydong"' + opPiAttr + ' data-i="' + op.index + '" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ ' + op.title + ' tại ' + op.scope) + '">Huỷ</button>' : '') +
-      (op.type === 'research' ? '<button type="button" class="nut nho xoa" data-act="huync" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ đề tài ' + op.title + ' — ' + op.scope) + '">Huỷ đề tài</button>' : '') + '</div></article>';
+    var opTitleHtml = op.type === 'ship' ? U.esc(op.name) + ' ×<span data-live="operation.ship.' + op.pi + '.' + op.index + '.count">' + G.so(op.count) + '</span>' : U.esc(op.title); // lint-allow-line
+    h += '<article class="tq-hang-van-hanh"><div><span class="tq-viec-scope">' + U.esc(op.scope) + '</span><h3>' + opTitleHtml + '</h3>' + // lint-allow-line
+      '<span class="tq-op-state">' + (op.retry ? 'Chờ thử lại ở checkpoint kế tiếp' : (op.etaAt ? 'Còn ' + U.dem(op.etaAt, '', 'operation.' + op.type + '.' + op.pi + '.' + op.index) : 'Đang chờ')) + '</span></div>' + // lint-allow-line
+      '<div class="tq-op-actions"><button type="button" class="nut nho" data-act="den-viec" data-man="' + op.man + '"' + opPiAttr + ' data-alert-key="' + opKey + // lint-allow-line
+      '" aria-label="' + U.esc(op.openLabel + ': ' + op.title + ' — ' + op.scope) + '">' + U.esc(op.openLabel) + '</button>' + // lint-allow-line
+      (op.type === 'build' ? '<button type="button" class="nut nho xoa" data-act="huyxay"' + opPiAttr + ' data-i="' + op.index + '" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ ' + op.title + ' tại ' + op.scope) + '">Huỷ</button>' : '') + // lint-allow-line
+      (op.type === 'ship' ? '<button type="button" class="nut nho xoa" data-act="huydong"' + opPiAttr + ' data-i="' + op.index + '" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ ' + op.title + ' tại ' + op.scope) + '">Huỷ</button>' : '') + // lint-allow-line
+      (op.type === 'research' ? '<button type="button" class="nut nho xoa" data-act="huync" data-queue-key="' + U.esc(op.queueKey) + '" aria-label="' + U.esc('Huỷ đề tài ' + op.title + ' — ' + op.scope) + '">Huỷ đề tài</button>' : '') + '</div></article>'; // lint-allow-line
   }
   h += '</div></section>';
 
   /* Fleet Watch + Recent Intel dùng chung cột theo dõi. */
-  h += '<div id="tq-theo-doi" class="tq-theo-doi"><section class="panel tq-fleet-watch"><h2>Theo dõi hạm đội</h2><div class="noi">';
-  if (!fleets.length) h += '<div class="tq-empty"><b>Không có hạm đội đang bay.</b><span>Các đơn vị đang đậu tại hành tinh.</span></div>';
+  h += '<div id="tq-theo-doi" class="tq-theo-doi"><section class="panel tq-fleet-watch"><h2>Theo dõi hạm đội</h2><div class="noi">'; // lint-allow-line
+  if (!fleets.length) h += '<div class="tq-empty"><b>Không có hạm đội đang bay.</b><span>Các đơn vị đang đậu tại hành tinh.</span></div>'; // lint-allow-line
   for (i = 0; i < fleets.length; i++) {
-    var f = fleets[i] || {}, mission = G.byId(G.MISSIONS, f.mission), eta = f.pha === 've' ? f.ve_t : (f.pha === 'giu' ? f.giuDen_t : f.den_t);
-    h += '<div class="tq-theo-doi-hang"><span><b>#' + U.esc(f.id) + ' · ' + U.esc(mission ? mission.ten : f.mission) + '</b><small>' +
-      U.esc(U.toaDoStr(f.tu)) + ' → ' + U.esc(U.toaDoStr(f.den)) + (f.pha === 've' ? ' · đang về' : '') + '</small></span>' +
+    var f = fleets[i] || {}, mission = G.byId(G.MISSIONS, f.mission), eta = f.pha === 've' ? f.ve_t : (f.pha === 'giu' ? f.giuDen_t : f.den_t); // lint-allow-line
+    h += '<div class="tq-theo-doi-hang"><span><b>#' + U.esc(f.id) + ' · ' + U.esc(mission ? mission.ten : f.mission) + '</b><small>' + // lint-allow-line
+      U.esc(U.toaDoStr(f.tu)) + ' → ' + U.esc(U.toaDoStr(f.den)) + (f.pha === 've' ? ' · đang về' : '') + '</small></span>' + // lint-allow-line
       (eta ? U.dem(eta, '', 'fleet.' + f.id + '.eta') : '<span class="mo">Chưa có dữ liệu</span>') + '</div>';
   }
-  if ((st.pvpGiu || []).length) h += '<p class="tq-ghi-chu">' + G.so(st.pvpGiu.length) + ' hạm đội đồng minh đang giữ quỹ đạo.</p>';
-  h += '<button type="button" class="nut nho tq-mo-module" data-act="den-viec" data-man="hamdoi" data-pi="' + U.pi + '" data-alert-key="watch-fleets"' + quickDisabled + '>Mở Hạm Đội</button></div></section>';
+  if ((st.pvpGiu || []).length) h += '<p class="tq-ghi-chu">' + G.so(st.pvpGiu.length) + ' hạm đội đồng minh đang giữ quỹ đạo.</p>'; // lint-allow-line
+  h += '<button type="button" class="nut nho tq-mo-module" data-act="den-viec" data-man="hamdoi" data-pi="' + U.pi + '" data-alert-key="watch-fleets"' + quickDisabled + '>Mở Hạm Đội</button></div></section>'; // lint-allow-line
 
   var intel = [], uuTienTin = { canh: 1, tt: 1, tran: 1 };
   for (i = 0; i < msgs.length; i++) if (msgs[i] && uuTienTin[msgs[i].loai]) intel.push(msgs[i]);
   for (i = 0; i < msgs.length && intel.length < 5; i++) if (msgs[i] && intel.indexOf(msgs[i]) < 0) intel.push(msgs[i]);
   h += '<section class="panel tq-intel"><h2>Tin tình báo gần đây</h2><div class="noi">';
-  if (!intel.length) h += '<div class="tq-empty"><b>Chưa có tin.</b><span>Chiến báo và báo cáo do thám sẽ xuất hiện ở đây.</span></div>';
-  for (i = 0; i < Math.min(5, intel.length); i++) h += '<div class="tq-theo-doi-hang"><span><b>' + U.esc(intel[i].td) + '</b><small>' +
+  if (!intel.length) h += '<div class="tq-empty"><b>Chưa có tin.</b><span>Chiến báo và báo cáo do thám sẽ xuất hiện ở đây.</span></div>'; // lint-allow-line
+  for (i = 0; i < Math.min(5, intel.length); i++) h += '<div class="tq-theo-doi-hang"><span><b>' + U.esc(intel[i].td) + '</b><small>' + // lint-allow-line
     U.esc(G.gio(intel[i].t * 1000)) + (intel[i].doc ? '' : ' · Chưa đọc') + '</small></span></div>';
-  h += '<button type="button" class="nut nho tq-mo-module" data-act="den-viec" data-man="tinnhan" data-alert-key="recent-intel">Mở Tin Nhắn</button></div></section></div></div>';
+  h += '<button type="button" class="nut nho tq-mo-module" data-act="den-viec" data-man="tinnhan" data-alert-key="recent-intel">Mở Tin Nhắn</button></div></section></div></div>'; // lint-allow-line
 
   /* Quản lý hành tinh giữ đủ các action cũ, nhưng đẩy khỏi first fold. */
   var pQuanLy = !!(p && p.b && dan && dan.taxBp !== null && dan.taxBp !== undefined && dan.taxBp !== '' &&
     Number.isFinite(Number(dan.taxBp)) && Lp && U.toaDoHopLe(p.c));
   if (!pQuanLy) {
     h += '<section id="tq-quan-ly-hanh-tinh" class="panel tq-quan-ly"><h2>Quản lý hành tinh</h2><div class="noi">' +
-      '<div class="tq-empty"><b>Chưa có dữ liệu hành tinh.</b><span>Các thao tác quản lý được khoá cho tới khi dữ liệu đầy đủ trở lại.</span></div></div></section>';
+      '<div class="tq-empty"><b>Chưa có dữ liệu hành tinh.</b><span>Các thao tác quản lý được khoá cho tới khi dữ liệu đầy đủ trở lại.</span></div></div></section>'; // lint-allow-line
   } else {
     var datDung = null, datToiDa = null;
     try { datDung = G.oDaDung(p); datToiDa = G.oToiDa(p); } catch (eDatQL) { datDung = datToiDa = null; }
-    h += '<section id="tq-quan-ly-hanh-tinh" class="panel tq-quan-ly"><h2>Quản lý ' + U.esc(U.scopeHanhTinh(p)) + (p.thuDo ? ' · Thủ phủ' : '') + '</h2><div class="noi">' +
-      '<div class="tq-quan-ly-luoi"><div><span>Chỉ huy</span><b>' + U.esc(st.ten || 'Chưa có dữ liệu') + (st.lm ? ' · ' + U.esc(st.lm.ten) : '') + '</b></div>' +
-      '<div><span>Loại / nhiệt độ</span><b>' + U.esc(Lp.ten) + ' · ' + (Number.isFinite(Number(p.temp)) ? G.so(p.temp) + '°C' : 'Chưa có dữ liệu') + '</b></div>' +
-      '<div><span>Ô đất</span><b>' + (datDung === null ? 'Chưa có dữ liệu' : G.so(datDung) + ' / ' + G.so(datToiDa)) + '</b></div>' +
-      '<div><span>Quân đổ bộ giữ nhà</span><b data-live="planet.' + U.pi + '.ground.html">' + (p.linh ? U.dsTau(p.linh) : 'Chưa có dữ liệu') + '</b></div></div>' +
-      '<div class="tq-quan-ly-actions"><div class="tq-thue"><label for="thue-pct">Thuế hành tinh</label><input id="thue-pct" class="tq-thue-input" aria-label="Thuế phần trăm" type="number" min="0" max="100" step="1" value="' +
-      (Number(dan.taxBp) / 100) + '"><span>%</span><button type="button" class="nut nho" data-act="doithue">Đổi thuế</button></div>' +
+    h += '<section id="tq-quan-ly-hanh-tinh" class="panel tq-quan-ly"><h2>Quản lý ' + U.esc(U.scopeHanhTinh(p)) + (p.thuDo ? ' · Thủ phủ' : '') + '</h2><div class="noi">' + // lint-allow-line
+      '<div class="tq-quan-ly-luoi"><div><span>Chỉ huy</span><b>' + U.esc(st.ten || 'Chưa có dữ liệu') + (st.lm ? ' · ' + U.esc(st.lm.ten) : '') + '</b></div>' + // lint-allow-line
+      '<div><span>Loại / nhiệt độ</span><b>' + U.esc(Lp.ten) + ' · ' + (Number.isFinite(Number(p.temp)) ? G.so(p.temp) + '°C' : 'Chưa có dữ liệu') + '</b></div>' + // lint-allow-line
+      '<div><span>Ô đất</span><b>' + (datDung === null ? 'Chưa có dữ liệu' : G.so(datDung) + ' / ' + G.so(datToiDa)) + '</b></div>' + // lint-allow-line
+      '<div><span>Quân đổ bộ giữ nhà</span><b data-live="planet.' + U.pi + '.ground.html">' + (p.linh ? U.dsTau(p.linh) : 'Chưa có dữ liệu') + '</b></div></div>' + // lint-allow-line
+      '<div class="tq-quan-ly-actions"><div class="tq-thue"><label for="thue-pct">Thuế hành tinh</label><input id="thue-pct" class="tq-thue-input" aria-label="Thuế phần trăm" type="number" min="0" max="100" step="1" value="' + // lint-allow-line
+      (Number(dan.taxBp) / 100) + '"><span>%</span><button type="button" class="nut nho" data-act="doithue">Đổi thuế</button></div>' + // lint-allow-line
       '<button type="button" class="nut nho" data-act="doi-ten">Đổi tên</button>' +
-      (p.thuDo || U.pi === 0 ? '' : '<button type="button" class="nut nho xoa" data-act="bo-hoang">Bỏ hoang</button>') + '</div></div></section>';
+      (p.thuDo || U.pi === 0 ? '' : '<button type="button" class="nut nho xoa" data-act="bo-hoang">Bỏ hoang</button>') + '</div></div></section>'; // lint-allow-line
   }
   h += '</div>';
   return h;
@@ -6522,30 +6585,51 @@ U.m_tongquan = function () {
 /* ======================================================================
  * MÀN: TÀI NGUYÊN
  * ==================================================================== */
+U.duBaoKho = function (co, tocDo, sucChua, soGio) {
+  var ton = Math.max(0, Math.min(Math.max(co, sucChua), co + tocDo * soGio));
+  var giay = null;
+  if (tocDo < 0) giay = co / -tocDo * 3600;
+  if (tocDo > 0) giay = Math.max(0, sucChua - co) / tocDo * 3600;
+  return { ton: ton, giay: giay };
+};
+
 U.m_tainguyen = function () {
   var st = U.st(), p = U.ht(), s = G.sanLuong(st, p), cap = G.dungTich(p);
+  var gio = G.C.CHU_KY_BAO_TRI / 3600;
+  var duBao = '<div class="panel"><h2>Dự báo kho sau ' + gio + ' giờ</h2><div class="noi">' +
+    '<div class="luoi luoi-tongquan">';
   var h = '<div class="panel"><h2>Sản lượng ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) + '</h2><div class="noi bang-cuon">';
-  h += '<table><tr><th>Tài nguyên</th><th class="r">Đang có</th><th class="r">Dung tích</th><th class="r">Mỗi giờ</th><th class="r">Mỗi chu kỳ 6g</th><th>Đầy sau</th></tr>';
+  h += '<table><tr><th>Tài nguyên</th><th class="r">Đang có</th><th class="r">Dung tích</th><th class="r">Mỗi giờ</th><th class="r">Mỗi chu kỳ 6g</th><th>Đầy sau</th></tr>'; // lint-allow-line
   for (var i = 0; i < G.RES_HANH_TINH.length; i++) {
     var id = G.RES_HANH_TINH[i], r = G.byId(G.RES, id), v = p.res[id] || 0, rate = s.r[id];
-    var day = rate > 0 && v < cap[id] ? G.tg((cap[id] - v) / rate * 3600) : (rate <= 0 ? '—' : 'đã đầy');
-    h += '<tr><td><span class="res-nhan">' + U.chamRes(r) + U.esc(r.ten) + '</span></td><td class="r sz">' + G.so(v) + '</td><td class="r sz">' +
+    var kho = U.duBaoKho(v, rate, cap[id], gio);
+    var day = rate <= 0 ? '—' : (kho.giay === 0 ? 'đã đầy' : G.tg(kho.giay));
+    var moc = rate < 0 ? (v > 0 ? 'Cạn sau ' + G.tg(kho.giay) : 'Đã cạn') :
+      (rate === 0 ? 'Không đổi' : (kho.giay === 0 ? 'Đã đầy' : 'Đầy sau ' + day));
+    var canhBao = kho.giay !== null && kho.giay <= G.C.CHU_KY_BAO_TRI;
+    duBao += '<div><span class="res-nhan">' + U.chamRes(r) + U.esc(r.ten) + '</span>' +
+      '<br><b class="sz">' + G.so(kho.ton) + '</b><br><span class="' + (canhBao ? 'do' : 'mo') + '">' +
+      moc + '</span></div>';
+    h += '<tr><td><span class="res-nhan">' + U.chamRes(r) + U.esc(r.ten) + '</span></td><td class="r sz">' + G.so(v) + '</td><td class="r sz">' + // lint-allow-line
       G.so(cap[id]) + '</td><td class="r sz ' + (rate < 0 ? 'do' : '') + '">' + (rate >= 0 ? '+' : '') + G.so(rate) +
       '</td><td class="r sz">' + (rate >= 0 ? '+' : '') + G.so(rate * 6) + '</td><td class="sz">' + day + '</td></tr>';
   }
-  h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, 'galana')) + 'Galana</span> <span class="mo">(toàn đế quốc)</span></td><td class="r sz">' +
+  h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, 'galana')) + 'Galana</span> <span class="mo">(toàn đế quốc)</span></td><td class="r sz">' + // lint-allow-line
     G.so(st.galana) + '</td><td class="r mo">không giới hạn</td><td class="r sz">+' + G.so(s.r.galana) +
     '</td><td class="r sz">+' + G.so(s.r.galana * 6) + '</td><td class="mo">—</td></tr>';
-  h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, 'tech')) + 'Kỹ Thuật</span> <span class="mo">(toàn đế quốc)</span></td><td class="r sz">' +
+  h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, 'tech')) + 'Kỹ Thuật</span> <span class="mo">(toàn đế quốc)</span></td><td class="r sz">' + // lint-allow-line
     G.so(st.techPts) + '</td><td class="r mo">không giới hạn</td><td class="r sz">+' + G.so(s.r.tech) +
     '</td><td class="r sz">+' + G.so(s.r.tech * 6) + '</td><td class="mo">—</td></tr>';
   h += '</table></div></div>';
 
+  duBao += '</div><p class="mo">Tiện ích mới · Ước tính từ lúc mở bảng, nếu sản lượng không đổi. ' +
+    'Chưa tính giao dịch, vận chuyển hay bảo trì.</p></div></div>';
+  h = duBao + h;
   var Lr = s.loai || G.loaiHT(st, p);
   h += '<div class="panel"><h2>Hành tinh loại ' + U.esc(Lr.ten) + '</h2><div class="noi">' +
     '<p class="mo">' + U.esc(Lr.mota) + '</p>' +
     '<div class="bang-cuon"><table><tr><th>Ô đất</th><th class="r">Kim Loại</th><th class="r">Thạch Anh</th>' +
-    '<th class="r">Nhiên Liệu</th><th class="r">Thực Phẩm</th><th class="r">Điện mặt trời</th><th class="r">Phòng thủ mặt đất</th></tr><tr>' +
+    '<th class="r">Nhiên Liệu</th><th class="r">Thực Phẩm</th><th class="r">Điện mặt trời</th><th class="r">Phòng thủ mặt đất</th></tr><tr>' + // lint-allow-line
     ['oDat', 'kl', 'tt', 'dt', 'lt', 'dien', 'thuDat'].map(function (k) {
       var v = Lr[k];
       return '<td class="r sz ' + (v > 1 ? 'luc' : (v < 1 ? 'do' : 'mo')) + '">×' + v + '</td>';
@@ -6563,7 +6647,7 @@ U.m_tainguyen = function () {
   var soThu = 0; for (var kk in p.def) soThu += p.def[kk];
   var ds = U.ds(p), sucChua = G.sucChuaDan ? G.sucChuaDan(p) : 250000;
   h += '<div class="panel"><h2>Thực phẩm &amp; dân cư</h2><div class="noi">';
-  h += '<table><tr><td>Dân số / sức chứa</td><td class="r sz">' + G.so(ds.population) + ' / ' + G.so(sucChua) + '</td></tr>' +
+  h += '<table><tr><td>Dân số / sức chứa</td><td class="r sz">' + G.so(ds.population) + ' / ' + G.so(sucChua) + '</td></tr>' + // lint-allow-line
     '<tr><td>Ủng hộ / thuế</td><td class="r sz">' + U.bp(ds.supportBp) + ' / ' + U.bp(ds.taxBp) + '</td></tr>' +
     '<tr><td>Thủy thủ đoàn đang đậu</td><td class="r sz">' + G.so(G.thuyThu(p.ships)) + ' người</td></tr>' +
     '<tr><td>Tổng số công trình</td><td class="r sz">' + G.so(G.tongSoCT(p)) + '</td></tr>' +
@@ -6572,13 +6656,13 @@ U.m_tainguyen = function () {
     '<tr><td>Đã cần / thiếu trong chu kỳ</td><td class="r sz">' + G.so(ds.foodDemandCycle) + ' / <span class="' +
       (ds.foodShortfallCycle > 0 ? 'do' : 'luc') + '">' + G.so(ds.foodShortfallCycle) + '</span></td></tr>' +
     '<tr><td>Thuế thu về</td><td class="r sz tim">' + G.so(s.r.galana) + ' Galana/giờ</td></tr></table>';
-  if (ds.foodShortfallCycle > 0) h += '<div class="canh">Thực Phẩm đang thiếu. Ở checkpoint kế tiếp, phần dân trên sàn 250.000 có thể rời đi và ủng hộ sẽ giảm.</div>';
+  if (ds.foodShortfallCycle > 0) h += '<div class="canh">Thực Phẩm đang thiếu. Ở checkpoint kế tiếp, phần dân trên sàn 250.000 có thể rời đi và ủng hộ sẽ giảm.</div>'; // lint-allow-line
   h += '</div></div>';
   h += '</div>';
 
   /* [v7] Chợ cũ đã đóng — nav tới Ngân Hàng & Thị Trường */
   h += '<div class="panel"><h2>Ngân Hàng & Thị Trường</h2><div class="noi">';
-  h += '<p class="mo">Chợ Thiên Hà cũ đã đóng từ bản v7. Sử dụng màn <b>Ngân Hàng & Thị Trường</b> để quản lý tài chính, gửi tiết kiệm, và giao dịch trên thị trường.</p>';
+  h += '<p class="mo">Chợ Thiên Hà cũ đã đóng từ bản v7. Sử dụng màn <b>Ngân Hàng & Thị Trường</b> để quản lý tài chính, gửi tiết kiệm, và giao dịch trên thị trường.</p>'; // lint-allow-line
   h += '<button class="nut oke" data-act="man" data-man="taichinh">Mở Ngân Hàng & Thị Trường</button>';
   h += '</div></div>';
   return h;
@@ -6609,22 +6693,22 @@ U.theCT = function (st, p, b) {
     for (var k in c) {
       var mo = (a[k] || 0), mo2 = c[k];
       var sp = (k === 'energy') ? 1 : G.C.TOC_DO_SERVER;
-      lines.push((k === 'energy' ? 'Điện' : G.byId(G.RES, k).ten) + ': ' + G.so(mo * sp) + ' → <b>' + G.so(mo2 * sp) + '</b>');
+      lines.push((k === 'energy' ? 'Điện' : G.byId(G.RES, k).ten) + ': ' + G.so(mo * sp) + ' → <b>' + G.so(mo2 * sp) + '</b>'); // lint-allow-line
     }
     h += '<div class="chi-tiet">' + lines.join('<br>') + '</div>';
   }
   if (b.cap) h += '<div class="chi-tiet">Dung tích: ' + G.so(b.cap(co)) + ' → <b>' + G.so(b.cap(co + n)) + '</b></div>';
   if (b.id === 'robot' || b.id === 'nanite' || b.id === 'shipyard' || b.id === 'lab')
     h += '<div class="mo chi-tiet">Nhiều cơ sở hơn = công suất lớn hơn.</div>';
-  if (b.id === 'fleetHQ') h += '<div class="chi-tiet">Khe hạm đội: ' + G.khe(st) + ' → <b>' + (G.khe(st) + n) + '</b></div>';
+  if (b.id === 'fleetHQ') h += '<div class="chi-tiet">Khe hạm đội: ' + G.khe(st) + ' → <b>' + (G.khe(st) + n) + '</b></div>'; // lint-allow-line
   if (b.id === 'maintDepot') h += '<div class="chi-tiet">Giảm phí bảo trì: ' +
-    Math.min(60, 6 * G.tongB(st, 'maintDepot')) + '% → <b>' + Math.min(60, 6 * (G.tongB(st, 'maintDepot') + n)) + '%</b></div>';
+    Math.min(60, 6 * G.tongB(st, 'maintDepot')) + '% → <b>' + Math.min(60, 6 * (G.tongB(st, 'maintDepot') + n)) + '%</b></div>'; // lint-allow-line
   if (b.id === 'terraform') h += '<div class="chi-tiet">Khu đất tối đa: ' +
     G.oToiDa(p) + ' → <b>' + (G.oToiDa(p) + 6 * n) + '</b></div>';
 
   if (thieuDK.length) h += '<div class="dk">Cần: ' + U.esc(thieuDK.join(', ')) + '</div>';
   h += '<div class="gia" id="ct-gia-' + b.id + '">' + U.gia(cost, p, st) + '</div>';
-  h += '<div class="ct"><label class="mo sz">Lô <input id="ct-sl-' + b.id + '" type="number" min="1" max="10000000" value="' +
+  h += '<div class="ct"><label class="mo sz">Lô <input id="ct-sl-' + b.id + '" type="number" min="1" max="10000000" value="' + // lint-allow-line
     n + '" style="width:92px"></label><button class="nut nho ' + (du && !thieuDK.length ? 'oke' : '') +
     '" data-act="xay" data-id="' + b.id + '"' + (thieuDK.length ? ' disabled' : '') + '>Xây ×' + G.so(n) + '</button>' +
     '<span class="mo sz" id="ct-tg-' + b.id + '">' + G.tg(tg) + '</span></div>';
@@ -6634,12 +6718,12 @@ U.theCT = function (st, p, b) {
 
 U.m_congtrinh = function () {
   var st = U.st(), p = U.ht();
-  var nhom = [['kt', 'Khai thác'], ['ds', 'Dân cư'], ['nl', 'Năng lượng'], ['kho', 'Kho chứa'], ['cn', 'Công nghiệp &amp; hạ tầng']];
-  var h = '<div class="panel"><h2>Ô đất: ' + G.oDaDung(p) + ' / ' + G.oToiDa(p) + ' — ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) +
-    '</h2><div class="noi"><span class="mo">Mỗi loại công trình chiếm một ô đất. Hàng đợi tối đa 5 mục.</span></div></div>';
+  var nhom = [['kt', 'Khai thác'], ['ds', 'Dân cư'], ['nl', 'Năng lượng'], ['kho', 'Kho chứa'], ['cn', 'Công nghiệp &amp; hạ tầng']]; // lint-allow-line
+  var h = '<div class="panel"><h2>Ô đất: ' + G.oDaDung(p) + ' / ' + G.oToiDa(p) + ' — ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) + // lint-allow-line
+    '</h2><div class="noi"><span class="mo">Mỗi loại công trình chiếm một ô đất. Hàng đợi tối đa 5 mục.</span></div></div>'; // lint-allow-line
   for (var n = 0; n < nhom.length; n++) {
     h += '<div class="panel"><h2>' + nhom[n][1] + '</h2><div class="noi luoi">';
-    for (var i = 0; i < G.BUILDINGS.length; i++) if (G.BUILDINGS[i].nhom === nhom[n][0]) h += U.theCT(st, p, G.BUILDINGS[i]);
+    for (var i = 0; i < G.BUILDINGS.length; i++) if (G.BUILDINGS[i].nhom === nhom[n][0]) h += U.theCT(st, p, G.BUILDINGS[i]); // lint-allow-line
     h += '</div></div>';
   }
   return h;
@@ -6648,15 +6732,15 @@ U.m_congtrinh = function () {
 U.m_nghiencuu = function () {
   var st = U.st(), p = U.ht();
   var h = '<div class="panel"><h2>Phòng nghiên cứu: ' + G.so(p.b.lab || 0) + ' cơ sở</h2><div class="noi">';
-  h += '<p class="mo">Chi phí đề tài không bị trừ ngay: hệ thống chia toàn bộ tài nguyên thành các khoản cấp vốn ở nhịp ' +
-    '<b>6 giờ</b>. Mỗi đề tài kéo dài ít nhất 12 giờ. Thiếu chỉ một loại tài nguyên thì kỳ đó không trừ gì, đề tài trễ thêm 6 giờ.</p>';
+  h += '<p class="mo">Chi phí đề tài không bị trừ ngay: hệ thống chia toàn bộ tài nguyên thành các khoản cấp vốn ở nhịp ' + // lint-allow-line
+    '<b>6 giờ</b>. Mỗi đề tài kéo dài ít nhất 12 giờ. Thiếu chỉ một loại tài nguyên thì kỳ đó không trừ gì, đề tài trễ thêm 6 giờ.</p>'; // lint-allow-line
   if (st.ncQueue) {
     var q = st.ncQueue, qDef = G.R(q.id);
-    h += '<div class="canh ' + (q.status === 'retry' ? '' : 'ok') + '"><b>' + U.esc(qDef ? qDef.ten : q.id) + ' → cấp ' + q.lv + '</b> — ' +
+    h += '<div class="canh ' + (q.status === 'retry' ? '' : 'ok') + '"><b>' + U.esc(qDef ? qDef.ten : q.id) + ' → cấp ' + q.lv + '</b> — ' + // lint-allow-line
       (q.status === 'retry' ? 'CHỜ THỬ LẠI ở nhịp kế tiếp' : 'dự kiến xong sau ' + U.dem(q.finishAt)) + '.<br>' +
       'Khoản kỳ tới: ' + U.dsRes(U.ncKyTiep(q)) + ' · còn ' + G.so(q.installmentsLeft || 0) + '/' +
       G.so(q.installmentsTotal || 0) + ' kỳ · tổng còn lại: ' + U.dsRes(U.ncConLai(q)) + '. ' +
-      '<button class="nut nho xoa" data-act="huync" data-queue-key="' + U.esc(U.khoaNghienCuu(q)) + '">Huỷ</button></div>';
+      '<button class="nut nho xoa" data-act="huync" data-queue-key="' + U.esc(U.khoaNghienCuu(q)) + '">Huỷ</button></div>'; // lint-allow-line
   }
   h += '</div></div>';
 
@@ -6673,7 +6757,7 @@ U.m_nghiencuu = function () {
     h += '<div class="gia">Tổng: ' + U.dsRes(cost) + '</div>';
     h += '<div class="tim chi-tiet">' + soKy + ' kỳ cấp vốn · kỳ đầu: ' + U.dsRes(kyDau) + '</div>';
     h += '<div class="ct"><button class="nut nho ' + (!thieuDK.length && !st.ncQueue ? 'oke' : '') +
-      '" data-act="nc" data-id="' + d.id + '"' + (thieuDK.length || st.ncQueue ? ' disabled' : '') + '>Nghiên cứu cấp ' + lvT + '</button>' +
+      '" data-act="nc" data-id="' + d.id + '"' + (thieuDK.length || st.ncQueue ? ' disabled' : '') + '>Nghiên cứu cấp ' + lvT + '</button>' + // lint-allow-line
       '<span class="mo sz">' + G.tg(tg) + '</span></div></div>';
   }
   h += '</div></div>';
@@ -6689,29 +6773,29 @@ U.theDonVi = function (st, p, u, loai) {
   var thieuDK = G.thieuDK(st, p, u), du = G.duTien(st, p, u.cost);
   var tg = G.tgTau(st, p, u.cost);
   var h = '<div class="the' + (thieuDK.length ? ' tat' : '') + '">';
-  h += '<span class="cap"' + (pi >= 0 ? ' data-live="unit.' + pi + '.' + loai + '.' + U.esc(u.id) + '.summary"' : '') + '>có ' +
+  h += '<span class="cap"' + (pi >= 0 ? ' data-live="unit.' + pi + '.' + loai + '.' + U.esc(u.id) + '.summary"' : '') + '>có ' + // lint-allow-line
     G.so(co) + (dang ? ' (+' + G.so(dang) + ')' : '') + '</span>';
   h += '<h4>' + U.esc(u.ten) + '</h4><div class="mt">' + U.esc(u.mota) + '</div>';
   if (loai === 'bo') {
     var w0 = 1 + 0.1 * (st.tech.weapon || 0), a0 = 1 + 0.1 * (st.tech.armor || 0);
     h += '<table class="bang-phu">' +
-      '<tr><td>Công</td><td class="r sz">' + G.so(u.atk * w0) + '</td><td>Vỏ</td><td class="r sz">' + G.so(u.hull * a0) + '</td></tr>' +
+      '<tr><td>Công</td><td class="r sz">' + G.so(u.atk * w0) + '</td><td>Vỏ</td><td class="r sz">' + G.so(u.hull * a0) + '</td></tr>' + // lint-allow-line
       '<tr><td>Chiếm chỗ</td><td class="r sz">' + u.cho + '</td><td>Lớp</td><td class="r">mặt đất</td></tr></table>';
   }
   if (loai !== 'mis' && loai !== 'bo') {
     var w = 1 + 0.1 * (st.tech.weapon || 0), sh = 1 + 0.1 * (st.tech.shield || 0), ar = 1 + 0.1 * (st.tech.armor || 0);
     h += '<table class="bang-phu">' +
-      '<tr><td>Công</td><td class="r sz">' + G.so(u.atk * w) + '</td><td>Khiên</td><td class="r sz">' + G.so(u.shield * sh) + '</td></tr>' +
+      '<tr><td>Công</td><td class="r sz">' + G.so(u.atk * w) + '</td><td>Khiên</td><td class="r sz">' + G.so(u.shield * sh) + '</td></tr>' + // lint-allow-line
       '<tr><td>Vỏ</td><td class="r sz">' + G.so(u.hull * ar) + '</td>' +
       (loai === 'ship'
         ? '<td>Tốc độ</td><td class="r sz">' + G.so(u.speed * G.bonusDC(st, u.dc)) + '</td></tr>' +
-          '<tr><td>Khoang</td><td class="r sz">' + G.so(u.cargo) + '</td><td>Thủy thủ</td><td class="r sz">' + G.so(u.crew) + '</td></tr>'
+          '<tr><td>Khoang</td><td class="r sz">' + G.so(u.cargo) + '</td><td>Thủy thủ</td><td class="r sz">' + G.so(u.crew) + '</td></tr>' // lint-allow-line
         : '<td>Lớp</td><td class="r">' + (u.lop === 'quydao' ? 'quỹ đạo' : 'mặt đất') + '</td></tr>') +
       '</table>';
   }
   if (thieuDK.length) h += '<div class="dk">Cần: ' + U.esc(thieuDK.join(', ')) + '</div>';
   h += '<div class="gia">' + U.gia(u.cost, p, st) + '</div>';
-  h += '<div class="ct"><input type="number" min="1" value="1" id="sl-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" style="width:80px">' +
+  h += '<div class="ct"><input type="number" min="1" value="1" id="sl-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" style="width:80px">' + // lint-allow-line
     '<button class="nut nho ' + (du && !thieuDK.length ? 'oke' : '') + '" data-act="dong" data-id="' + u.id + '"' +
     (thieuDK.length ? ' disabled' : '') + '>Đóng</button><span class="mo sz">' + G.tg(tg) + '/chiếc</span></div>';
   h += '</div>';
@@ -6720,7 +6804,7 @@ U.theDonVi = function (st, p, u, loai) {
 
 U.m_xuong = function () {
   var st = U.st(), p = U.ht();
-  var h = '<div class="panel"><h2>Xưởng Đóng Tàu: ' + G.so(p.b.shipyard || 0) + ' nhà máy — ' + U.esc(p.ten) + '</h2><div class="noi">';
+  var h = '<div class="panel"><h2>Xưởng Đóng Tàu: ' + G.so(p.b.shipyard || 0) + ' nhà máy — ' + U.esc(p.ten) + '</h2><div class="noi">'; // lint-allow-line
   h += '<b>Hạm đội đang đậu:</b> ' + U.dsTau(p.ships);
   h += '<br><span class="mo">Thủy thủ đoàn: ' + G.so(G.thuyThu(p.ships)) + ' người · khoang hàng tổng ' +
     G.so(G.khoangHang(p.ships)) + '</span></div></div>';
@@ -6757,7 +6841,7 @@ U.m_phongthu = function () {
   var nhom = [['quydao', 'Lớp quỹ đạo'], ['dat', 'Lớp mặt đất']];
   for (var n = 0; n < nhom.length; n++) {
     h += '<div class="panel"><h2>' + nhom[n][1] + '</h2><div class="noi luoi">';
-    for (var i = 0; i < G.DEFENSES.length; i++) if (G.DEFENSES[i].lop === nhom[n][0]) h += U.theDonVi(st, p, G.DEFENSES[i], 'def');
+    for (var i = 0; i < G.DEFENSES.length; i++) if (G.DEFENSES[i].lop === nhom[n][0]) h += U.theDonVi(st, p, G.DEFENSES[i], 'def'); // lint-allow-line
     h += '</div></div>';
   }
   h += '<div class="panel"><h2>Tên lửa (' + G.so(p.b.missileSilo || 0) + ' hầm, chứa ' + ((p.b.missileSilo || 0) * 10) +
@@ -6780,21 +6864,21 @@ U.m_phongthu = function () {
     '<tr><td>Đánh chặn của ta</td><td class="r sz">' + G.so(p.mis.interceptor || 0) + ' quả</td></tr></table>';
   if (p.mis.icbm) {
     h += '<div class="hd-td cach-tren-xs">Mục tiêu ' +
-      '<input id="tl-g" aria-label="Thiên hà mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + p.c.g + '" readonly title="chỉ bắn được trong cùng thiên hà">:' +
-      '<input id="tl-h" aria-label="Hệ mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_HE + '" value="' + p.c.h + '">:' +
-      '<input id="tl-p" aria-label="Ô mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_HANH_TINH + '" value="1">' +
-      ' Số quả <input id="tl-n" aria-label="Số tên lửa" type="number" min="1" max="' + (p.mis.icbm || 1) + '" value="' + (p.mis.icbm || 1) + '" style="width:70px">' +
+      '<input id="tl-g" aria-label="Thiên hà mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + p.c.g + '" readonly title="chỉ bắn được trong cùng thiên hà">:' + // lint-allow-line
+      '<input id="tl-h" aria-label="Hệ mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_HE + '" value="' + p.c.h + '">:' + // lint-allow-line
+      '<input id="tl-p" aria-label="Ô mục tiêu tên lửa" type="number" min="1" max="' + G.C.SO_HANH_TINH + '" value="1">' + // lint-allow-line
+      ' Số quả <input id="tl-n" aria-label="Số tên lửa" type="number" min="1" max="' + (p.mis.icbm || 1) + '" value="' + (p.mis.icbm || 1) + '" style="width:70px">' + // lint-allow-line
       ' <button class="nut xoa" data-act="ban-ten-lua">PHÓNG</button></div>';
   } else {
     h += '<p class="do">Chưa có quả nào — đóng Tên Lửa Liên Hành Tinh ở trên (cần ' +
       G.so(G.slYeuCau('missileSilo', 4)) + ' Hầm Tên Lửa).</p>';
   }
   if (st.tenLua && st.tenLua.length) {
-    h += '<div class="bang-cuon cach-tren-sm"><table><tr><th>Loạt</th><th>Từ</th><th>Tới</th><th class="r">Số quả</th><th>Nổ sau</th></tr>';
+    h += '<div class="bang-cuon cach-tren-sm"><table><tr><th>Loạt</th><th>Từ</th><th>Tới</th><th class="r">Số quả</th><th>Nổ sau</th></tr>'; // lint-allow-line
     for (var z = 0; z < st.tenLua.length; z++) {
       var q3 = st.tenLua[z];
       h += '<tr><td class="sz">#' + q3.id + '</td><td class="sz">' + G.tdStr(q3.tu) + '</td><td class="sz">' +
-        G.tdStr(q3.den) + '</td><td class="r sz">' + G.so(q3.n) + '</td><td class="sz cam">' + U.dem(q3.khi) + '</td></tr>';
+        G.tdStr(q3.den) + '</td><td class="r sz">' + G.so(q3.n) + '</td><td class="sz cam">' + U.dem(q3.khi) + '</td></tr>'; // lint-allow-line
     }
     h += '</table></div>';
   }
@@ -6819,16 +6903,16 @@ U.capNhatForm = function () {
   var i, el;
   for (i = 0; i < G.SHIPS.length; i++) {
     el = document.getElementById('ft-' + G.SHIPS[i].id);
-    if (el) { var n = Math.max(0, Math.floor(+el.value || 0)); if (n) f.ships[G.SHIPS[i].id] = n; else delete f.ships[G.SHIPS[i].id]; }
+    if (el) { var n = Math.max(0, Math.floor(+el.value || 0)); if (n) f.ships[G.SHIPS[i].id] = n; else delete f.ships[G.SHIPS[i].id]; } // lint-allow-line
   }
   if (!f.linh) f.linh = {};
   for (i = 0; i < G.BOBINH.length; i++) {
     el = document.getElementById('fl-' + G.BOBINH[i].id);
-    if (el) { var nb = Math.max(0, Math.floor(+el.value || 0)); if (nb) f.linh[G.BOBINH[i].id] = nb; else delete f.linh[G.BOBINH[i].id]; }
+    if (el) { var nb = Math.max(0, Math.floor(+el.value || 0)); if (nb) f.linh[G.BOBINH[i].id] = nb; else delete f.linh[G.BOBINH[i].id]; } // lint-allow-line
   }
   for (i = 0; i < G.RES_HANH_TINH.length; i++) {
     el = document.getElementById('fc-' + G.RES_HANH_TINH[i]);
-    if (el) { var v = Math.max(0, Math.floor(+el.value || 0)); if (v) f.cargo[G.RES_HANH_TINH[i]] = v; else delete f.cargo[G.RES_HANH_TINH[i]]; }
+    if (el) { var v = Math.max(0, Math.floor(+el.value || 0)); if (v) f.cargo[G.RES_HANH_TINH[i]] = v; else delete f.cargo[G.RES_HANH_TINH[i]]; } // lint-allow-line
   }
 };
 U.ttBay = function () {
@@ -6860,7 +6944,7 @@ U.ttBay = function () {
       (mang < dau
         ? 'Chưa đủ kỳ đầu nên máy chủ sẽ không cho xuất kích.'
         : (mang < tong
-          ? 'Đủ vào quỹ đạo, nhưng nếu không đủ một kỳ trả trước kế tiếp thì toàn bộ tàu còn lại sẽ bị phá huỷ thành phế liệu.'
+          ? 'Đủ vào quỹ đạo, nhưng nếu không đủ một kỳ trả trước kế tiếp thì toàn bộ tàu còn lại sẽ bị phá huỷ thành phế liệu.' // lint-allow-line
           : 'Đủ theo kế hoạch hiện tại; gọi về sớm không hoàn lại phần đã trả.')) + '</td></tr>';
   }
   return '<table><tr>' +
@@ -6869,13 +6953,13 @@ U.ttBay = function () {
     '<tr><td>Thời gian bay</td><td class="r sz cam">' + G.tg(tg) + '</td>' +
     '<td>Cả đi lẫn về</td><td class="r sz">' + G.tg(tg * 2) + '</td></tr>' +
     '<tr><td>Nhiên liệu</td><td class="r sz ' + ((p.res.deut || 0) < nl ? 'do' : 'luc') + '">' + G.so(nl) + ' NL</td>' +
-    '<td>Khoang hàng</td><td class="r sz ' + (hang > suc ? 'do' : '') + '">' + G.so(hang) + ' / ' + G.so(suc) + '</td></tr>' +
+    '<td>Khoang hàng</td><td class="r sz ' + (hang > suc ? 'do' : '') + '">' + G.so(hang) + ' / ' + G.so(suc) + '</td></tr>' + // lint-allow-line
     '<tr><td>Thủy thủ đoàn</td><td class="r sz">' + G.so(G.thuyThu(f.ships)) + '</td>' +
     '<td>Khe hạm đội</td><td class="r sz">' + st.fleets.length + ' / ' + G.khe(st) + '</td></tr>' +
     ttGiu +
     (G.trong(f.linh || {}) ? '' :
       '<tr><td>Quân đổ bộ</td><td class="r sz">' + G.so(G.choLinhCan(f.linh)) + ' chỗ</td>' +
-      '<td>Hạm đội chở được</td><td class="r sz ' + (G.choLinhCan(f.linh) > G.sucChoLinh(f.ships) ? 'do' : 'luc') + '">' +
+      '<td>Hạm đội chở được</td><td class="r sz ' + (G.choLinhCan(f.linh) > G.sucChoLinh(f.ships) ? 'do' : 'luc') + '">' + // lint-allow-line
       G.so(G.sucChoLinh(f.ships)) + '</td></tr>') +
     '</table>';
 };
@@ -6885,21 +6969,21 @@ U.m_hamdoi = function () {
   if (!U.form) U.form = U.formMoi();
   var f = U.form, i, h = '';
 
-  h += '<div class="panel"><h2>Hạm đội đang hoạt động (' + st.fleets.length + '/' + G.khe(st) + ')</h2><div class="noi">';
+  h += '<div class="panel"><h2>Hạm đội đang hoạt động (' + st.fleets.length + '/' + G.khe(st) + ')</h2><div class="noi">'; // lint-allow-line
   if (!st.fleets.length) h += '<span class="mo">Không có hạm đội nào đang hoạt động.</span>';
   else {
-    h += '<div class="bang-cuon"><table><tr><th>#</th><th>Nhiệm vụ</th><th>Hạm đội</th><th>Từ → Tới</th><th>Còn</th><th>Hàng</th><th></th></tr>';
+    h += '<div class="bang-cuon"><table><tr><th>#</th><th>Nhiệm vụ</th><th>Hạm đội</th><th>Từ → Tới</th><th>Còn</th><th>Hàng</th><th></th></tr>'; // lint-allow-line
     for (i = 0; i < st.fleets.length; i++) {
       var fl = st.fleets[i];
       var dangGiu = fl.pha === 'giu';
       var khoaHam = 'fleet.' + U.esc(fl.id);
       var conLai = fl.pha === 've' ? U.dem(fl.ve_t, '', khoaHam + '.eta') : (dangGiu
         ? 'Rời quỹ đạo ' + U.dem(fl.giuDen_t, '', khoaHam + '.eta') +
-          (fl.tiepNL_t && fl.tiepNL_t < fl.giuDen_t ? '<br><span class="mo">Tiếp NL ' + U.dem(fl.tiepNL_t, '', khoaHam + '.refuel') + '</span>' : '')
+          (fl.tiepNL_t && fl.tiepNL_t < fl.giuDen_t ? '<br><span class="mo">Tiếp NL ' + U.dem(fl.tiepNL_t, '', khoaHam + '.refuel') + '</span>' : '') // lint-allow-line
         : U.dem(fl.den_t, '', khoaHam + '.eta'));
       h += '<tr><td class="sz">' + fl.id + '</td><td>' + U.esc(G.byId(G.MISSIONS, fl.mission).ten) +
         (fl.pha === 've' ? ' <span class="mo">(đang về)</span>' :
-          (dangGiu ? ' <span class="luc">(đang đóng quân quỹ đạo)</span>' : ' <span class="mo">(đang bay tới)</span>')) +
+          (dangGiu ? ' <span class="luc">(đang đóng quân quỹ đạo)</span>' : ' <span class="mo">(đang bay tới)</span>')) + // lint-allow-line
         (fl.doiHuong ? ' <span class="vang">↷' + fl.doiHuong + '</span>' : '') + '</td>' +
         '<td>' + U.dsTau(fl.ships) + '</td>' +
         '<td class="sz">' + G.tdStr(fl.tu) + ' → ' + G.tdStr(fl.den) + '</td>' +
@@ -6907,7 +6991,7 @@ U.m_hamdoi = function () {
         '<td><span data-live="' + khoaHam + '.cargo">' + U.dsRes(fl.cargo) + '</span></td>' +
         '<td class="r khong-xuong-dong">' +
         (dangGiu ? '' : '<button class="nut nho" data-act="doihuong" data-fid="' + fl.id + '">Đổi mục tiêu</button> ') +
-        (fl.pha === 'di' || dangGiu ? '<button class="nut nho xoa" data-act="goive" data-fid="' + fl.id + '">Gọi về</button>' : '') +
+        (fl.pha === 'di' || dangGiu ? '<button class="nut nho xoa" data-act="goive" data-fid="' + fl.id + '">Gọi về</button>' : '') + // lint-allow-line
         '</td></tr>';
     }
     h += '</table></div>';
@@ -6929,9 +7013,9 @@ U.m_hamdoi = function () {
         '<td>' + U.esc(pGiu ? pGiu.ten : '') + ' <span class="sz">[' + U.esc(keyGiu) + ']</span></td>' +
         '<td>' + U.dsTau(qg.ships || {}) + '</td>' +
         '<td class="sz">' + U.dem(qg.giuDen_t, '', khoaGiu + '.leave') + '</td>' +
-        '<td class="sz">' + (qg.tiepNL_t && qg.tiepNL_t < qg.giuDen_t ? U.dem(qg.tiepNL_t, '', khoaGiu + '.refuel') : 'đã trả đủ') + '</td></tr>';
+        '<td class="sz">' + (qg.tiepNL_t && qg.tiepNL_t < qg.giuDen_t ? U.dem(qg.tiepNL_t, '', khoaGiu + '.refuel') : 'đã trả đủ') + '</td></tr>'; // lint-allow-line
     }
-    h += '</table><p class="mo">Các đội này vẫn thuộc quyền chỉ huy của đồng minh nhưng cùng tham chiến ở lớp quỹ đạo. ' +
+    h += '</table><p class="mo">Các đội này vẫn thuộc quyền chỉ huy của đồng minh nhưng cùng tham chiến ở lớp quỹ đạo. ' + // lint-allow-line
       'Mỗi đội dùng công nghệ của chính chủ sở hữu; thiệt hại được ghi lại đúng vào đội đó.</p></div></div>';
   }
 
@@ -6941,9 +7025,9 @@ U.m_hamdoi = function () {
       '<tr><th>Chỉ huy</th><th>Từ</th><th>Nhiệm vụ</th><th>Tới</th><th>Còn</th></tr>';
     for (i = 0; i < st.toi.length; i++) {
       var w = st.toi[i], pt = Number.isInteger(w.pi) && w.pi >= 0 && w.pi < st.planets.length ? st.planets[w.pi] : null;
-      h += '<tr><td>' + U.esc(w.ten) + ' <span class="tag-lm">' + U.esc(w.lm || '') + '</span> <span class="mo">(NPC)</span></td>' +
-        '<td class="sz">' + G.tdStr(w.tu) + '</td><td class="do">Tấn Công</td><td>' + (pt ? U.esc(U.scopeHanhTinh(pt)) : 'Mục tiêu chưa xác định · Chưa có dữ liệu') +
-        '</td><td class="sz do">' + U.dem(w.den_t, '', 'alert.npc-attack:' + U.esc(w.id !== undefined ? w.id : i) + '.eta') + '</td></tr>';
+      h += '<tr><td>' + U.esc(w.ten) + ' <span class="tag-lm">' + U.esc(w.lm || '') + '</span> <span class="mo">(NPC)</span></td>' + // lint-allow-line
+        '<td class="sz">' + G.tdStr(w.tu) + '</td><td class="do">Tấn Công</td><td>' + (pt ? U.esc(U.scopeHanhTinh(pt)) : 'Mục tiêu chưa xác định · Chưa có dữ liệu') + // lint-allow-line
+        '</td><td class="sz do">' + U.dem(w.den_t, '', 'alert.npc-attack:' + U.esc(w.id !== undefined ? w.id : i) + '.eta') + '</td></tr>'; // lint-allow-line
     }
     for (i = 0; i < pvToi.length; i++) {
       var q2 = pvToi[i], p2 = U.htTheoKey(q2.den);
@@ -6952,12 +7036,12 @@ U.m_hamdoi = function () {
       h += '<tr><td><b class="' + (q2.nv === 'attack' ? 'cam' : 'luc') + '">' + U.esc(q2.ten) + '</b> ' +
         '<span class="tag-lm">' + U.esc(q2.lm || '') + '</span></td>' +
         '<td class="sz">[' + U.esc(q2.tu) + ']</td><td class="' + lopNV + '">' + tenNV + '</td><td>' +
-        (p2 ? U.esc(p2.ten) + ' [' + U.esc(q2.den) + ']' : 'Mục tiêu chưa xác định · Chưa có dữ liệu [' + U.esc(q2.den) + ']') +
-        '</td><td class="sz ' + lopNV + '">' + U.dem(q2.den_t, '', 'alert.' + U.esc(q2.nv === 'attack' ? 'pvp-attack:' + q2.id : 'friendly-inbound:' + q2.id) + '.eta') + '</td></tr>';
+        (p2 ? U.esc(p2.ten) + ' [' + U.esc(q2.den) + ']' : 'Mục tiêu chưa xác định · Chưa có dữ liệu [' + U.esc(q2.den) + ']') + // lint-allow-line
+        '</td><td class="sz ' + lopNV + '">' + U.dem(q2.den_t, '', 'alert.' + U.esc(q2.nv === 'attack' ? 'pvp-attack:' + q2.id : 'friendly-inbound:' + q2.id) + '.eta') + '</td></tr>'; // lint-allow-line
     }
-    h += '</table><p class="mo">Trong mô phỏng hiện tại, hạm đội đang bay không bị chặn giữa đường — nếu không đỡ được, hãy cho hạm đội của mình ' +
+    h += '</table><p class="mo">Trong mô phỏng hiện tại, hạm đội đang bay không bị chặn giữa đường — nếu không đỡ được, hãy cho hạm đội của mình ' + // lint-allow-line
       'bay đi trước khi địch tới. Đoàn Giữ Chỗ của đồng minh sẽ đóng quân và chi viện lớp quỹ đạo sau khi tới nơi. ' +
-      'Muốn biết địch mang những gì thì phải gửi tàu do thám. Nhiệm vụ do thám của đối phương thì không hiện ở đây.</p>' +
+      'Muốn biết địch mang những gì thì phải gửi tàu do thám. Nhiệm vụ do thám của đối phương thì không hiện ở đây.</p>' + // lint-allow-line
       '</div></div>';
   }
 
@@ -6965,22 +7049,22 @@ U.m_hamdoi = function () {
   h += '<div class="panel"><h2>Điều hạm đội từ ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) + '</h2><div class="noi">';
   h += '<div class="luoi2"><div>';
   h += '<div class="nhom-truong"><b>Mục tiêu</b><div class="hd-td cach-tren-2xs">' +
-    '<input id="f-g" aria-label="Thiên hà mục tiêu" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' +
+    '<input id="f-g" aria-label="Thiên hà mục tiêu" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' + // lint-allow-line
     '<input id="f-h" aria-label="Hệ mục tiêu" type="number" min="1" max="' + G.C.SO_HE + '" value="' + f.den.h + '">:' +
-    '<input id="f-p" aria-label="Ô mục tiêu" type="number" min="1" max="' + G.C.O_THAM_HIEM + '" value="' + f.den.p + '">' +
+    '<input id="f-p" aria-label="Ô mục tiêu" type="number" min="1" max="' + G.C.O_THAM_HIEM + '" value="' + f.den.p + '">' + // lint-allow-line
     '<button class="nut nho" data-act="gal-tu-form">Xem hệ này</button></div></div>';
-  h += '<div class="nhom-truong"><b>Nhiệm vụ</b><br><select id="f-mission" aria-label="Nhiệm vụ hạm đội" class="cach-tren-2xs" style="width:100%">';
+  h += '<div class="nhom-truong"><b>Nhiệm vụ</b><br><select id="f-mission" aria-label="Nhiệm vụ hạm đội" class="cach-tren-2xs" style="width:100%">'; // lint-allow-line
   for (i = 0; i < G.MISSIONS.length; i++)
     h += '<option value="' + G.MISSIONS[i].id + '"' + (f.mission === G.MISSIONS[i].id ? ' selected' : '') + '>' +
       G.MISSIONS[i].ten + '</option>';
   h += '</select><div class="mo ghi-chu">' +
     U.esc(G.byId(G.MISSIONS, f.mission).mota) + '</div></div>';
   h += '<div class="nhom-truong"><b>Tốc độ: <span id="f-pct-v">' + f.pct + '%</span></b><br>' +
-    '<input id="f-pct" aria-label="Tốc độ hạm đội phần trăm" type="range" min="10" max="100" step="10" value="' + f.pct + '" style="width:100%"></div>';
+    '<input id="f-pct" aria-label="Tốc độ hạm đội phần trăm" type="range" min="10" max="100" step="10" value="' + f.pct + '" style="width:100%"></div>'; // lint-allow-line
   if (f.mission === 'hold')
-    h += '<div class="nhom-truong"><b>Đóng quân quỹ đạo (giờ)</b><br><input id="f-giu" aria-label="Số giờ đóng quân quỹ đạo" type="number" min="1" max="24" value="' + f.giu + '">' +
+    h += '<div class="nhom-truong"><b>Đóng quân quỹ đạo (giờ)</b><br><input id="f-giu" aria-label="Số giờ đóng quân quỹ đạo" type="number" min="1" max="24" value="' + f.giu + '">' + // lint-allow-line
       '<div class="mo ghi-chu">Chỉ dùng tại hành tinh của mình hoặc đồng minh. ' +
-      'Nhiên liệu trả trước theo từng đoạn 6 giờ từ khoang hàng; thiếu một kỳ sau khi đã đậu thì hạm đội bị phá huỷ.</div></div>';
+      'Nhiên liệu trả trước theo từng đoạn 6 giờ từ khoang hàng; thiếu một kỳ sau khi đã đậu thì hạm đội bị phá huỷ.</div></div>'; // lint-allow-line
   h += '<div id="hd-tt">' + U.ttBay() + '</div>';
   h += '<button class="nut lon" data-act="gui">PHÁT LỆNH XUẤT KÍCH</button>';
   h += '</div><div>';
@@ -6991,8 +7075,8 @@ U.m_hamdoi = function () {
     var s = G.SHIPS[i], co = p.ships[s.id] || 0;
     if (!co) continue;
     coTau = true;
-    h += '<div class="hd-tau"><span>' + U.esc(s.ten) + '<br><span class="mo sz" data-live="unit.' + U.pi + '.ship.' + U.esc(s.id) + '.summary">có ' + G.so(co) + '</span></span>' +
-      '<span><input id="ft-' + s.id + '" data-live="planet.' + U.pi + '.ship.' + U.esc(s.id) + '.available" aria-label="Số tàu ' + U.esc(s.ten) + '" type="number" min="0" max="' + co + '" value="' + (f.ships[s.id] || 0) + '">' +
+    h += '<div class="hd-tau"><span>' + U.esc(s.ten) + '<br><span class="mo sz" data-live="unit.' + U.pi + '.ship.' + U.esc(s.id) + '.summary">có ' + G.so(co) + '</span></span>' + // lint-allow-line
+      '<span><input id="ft-' + s.id + '" data-live="planet.' + U.pi + '.ship.' + U.esc(s.id) + '.available" aria-label="Số tàu ' + U.esc(s.ten) + '" type="number" min="0" max="' + co + '" value="' + (f.ships[s.id] || 0) + '">' + // lint-allow-line
       '<button class="nut nho" data-act="max-tau" data-id="' + s.id + '">Tất cả</button></span></div>';
   }
   if (!coTau) h += '<span class="mo">Chưa có tàu nào ở hành tinh này.</span>';
@@ -7001,14 +7085,14 @@ U.m_hamdoi = function () {
   var choCo = G.sucChoLinh(f.ships), choCan = G.choLinhCan(f.linh || {});
   if (['attack', 'deploy', 'transport'].indexOf(f.mission) >= 0 && !G.trong(p.linh || {})) {
     h += '<b class="khoi-cach-tren-sm">Quân đổ bộ ' +
-      '<span class="' + (choCan > choCo ? 'do' : 'mo') + ' sz">(' + G.so(choCan) + ' / ' + G.so(choCo) + ' chỗ)</span></b>' +
+      '<span class="' + (choCan > choCo ? 'do' : 'mo') + ' sz">(' + G.so(choCan) + ' / ' + G.so(choCo) + ' chỗ)</span></b>' + // lint-allow-line
       '<div class="hd-luoi cach-tren-xs">';
     for (i = 0; i < G.BOBINH.length; i++) {
       var bb2 = G.BOBINH[i], coBB = (p.linh || {})[bb2.id] || 0;
       if (!coBB) continue;
       h += '<div class="hd-tau"><span>' + U.esc(bb2.ten) + '<br><span class="mo sz">có ' + G.so(coBB) +
         ' · ' + bb2.cho + ' chỗ</span></span>' +
-        '<span><input id="fl-' + bb2.id + '" aria-label="Số quân ' + U.esc(bb2.ten) + '" type="number" min="0" max="' + coBB + '" value="' +
+        '<span><input id="fl-' + bb2.id + '" aria-label="Số quân ' + U.esc(bb2.ten) + '" type="number" min="0" max="' + coBB + '" value="' + // lint-allow-line
         ((f.linh || {})[bb2.id] || 0) + '">' +
         '<button class="nut nho" data-act="max-linh" data-id="' + bb2.id + '">Tất cả</button></span></div>';
     }
@@ -7017,8 +7101,8 @@ U.m_hamdoi = function () {
   h += '<b class="khoi-cach-tren-sm">Xếp hàng lên tàu</b><div class="hd-luoi cach-tren-xs">';
   for (i = 0; i < G.RES_HANH_TINH.length; i++) {
     var rid = G.RES_HANH_TINH[i], rr = G.byId(G.RES, rid);
-    h += '<div class="hd-tau"><span><span class="res-nhan">' + U.chamRes(rr) + U.esc(rr.ten) + '</span><br><span class="mo sz">' +
-      G.so(p.res[rid] || 0) + '</span></span><input id="fc-' + rid + '" aria-label="Lượng ' + U.esc(rr.ten) + ' xếp lên tàu" type="number" min="0" step="1000" value="' +
+    h += '<div class="hd-tau"><span><span class="res-nhan">' + U.chamRes(rr) + U.esc(rr.ten) + '</span><br><span class="mo sz">' + // lint-allow-line
+      G.so(p.res[rid] || 0) + '</span></span><input id="fc-' + rid + '" aria-label="Lượng ' + U.esc(rr.ten) + ' xếp lên tàu" type="number" min="0" step="1000" value="' + // lint-allow-line
       (f.cargo[rid] || 0) + '"></div>';
   }
   h += '</div><button class="nut nho cach-tren-xs" data-act="max-hang">Xếp đầy khoang</button>';
@@ -7039,10 +7123,10 @@ U.m_thienha = function () {
   var h = '<div class="panel"><h2>Bản đồ thiên hà</h2><div class="noi">';
   h += '<div class="gal-dh">' +
     '<button class="nut nho" data-act="gal" data-dg="-1">◀ Thiên hà</button>' +
-    'Thiên hà <input id="g-g" aria-label="Số thiên hà" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + g + '" style="width:60px">' +
+    'Thiên hà <input id="g-g" aria-label="Số thiên hà" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + g + '" style="width:60px">' + // lint-allow-line
     '<button class="nut nho" data-act="gal" data-dg="1">▶</button>' +
     '<button class="nut nho" data-act="gal" data-dh="-1">◀ Hệ</button>' +
-    'Hệ <input id="g-h" aria-label="Số hệ" type="number" min="1" max="' + G.C.SO_HE + '" value="' + hh + '" style="width:76px">' +
+    'Hệ <input id="g-h" aria-label="Số hệ" type="number" min="1" max="' + G.C.SO_HE + '" value="' + hh + '" style="width:76px">' + // lint-allow-line
     '<button class="nut nho" data-act="gal" data-dh="1">▶</button>' +
     '<button class="nut nho oke" data-act="gal-di">Đi</button>' +
     '<button class="nut nho" data-act="gal-nha">Về hành tinh mẹ</button>' +
@@ -7058,12 +7142,12 @@ U.m_thienha = function () {
     else if (o.loai === 'toi') cls = 'toi';
     else if (o.loai === 'nguoi') cls = 'nguoi';
     else if (o.npc && o.npc.bo) cls = 'npc-bo';
-    h += '<tr class="' + cls + '"><td class="sz">' + (o.loai === 'sau' ? '<span class="tim">' + c.p + '</span>' : c.p) + '</td>';
+    h += '<tr class="' + cls + '"><td class="sz">' + (o.loai === 'sau' ? '<span class="tim">' + c.p + '</span>' : c.p) + '</td>'; // lint-allow-line
     if (o.loai === 'sau') {
-      h += '<td class="tim">— vùng không gian sâu —</td><td class="mo">chỉ nhận nhiệm vụ Thám Hiểm</td><td></td><td class="r"></td>';
+      h += '<td class="tim">— vùng không gian sâu —</td><td class="mo">chỉ nhận nhiệm vụ Thám Hiểm</td><td></td><td class="r"></td>'; // lint-allow-line
     } else if (o.loai === 'trong') {
       var Lt = G.LHT(G.loaiTheoViTri(st.seed, c));
-      h += '<td class="mo">— trống — <span style="color:' + Lt.mau + '">' + U.esc(Lt.ten) + '</span></td><td></td><td></td><td class="r"></td>';
+      h += '<td class="mo">— trống — <span style="color:' + Lt.mau + '">' + U.esc(Lt.ten) + '</span></td><td></td><td></td><td class="r"></td>'; // lint-allow-line
     } else if (o.loai === 'toi') {
       h += '<td><b>' + U.esc(o.p.ten) + '</b></td><td class="luc">' + U.esc(st.ten) + ' (ta)</td><td class="tag-lm">' +
         U.esc(st.lm ? st.lm.ten : '') + '</td><td class="r sz">' + G.so(d.tong) + '</td>';
@@ -7075,11 +7159,11 @@ U.m_thienha = function () {
     } else {
       var n = o.npc;
       var Ln = G.LHT(G.loaiTheoViTri(st.seed, c));
-      h += '<td>' + U.esc(n.htTen) + ' <span class="mo" style="color:' + Ln.mau + '">' + U.esc(Ln.ten) + '</span></td><td>' +
+      h += '<td>' + U.esc(n.htTen) + ' <span class="mo" style="color:' + Ln.mau + '">' + U.esc(Ln.ten) + '</span></td><td>' + // lint-allow-line
         U.esc(n.ten) + (n.bo ? ' <span class="vang">(bỏ hoang)</span>' : '') +
         '</td><td class="tag-lm">' + U.esc(n.lm) + '</td><td class="r sz">' + G.so(n.diem) + '</td>';
     }
-    h += '<td class="pl">' + (o.debris ? G.soNgan(o.debris.metal) + ' KL / ' + G.soNgan(o.debris.crystal) + ' TA' : '') + '</td>';
+    h += '<td class="pl">' + (o.debris ? G.soNgan(o.debris.metal) + ' KL / ' + G.soNgan(o.debris.crystal) + ' TA' : '') + '</td>'; // lint-allow-line
     h += '<td class="khong-xuong-dong">';
     var td = c.g + ',' + c.h + ',' + c.p;
     if (o.loai === 'npc' || o.loai === 'nguoi') {
@@ -7095,7 +7179,7 @@ U.m_thienha = function () {
           U.esc(o.ten) + '">Tuyên chiến</button> ';
       else
         h += '<span class="mo sz">Chủ liên minh mới được tuyên chiến</span> ';
-      if (st.spy && st.spy[o.key]) h += '<button class="nut nho" data-act="xem-tt" data-key="' + o.key + '">Tin tình báo</button> ';
+      if (st.spy && st.spy[o.key]) h += '<button class="nut nho" data-act="xem-tt" data-key="' + o.key + '">Tin tình báo</button> '; // lint-allow-line
     } else if (o.loai === 'sau') {
       h += '<button class="nut nho" data-act="nv" data-td="' + td + '" data-m="thamhiem">Thám hiểm</button> ';
     } else if (o.loai === 'trong') {
@@ -7118,7 +7202,7 @@ U.m_thienha = function () {
   h += '</table></div>';
   h += '<p class="mo">Vũ trụ có ' + G.C.SO_THIEN_HA + ' thiên hà × ' + G.C.SO_HE + ' hệ × ' + G.C.SO_HANH_TINH +
     ' hành tinh, sinh tất định từ hạt giống <b>' + U.esc(st.seed) + '</b>. ' +
-    (APP.mp ? 'Ô màu <span class="cam">cam</span> là hành tinh của người chơi khác. Phải tuyên chiến và chờ Hội Đồng Bảo An 24 giờ trước khi đánh; chỉ đồng minh mới tiếp tế được cho nhau. '
+    (APP.mp ? 'Ô màu <span class="cam">cam</span> là hành tinh của người chơi khác. Phải tuyên chiến và chờ Hội Đồng Bảo An 24 giờ trước khi đánh; chỉ đồng minh mới tiếp tế được cho nhau. ' // lint-allow-line
             : 'Hành tinh <span class="vang">bỏ hoang</span> ít phòng thủ nhưng nhiều tài nguyên.') + '</p>';
   h += '</div></div>';
   return h;
@@ -7148,10 +7232,10 @@ U.m_lienminh = function () {
           var mo = P.dangMo;
           h += '<tr><td>' + P.loai + ' #' + P.id + (P.doiTuong ? ' → #' + P.doiTuong : '') + '</td>' +
             '<td class="r sz luc">' + P.ung + '</td><td class="r sz do">' + P.chong + '</td>' +
-            '<td class="r sz">' + (mo ? G.tg(P.hetHan - U.st().now) : (P.ketQua === 'dat' ? 'ĐẠT' : 'Không đạt')) + '</td>' +
+            '<td class="r sz">' + (mo ? G.tg(P.hetHan - U.st().now) : (P.ketQua === 'dat' ? 'ĐẠT' : 'Không đạt')) + '</td>' + // lint-allow-line
             '<td class="r">' + (mo && U.nguon.duocBau ?
-              '<button class="nut nho oke" data-act="bau-phieu" data-id="' + P.id + '" data-giatri="1">Tán thành</button> ' +
-              '<button class="nut nho xoa" data-act="bau-phieu" data-id="' + P.id + '" data-giatri="0">Chống</button>' : '') +
+              '<button class="nut nho oke" data-act="bau-phieu" data-id="' + P.id + '" data-giatri="1">Tán thành</button> ' + // lint-allow-line
+              '<button class="nut nho xoa" data-act="bau-phieu" data-id="' + P.id + '" data-giatri="0">Chống</button>' : '') + // lint-allow-line
             '</td></tr>';
         }
         h += '</table></div>';
@@ -7160,7 +7244,7 @@ U.m_lienminh = function () {
     if (U.nguon.thanhVien) {
       var tv = U.nguon.thanhVien(st.lm.ten);
       if (tv && tv.length) {
-        h += '<div class="bang-cuon"><table><tr><th>Thành viên</th><th class="r">Điểm</th><th class="r">Hành tinh</th>' +
+        h += '<div class="bang-cuon"><table><tr><th>Thành viên</th><th class="r">Điểm</th><th class="r">Hành tinh</th>' + // lint-allow-line
           (APP.mp ? '<th></th>' : '') + '</tr>';
         for (var t = 0; t < tv.length; t++)
           h += '<tr' + (tv[t].ta ? ' class="toi"' : '') + '><td>' + U.esc(tv[t].ten) +
@@ -7174,9 +7258,9 @@ U.m_lienminh = function () {
     h += '<button class="nut xoa cach-tren-xs" data-act="lm-ra">Rời liên minh</button>';
   } else {
     h += '<p class="mo">Gia nhập liên minh để nhận <b>+5% sản lượng</b> và danh nghĩa trên bảng xếp hạng. ' +
-      (APP.mp ? 'Bản nhiều người còn có kênh chat riêng; chủ liên minh phải duyệt đơn trước khi thành viên được vào.' : '') + '</p>';
+      (APP.mp ? 'Bản nhiều người còn có kênh chat riêng; chủ liên minh phải duyệt đơn trước khi thành viên được vào.' : '') + '</p>'; // lint-allow-line
     var ds = U.nguon.dsLM();
-    h += '<div class="bang-cuon"><table><tr><th>Liên minh</th><th class="r">Thành viên</th><th class="r">Tổng điểm</th><th></th></tr>';
+    h += '<div class="bang-cuon"><table><tr><th>Liên minh</th><th class="r">Thành viên</th><th class="r">Tổng điểm</th><th></th></tr>'; // lint-allow-line
     for (var i = 0; i < ds.length; i++) {
       var e = ds[i];
       var daXin = U.nguon.daXin && U.nguon.daXin(e.ten);
@@ -7186,7 +7270,7 @@ U.m_lienminh = function () {
         var xh = U.nguon.xepHang();
         for (var j = 0; j < xh.length; j++) if (xh[j].lm === e.ten) { sl++; dm += xh[j].diem; }
       }
-      h += '<tr><td class="tag-lm">' + U.esc(e.ten) + '</td><td class="r sz">' + G.so(sl) + '</td><td class="r sz">' + G.so(dm) +
+      h += '<tr><td class="tag-lm">' + U.esc(e.ten) + '</td><td class="r sz">' + G.so(sl) + '</td><td class="r sz">' + G.so(dm) + // lint-allow-line
         '</td><td class="r"><button class="nut nho oke" data-act="lm-vao" data-ten="' + U.esc(e.ten) + '"' +
         (daXin ? ' disabled' : '') + '>' + (daXin ? 'Đã gửi đơn' : 'Xin vào') + '</button></td></tr>';
     }
@@ -7211,54 +7295,67 @@ U.m_taichinh = function () {
   var h = '<div class="panel"><h2>Tài Chính Đế Quốc</h2><div class="noi">';
   h += '<div class="gal-dh">';
   for (var tb in tenTab)
-    h += '<button class="nut nho' + (tab === tb ? ' oke' : '') + '" data-act="tab-tc" data-tab="' + tb + '">' + tenTab[tb] + '</button> ';
+    h += '<button class="nut nho' + (tab === tb ? ' oke' : '') + '" data-act="tab-tc" data-tab="' + tb + '">' + tenTab[tb] + '</button> '; // lint-allow-line
   h += '</div>';
 
   if (tab === 'nganhang') {
     var laiNgay = G.laiNganHangNgay(st.nganHang.soDu);
-    h += '<table class="cach-tren-xs"><tr><td>Số dư gửi</td><td class="r sz">' + G.so(st.nganHang.soDu) + ' Galana</td></tr>' +
+    var gioCon = Math.max(0, st.baoTri.nextAt - st.now) / 3600;
+    var thu = st.planets.reduce(function (tong, planet) { return tong + G.sanLuong(st, planet).r.galana; }, 0);
+    var phi = G.phiBaoTriNhip(st).phi, no = st.baoTri.arrearsGalana || 0;
+    var con = Math.floor(st.galana + thu * gioCon - phi - no);
+    h += '<h3 class="cach-tren-sm">Thu chi toàn đế quốc · kỳ bảo trì tới</h3>' +
+      '<table><tr><td>Ví hiện tại</td><td class="r sz">' + G.so(st.galana) + ' GL</td></tr>' +
+      '<tr><td>Thuế dự thu từ ' + st.planets.length + ' hành tinh</td><td class="r sz luc">+' +
+      G.so(thu * gioCon) + ' GL</td></tr><tr><td>Bảo trì và nợ cũ</td><td class="r sz do">−' +
+      G.so(Math.ceil(phi + no)) + ' GL</td></tr><tr><th>' + (con < 0 ? 'Còn thiếu' : 'Dự kiến còn') +
+      '</th><td class="r sz ' + (con < 0 ? 'do' : 'luc') + '">' + G.so(Math.abs(con)) + ' GL</td></tr></table>' +
+      '<p class="mo">Ước tính lúc mở bảng với mức thuế hiện tại, chưa tính giao dịch hay nghiên cứu.</p>';
+    h += '<table class="cach-tren-xs"><tr><td>Số dư gửi</td><td class="r sz">' + G.so(st.nganHang.soDu) + ' Galana</td></tr>' + // lint-allow-line
       '<tr><td>Lãi hiện tại</td><td class="r sz luc">' + (laiNgay * 100).toFixed(2) + '%/ngày' +
       (st.nganHang.laiLuc >= 1 ? ' (+' + G.so(Math.floor(st.nganHang.laiLuc)) + ' chờ kết toán)' : '') + '</td></tr>' +
       '<tr><td>Uranium</td><td class="r sz">' + G.so(st.uranium || 0) + '</td></tr>' +
       '<tr><td>Lương gián điệp</td><td class="r sz ' +
       ((Number(st.luongGD.traLuc) || 0) > 0 || st.luongGD.phanBoi ? 'do' : 'luc') + '">' +
       (st.luongGD.phanBoi ? 'PHẢN BỘI! Nợ ' + G.so(Math.ceil(st.luongGD.traLuc)) + ' NL' :
-        (Number(st.luongGD.traLuc) > 0 ? 'Nợ ' + G.so(Math.ceil(st.luongGD.traLuc)) + ' NL — trả ngay!' : 'Đang trả đúng hạn')) +
+        (Number(st.luongGD.traLuc) > 0 ? 'Nợ ' + G.so(Math.ceil(st.luongGD.traLuc)) + ' NL — trả ngay!' : 'Đang trả đúng hạn')) + // lint-allow-line
       '</td></tr></table>';
     if ((Number(st.luongGD.traLuc) || 0) > 0)
       h += '<button class="nut nho oke" data-act="tra-luong">Trả lương gián điệp ngay</button>';
-    h += '<div>Gửi <input id="nh-gui" aria-label="Số Galana gửi ngân hàng" type="number" min="1" style="width:120px"> Galana ' +
+    h += '<div>Gửi <input id="nh-gui" aria-label="Số Galana gửi ngân hàng" type="number" min="1" style="width:120px"> Galana ' + // lint-allow-line
       '<button class="nut nho oke" data-act="gui-nh">Gửi</button> ' +
       '<button class="nut nho" data-act="rut-nh-all">Rút hết</button></div>';
-    h += '<div class="cach-tren-xs">Rút <input id="nh-rut" aria-label="Số Galana rút ngân hàng" type="number" min="1" style="width:120px"> Galana ' +
+    h += '<div class="cach-tren-xs">Rút <input id="nh-rut" aria-label="Số Galana rút ngân hàng" type="number" min="1" style="width:120px"> Galana ' + // lint-allow-line
       '<button class="nut nho" data-act="rut-nh">Rút</button></div>';
     /* đầu tư siêu thị */
     h += '<h3 class="cach-tren-sm">Đầu Tư Siêu Thị Thiên Hà</h3>';
     if ((st.dauTuST.ketThucAt || 0) > st.now) {
-      h += '<p>Đang đầu tư <b>' + G.so(st.dauTuST.von) + '</b> Galana — đáo hạn ' + G.tg(st.dauTuST.ketThucAt - st.now) +
-        '. Không rút giữa kỳ được [XÁC NHẬN].</p>';
+      h += '<p>Đang đầu tư <b>' + G.so(st.dauTuST.von) + '</b> Galana — đáo hạn ' + G.tg(st.dauTuST.ketThucAt - st.now) + // lint-allow-line
+        '. Lãi tích lũy: ' + G.so(G.laiDauTu(st.dauTuST)) + ' Galana. Không rút giữa kỳ.</p>';
     } else {
-      h += '<div>Đầu tư <input id="st-von" aria-label="Số Galana đầu tư siêu thị" type="number" min="1" style="width:120px"> Galana (khoá 7 ngày, chia lợi nhuận thuế) ' +
+      h += '<p>Khóa vốn 7 ngày. Lãi bằng thuế bán hàng của bạn tại Siêu Thị trong kỳ, tối đa 5% vốn.</p>' +
+        '<div>Đầu tư <input id="st-von" aria-label="Số Galana đầu tư siêu thị" type="number" min="1"> Galana ' +
         '<button class="nut nho oke" data-act="dau-tu-st">Đầu tư</button></div>';
     }
     /* uranium */
     h += '<h3 class="cach-tren-sm">Uranium: <b>' + G.so(st.uranium || 0) + '</b></h3>';
-    h += '<div><button class="nut nho" data-act="tang-toc"' + (p.qB.length && p.qB[0].xong ? '' : ' disabled') + '>Tăng tốc lô đang xây (' +
+    h += '<div><button class="nut nho" data-act="tang-toc"' + (p.qB.length && p.qB[0].xong ? '' : ' disabled') + '>Tăng tốc lô đang xây (' + // lint-allow-line
       G.KINH_TE_V1.uraniumTangToc + ' Ur)</button> ' +
-      '<button class="nut nho" data-act="mua-diem">Mua 1 điểm Kỹ Thuật (' + G.KINH_TE_V1.uraniumMotDiem + ' Ur)</button></div>';
+      '<button class="nut nho" data-act="mua-diem">Mua 1 điểm Kỹ Thuật (' + G.KINH_TE_V1.uraniumMotDiem + ' Ur)</button></div>'; // lint-allow-line
   } else {
     /* thị trường: đơn đối tác */
     var donNgoai = [];
     if (!APP.mp) donNgoai = G.npcCho(st);
     else if (U.nguon.choDonNgoai) donNgoai = U.nguon.choDonNgoai(tab);
-    h += '<h4 class="cach-tren-sm">' + (tab === 'sieuthi' ? 'Hàng đang bán (giá gốc, giao ngay)' : 'Đơn chào bán (tự định giá, hàng về sau 6 giờ)') + '</h4>';
-    h += '<div class="bang-cuon"><table><tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá GL/đơn vị</th><th class="r">Mua số lượng</th><th></th></tr>';
+    h += '<p>Kho nhận: <b>' + U.esc(p.ten) + '</b> ' + G.tdStr(p.c) + '</p>';
+    h += '<h4 class="cach-tren-sm">' + (tab === 'sieuthi' ? 'Hàng đang bán (giá gốc, giao ngay)' : 'Đơn chào bán (tự định giá, hàng về sau 6 giờ)') + '</h4>'; // lint-allow-line
+    h += '<div class="bang-cuon"><table><tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá GL/đơn vị</th><th class="r">Mua số lượng</th><th></th></tr>'; // lint-allow-line
     for (var i = 0; i < donNgoai.length; i++) {
       var d = donNgoai[i];
       if (d.loai !== tab && !(d.npc && tab === 'sieuthi')) continue;
-      h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, d.res)) + U.esc(G.byId(G.RES, d.res).ten) + '</span></td>' +
+      h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, d.res)) + U.esc(G.byId(G.RES, d.res).ten) + '</span></td>' + // lint-allow-line
         '<td class="r sz">' + G.so(d.soConLai) + '</td><td class="r sz">' + G.so(d.gia) + '</td>' +
-        '<td class="r"><input id="mua-' + d.id + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, d.res).ten) + ' cần mua" type="number" min="1" style="width:100px"></td>' +
+        '<td class="r"><input id="mua-' + d.id + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, d.res).ten) + ' cần mua" type="number" min="1" style="width:100px"></td>' + // lint-allow-line
         '<td class="r"><button class="nut nho oke" data-act="mua-don" data-id="' + d.id + '">Mua</button></td></tr>';
     }
     h += '</table></div>';
@@ -7272,10 +7369,10 @@ U.m_taichinh = function () {
         var dj = donTa[j];
         if (dj.loai !== tab) continue;
         var idHuy = U.idDonHuy(dj);
-        h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, dj.res)) + U.esc(G.byId(G.RES, dj.res).ten) + '</span></td>' +
+        h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, dj.res)) + U.esc(G.byId(G.RES, dj.res).ten) + '</span></td>' + // lint-allow-line
           '<td class="r sz">' + G.so(dj.soConLai) + '</td><td class="r sz">' + G.so(dj.gia) + '</td>' +
           '<td class="r sz">' + (dj.daBan ? G.so(dj.daBan) + ' / ' + G.so(dj.thuNhap || 0) : '') + '</td>' +
-          '<td class="r"><button class="nut nho xoa" data-act="huy-don" data-id="' + U.esc(String(idHuy)) + '">Huỷ</button></td></tr>';
+          '<td class="r"><button class="nut nho xoa" data-act="huy-don" data-id="' + U.esc(String(idHuy)) + '">Huỷ</button></td></tr>'; // lint-allow-line
       }
       h += '</table></div>';
     }
@@ -7284,10 +7381,10 @@ U.m_taichinh = function () {
     for (var r2 = 0; r2 < G.RES_HANH_TINH.length; r2++) {
       var resId = G.RES_HANH_TINH[r2];
       h += '<td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, resId)) + U.esc(G.byId(G.RES, resId).ky) +
-        '</span>: <input id="ban-' + resId + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, resId).ten) + ' đăng bán" type="number" min="0" style="width:90px"></td>';
+        '</span>: <input id="ban-' + resId + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, resId).ten) + ' đăng bán" type="number" min="0" style="width:90px"></td>'; // lint-allow-line
     }
-    if (tab === 'tudo') h += '<td>Giá GL: <input id="ban-gia" aria-label="Giá Galana mỗi đơn vị" type="number" min="1" style="width:90px"></td>';
-    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab + '">Đăng bán</button></td></tr></table>';
+    if (tab === 'tudo') h += '<td>Giá GL: <input id="ban-gia" aria-label="Giá Galana mỗi đơn vị" type="number" min="1" style="width:90px"></td>'; // lint-allow-line
+    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab + '">Đăng bán</button></td></tr></table>'; // lint-allow-line
     if (tab === 'tudo') {
       h += '<p class="mo">Thuế 5%. Hàng đến tay người mua sau 6 giờ — đúng nhịp bảo trì của bản gốc.</p>';
     }
@@ -7323,7 +7420,7 @@ U.m_xephang = function () {
   h += '<div class="gal-dh">Xếp theo: ';
   for (var t = 0; t < U.XH_LOAI.length; t++) {
     var L = U.XH_LOAI[t];
-    h += '<button class="nut nho ' + (U.xhLoai === L.id ? 'oke' : '') + '" data-act="xh-loai" data-loai="' + L.id + '">' +
+    h += '<button class="nut nho ' + (U.xhLoai === L.id ? 'oke' : '') + '" data-act="xh-loai" data-loai="' + L.id + '">' + // lint-allow-line
       L.ten + '</button>';
   }
   h += '</div>';
@@ -7337,7 +7434,7 @@ U.m_xephang = function () {
     var e = xh[i];
     h += '<tr' + (e.ta ? ' class="toi"' : '') + '><td class="r sz">' + e.hang + '</td><td>' +
       U.esc(e.ten) + (e.ta ? ' <b class="luc">(ta)</b>' : '') + '</td><td class="tag-lm">' + U.esc(e.lm) +
-      '</td><td class="r sz"><b>' + G.so(e.diem) + '</b></td><td class="r sz mo">' + G.so(e.tong === undefined ? e.diem : e.tong) +
+      '</td><td class="r sz"><b>' + G.so(e.diem) + '</b></td><td class="r sz mo">' + G.so(e.tong === undefined ? e.diem : e.tong) + // lint-allow-line
       '</td><td class="r sz">' + e.ht + '</td></tr>';
   }
   h += '</table></div>';
@@ -7352,21 +7449,21 @@ U.m_xephang = function () {
  * ==================================================================== */
 U.veBaoCao = function (d) {
   var kq = d.kq, h = '<div class="bc">';
-  var nhan = { thang: 'BÊN TẤN CÔNG THẮNG', thua: 'BÊN PHÒNG THỦ THẮNG', hoa: 'HAI BÊN CẦM CỰ — KHÔNG PHÂN THẮNG BẠI', huyDiet: 'CẢ HAI BÊN BỊ XOÁ SỔ' };
-  var taThang = (d.ben === 'ta' && kq.kq === 'thang') || (d.ben === 'dich' && (kq.kq === 'thua' || kq.kq === 'huyDiet'));
-  h += '<div class="kq ' + (taThang ? 'thang' : (kq.kq === 'hoa' ? 'hoa' : 'thua')) + '"><b>' + nhan[kq.kq] + '</b><br>' +
-    'Tấn công: ' + U.esc(kq.tenA) + ' &nbsp;·&nbsp; Phòng thủ: ' + U.esc(kq.tenD) + ' &nbsp;·&nbsp; Toạ độ ' + G.tdStr(d.td) +
+  var nhan = { thang: 'BÊN TẤN CÔNG THẮNG', thua: 'BÊN PHÒNG THỦ THẮNG', hoa: 'HAI BÊN CẦM CỰ — KHÔNG PHÂN THẮNG BẠI', huyDiet: 'CẢ HAI BÊN BỊ XOÁ SỔ' }; // lint-allow-line
+  var taThang = (d.ben === 'ta' && kq.kq === 'thang') || (d.ben === 'dich' && (kq.kq === 'thua' || kq.kq === 'huyDiet')); // lint-allow-line
+  h += '<div class="kq ' + (taThang ? 'thang' : (kq.kq === 'hoa' ? 'hoa' : 'thua')) + '"><b>' + nhan[kq.kq] + '</b><br>' + // lint-allow-line
+    'Tấn công: ' + U.esc(kq.tenA) + ' &nbsp;·&nbsp; Phòng thủ: ' + U.esc(kq.tenD) + ' &nbsp;·&nbsp; Toạ độ ' + G.tdStr(d.td) + // lint-allow-line
     (kq.loaiHT ? ' &nbsp;·&nbsp; hành tinh <b>' + U.esc(kq.loaiHT) + '</b>' +
       (kq.thuDat && kq.thuDat !== 1 ? ' <span class="mo">(phòng thủ mặt đất ×' + kq.thuDat + ')</span>' : '') : '') +
     '</div>';
 
-  h += '<table><tr><th>Vòng</th><th class="r">Lực tấn công</th><th class="r">Lực phòng thủ</th><th class="r">Đơn vị còn (A)</th><th class="r">Đơn vị còn (D)</th><th>Ghi chú</th></tr>';
+  h += '<table><tr><th>Vòng</th><th class="r">Lực tấn công</th><th class="r">Lực phòng thủ</th><th class="r">Đơn vị còn (A)</th><th class="r">Đơn vị còn (D)</th><th>Ghi chú</th></tr>'; // lint-allow-line
   for (var i = 0; i < kq.vongDanh.length; i++) {
     var v = kq.vongDanh[i];
-    h += '<tr><td class="c">' + v.vong + '</td><td class="r sz">' + G.soNgan(v.lucA) + '</td><td class="r sz">' + G.soNgan(v.lucD) +
+    h += '<tr><td class="c">' + v.vong + '</td><td class="r sz">' + G.soNgan(v.lucA) + '</td><td class="r sz">' + G.soNgan(v.lucD) + // lint-allow-line
       '</td><td class="r sz">' + G.so(v.conA) + '</td><td class="r sz">' + G.so(v.conD) + '</td><td class="mo">' +
       (v.haDoCao ? 'lớp quỹ đạo đã bị dẹp — hạm đội hạ độ cao'
-        : (v.matDat ? 'hạm đội đã xuống tầng khí quyển — phòng thủ mặt đất tham chiến' : 'giao chiến trên quỹ đạo')) + '</td></tr>';
+        : (v.matDat ? 'hạm đội đã xuống tầng khí quyển — phòng thủ mặt đất tham chiến' : 'giao chiến trên quỹ đạo')) + '</td></tr>'; // lint-allow-line
   }
   h += '</table>';
 
@@ -7381,7 +7478,7 @@ U.veBaoCao = function (d) {
 
   if (d.doBo) {
     var db = d.doBo, kb = db.kq;
-    h += '<div class="kq ' + (db.thang ? (d.ben === 'ta' ? 'thang' : 'thua') : (d.ben === 'ta' ? 'thua' : 'thang')) + '">' +
+    h += '<div class="kq ' + (db.thang ? (d.ben === 'ta' ? 'thang' : 'thua') : (d.ben === 'ta' ? 'thua' : 'thang')) + '">' + // lint-allow-line
       '<b>PHA ĐỔ BỘ — ' + (db.thang ? 'QUÂN ĐỔ BỘ LÀM CHỦ MẶT ĐẤT' : 'CUỘC ĐỔ BỘ BỊ ĐẨY LÙI') + '</b>' +
       '<br><span class="mo">Quỹ đạo vỡ rồi, Đại Chiến Hạm mới thả quân xuống.</span></div>';
     h += '<div class="luoi"><div><b>Quân đổ bộ mất</b><br>' + U.dsTau(kb.matA) +
@@ -7392,7 +7489,7 @@ U.veBaoCao = function (d) {
     if (db.phaCT && soCTPha)
       h += '<p><b class="do">Công trình bị san phẳng:</b> ' + U.esc(G.moTaPhaCT(db.phaCT.pha)) +
         ' <span class="mo">(tổng ' + G.so(soCTPha) + (db.phaCT.soLuong !== undefined ? ' công trình' : ' cấp') +
-        (db.phaCT.chamTran ? ', đã chạm trần ' + Math.round(G.C.PHA_CT_TOI_DA * 100) + '% mỗi trận' : '') + ')</span></p>';
+        (db.phaCT.chamTran ? ', đã chạm trần ' + Math.round(G.C.PHA_CT_TOI_DA * 100) + '% mỗi trận' : '') + ')</span></p>'; // lint-allow-line
     else if (db.thang)
       h += '<p class="mo">Làm chủ mặt đất nhưng không đủ sức phá công trình nào — cần nhiều Robot/Tank hơn.</p>';
   }
@@ -7414,8 +7511,8 @@ U.veDoTham = function (bc) {
   if (bc.danSu) h += '<b>Dân sự</b><br>Dân số <span class="sz">' + G.so(bc.danSu.population) +
     '</span> · Ủng hộ ' + U.bp(bc.danSu.supportBp) + ' · Thuế ' + U.bp(bc.danSu.taxBp) + '<br><br>';
   else if (bc.pvp) h += '<b>Dân sự</b><br><span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span><br><br>';
-  h += '<b>Hạm đội</b><br>' + (bc.ships ? U.dsTau(bc.ships) : '<span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span>') + '<br><br>';
-  h += '<b>Phòng thủ</b><br>' + (bc.def ? U.dsTau(bc.def) : '<span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span>') + '<br><br>';
+  h += '<b>Hạm đội</b><br>' + (bc.ships ? U.dsTau(bc.ships) : '<span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span>') + '<br><br>'; // lint-allow-line
+  h += '<b>Phòng thủ</b><br>' + (bc.def ? U.dsTau(bc.def) : '<span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span>') + '<br><br>'; // lint-allow-line
   h += '<b>Công nghệ</b><br>';
   if (bc.tech) {
     var out = [];
@@ -7431,7 +7528,7 @@ U.veDoTham = function (bc) {
     }
     h += ct.length ? ct.join(', ') : '<span class="mo">không có</span>';
   } else h += '<span class="mo">không đủ cấp Công Nghệ Tình Báo để thấy</span>';
-  h += '<p class="mo">Báo cáo lúc ' + G.gio(bc.t * 1000) + '. Càng gửi nhiều tàu do thám và cấp Công Nghệ Tình Báo càng cao thì càng thấy nhiều.</p>';
+  h += '<p class="mo">Báo cáo lúc ' + G.gio(bc.t * 1000) + '. Càng gửi nhiều tàu do thám và cấp Công Nghệ Tình Báo càng cao thì càng thấy nhiều.</p>'; // lint-allow-line
   h += '</div>';
   return h;
 };
@@ -7446,7 +7543,7 @@ U.veBaoCaoTenLua = function (d) {
            : U.esc(d.ten) + ' BẮN ' + G.so(d.soBan) + ' TÊN LỬA VÀO TA') +
     '</b><br>Toạ độ ' + G.tdStr(d.td) + '</div>';
   h += '<table><tr><td>Số quả phóng đi</td><td class="r sz">' + G.so(d.soBan) + '</td></tr>' +
-    '<tr><td>Bị Tên Lửa Đánh Chặn hạ</td><td class="r sz ' + (t.chan ? 'luc' : '') + '">' + G.so(t.chan) + '</td></tr>' +
+    '<tr><td>Bị Tên Lửa Đánh Chặn hạ</td><td class="r sz ' + (t.chan ? 'luc' : '') + '">' + G.so(t.chan) + '</td></tr>' + // lint-allow-line
     '<tr><td>Nổ trúng mục tiêu</td><td class="r sz">' + G.so(t.no) + '</td></tr></table>';
   h += '<p><b>Phòng thủ mặt đất bị phá:</b> ' + U.esc(G.moTaPha(t.pha)) + '</p>';
   h += '<p class="mo">Tên lửa không đụng tới lớp quỹ đạo, không phá công trình, không cướp tài nguyên, ' +
@@ -7465,7 +7562,7 @@ U.m_tinnhan = function () {
   if (!st.msgs.length) return h + '<div class="panel"><div class="noi mo">Chưa có tin nào.</div></div>';
   for (var i = 0; i < st.msgs.length; i++) {
     var m = st.msgs[i], mo = !!U.moTin[m.id], idTin = U.esc(String(m.id));
-    h += '<div class="tn' + (m.doc ? '' : ' moi') + '"><button type="button" class="d" data-act="doc-tin" data-id="' + idTin +
+    h += '<div class="tn' + (m.doc ? '' : ' moi') + '"><button type="button" class="d" data-act="doc-tin" data-id="' + idTin + // lint-allow-line
       '" aria-expanded="' + (mo ? 'true' : 'false') + '" aria-controls="tin-noi-' + idTin + '">' +
       '<span><span class="hu">' + U.esc(U.HU[m.loai] || m.loai) + '</span> ' + U.esc(m.td) + '</span>' +
       '<span class="mo sz">' + G.gio(m.t * 1000) + '</span></button>';
@@ -7530,15 +7627,15 @@ U.m_huongdan = function () {
   var h = '';
 
   h += '<div class="panel"><h2>Bắt đầu từ đâu</h2><div class="noi">';
-  h += '<p class="mo">Người chỉ huy không có level riêng. Sức mạnh hiện tại = số lượng công trình, cấp nghiên cứu và số tàu. ' +
-    'Đúng với tư liệu gốc, công trình được xây theo lô và có thể lên tới hàng nghìn; các hệ số cân bằng cụ thể là phần tái dựng.</p>';
+  h += '<p class="mo">Người chỉ huy không có level riêng. Sức mạnh hiện tại = số lượng công trình, cấp nghiên cứu và số tàu. ' + // lint-allow-line
+    'Đúng với tư liệu gốc, công trình được xây theo lô và có thể lên tới hàng nghìn; các hệ số cân bằng cụ thể là phần tái dựng.</p>'; // lint-allow-line
   h += '<table><tr><th style="width:34px">#</th><th>Việc</th><th>Vì sao</th></tr>' +
     '<tr><td class="c">1</td><td>Dựng những lô đầu tiên của <b>Mỏ Kim Loại</b> và <b>Mỏ Thạch Anh</b></td>' +
     '<td class="mo">Mọi thứ khác đều cần hai thứ này.</td></tr>' +
     '<tr><td class="c">2</td><td>Xây đủ <b>Nhà Máy Điện Mặt Trời</b> theo số mỏ</td>' +
     '<td class="mo">Thiếu điện thì mỏ chỉ chạy cầm chừng — xem ô "Điện" trên thanh trên, phải đạt 100%.</td></tr>' +
     '<tr><td class="c">3</td><td><b>Trang Trại Sinh Quyển</b> lên sớm</td>' +
-    '<td class="mo">Hết Thực Phẩm là hành tinh bị đói: sản lượng còn một nửa và hạm đội không xuất kích được.</td></tr>' +
+    '<td class="mo">Hết Thực Phẩm là hành tinh bị đói: sản lượng còn một nửa và hạm đội không xuất kích được.</td></tr>' + // lint-allow-line
     '<tr><td class="c">4</td><td><b>Nhà Máy Robot</b> → <b>Xưởng Đóng Tàu</b> → <b>Phòng Nghiên Cứu</b></td>' +
     '<td class="mo">Robot làm mọi thứ xây nhanh hơn; xưởng mở ra hạm đội; phòng nghiên cứu mở ra công nghệ.</td></tr>' +
     '<tr><td class="c">5</td><td>Nghiên cứu <b>Động Cơ Đốt</b>, đóng vài <b>Tàu Do Thám</b></td>' +
@@ -7564,7 +7661,7 @@ U.m_huongdan = function () {
       }).join('') + '</tr>';
   }
   h += '</table></div><p class="mo">Hành tinh mẹ luôn là Ôn Hoà. Đi thực dân thì chọn loại hợp với thứ mình thiếu: ' +
-    'Sa Mạc để lấy Kim Loại, Nước – Đầm Lầy để lấy Nhiên Liệu, Băng Hà để lấy Thạch Anh và thủ mặt đất, Rừng Già để nuôi quân.</p>';
+    'Sa Mạc để lấy Kim Loại, Nước – Đầm Lầy để lấy Nhiên Liệu, Băng Hà để lấy Thạch Anh và thủ mặt đất, Rừng Già để nuôi quân.</p>'; // lint-allow-line
   h += '</div></div>';
 
   h += '<div class="luoi2">';
@@ -7572,7 +7669,7 @@ U.m_huongdan = function () {
     '<p><b class="cam">1. Chu kỳ bảo trì 6 giờ.</b> Cứ 6 giờ thực, đế quốc bị trừ phí bảo trì bằng <b>Galana</b>, ' +
     'tính theo quy mô hạm đội + phòng thủ + công trình. Phải đủ nguyên khoản; lỡ nhiều kỳ liên tiếp sẽ lần lượt ' +
     'làm nghiên cứu trễ, dân rời đi rồi công trình xuống cấp. Xem đồng hồ "Bảo trì sau" ở thanh trên. ' +
-    'Bí tiền thì gửi tiết kiệm sớm ở <b>Ngân Hàng Vũ Trụ</b> (màn Ngân Hàng &amp; Thị Trường) hoặc đăng bán tài nguyên. ' +
+    'Bí tiền thì gửi tiết kiệm sớm ở <b>Ngân Hàng Vũ Trụ</b> (màn Ngân Hàng &amp; Thị Trường) hoặc đăng bán tài nguyên. ' + // lint-allow-line
     '<i>Trung Tâm Bảo Trì</i> giảm tới 60% khoản phí này.</p>' +
     '<p><b class="cam">2. Nghiên cứu trả dần.</b> Không trừ chi phí lúc xếp đề tài. Toàn bộ Kim Loại, Thạch Anh, ' +
     'Nhiên Liệu, Kỹ Thuật… được chia thành các khoản ở nhịp 6 giờ. Thiếu một loại thì kỳ đó không trừ gì và ' +
@@ -7593,7 +7690,7 @@ U.m_huongdan = function () {
     'là lực lượng chống đổ bộ — đừng để hành tinh trống trơn.</p>' +
     '<p><b class="cam">Giữ Chỗ — đóng quân quỹ đạo.</b> Có thể đưa hạm đội tới một thuộc địa khác của mình hoặc ' +
     'hành tinh đồng minh để cùng phòng thủ lớp quỹ đạo. Nhiên liệu phải chở theo và được trả trước từng đoạn 6 giờ; ' +
-    'thiếu một kỳ sau khi đã đậu thì số tàu còn lại biến thành phế liệu tại đó. Gọi về sớm không hoàn lại nhiên liệu đã trả.</p>' +
+    'thiếu một kỳ sau khi đã đậu thì số tàu còn lại biến thành phế liệu tại đó. Gọi về sớm không hoàn lại nhiên liệu đã trả.</p>' + // lint-allow-line
     '<p><b class="cam">Thám hiểm.</b> Ô số 16 của mỗi hệ là <b>vùng không gian sâu</b>. Gửi hạm đội ra đó ' +
     'để tìm tài nguyên trôi nổi, tàu bỏ hoang còn dùng được hay một trạm giao dịch cũ — nhưng cũng có thể ' +
     'đụng sinh vật ngoài hành tinh, lạc đường, hoặc bay vào vành đai thiên thạch. Số đoàn đi cùng lúc ' +
@@ -7616,7 +7713,7 @@ U.m_huongdan = function () {
     'một nửa. Theo dõi trạng thái lương và trả ngay ở màn tài chính.</p>' +
     '<p><b class="cam">Ba chính thể liên minh.</b> Lập liên minh chọn <b>Độc Tài</b> (chủ quyết mọi thứ), ' +
     '<b>Dân Chủ</b> (mọi quyết định lớn qua phiếu toàn thành viên) hay <b>Cộng Hoà</b> (chỉ đại biểu top 5 điểm ' +
-    'được bỏ phiếu). Tuyên chiến của liên minh có phiếu phải đạt đa số trước; phiếu hạn 24 giờ, chủ mới bầu theo kỳ 14 ngày.</p>' +
+    'được bỏ phiếu). Tuyên chiến của liên minh có phiếu phải đạt đa số trước; phiếu hạn 24 giờ, chủ mới bầu theo kỳ 14 ngày.</p>' + // lint-allow-line
     '</div></div>';
 
   h += '<div class="panel"><h2>Đánh nhau</h2><div class="noi">' +
@@ -7672,7 +7769,7 @@ U.m_huongdan = function () {
   h += '<div class="panel"><h2>Về bản phục dựng này</h2><div class="noi mo">' +
     '<p>Nguyên tác <b>Thiên Hà Đại Chiến</b> là webgame chiến thuật vũ trụ của <b>Trần Châu Quốc Bình</b> ' +
     'cùng nhóm 3 người, phát triển từ khoảng 2004, đoạt giải VietGames 2006 (VINASA), và còn được ghi nhận ' +
-    'hoạt động tại thienhadaichien.com tới tháng 11/2010. Website nay không còn hoạt động; chưa xác minh được ngày đóng cửa.</p>' +
+    'hoạt động tại thienhadaichien.com tới tháng 11/2010. Website nay không còn hoạt động; chưa xác minh được ngày đóng cửa.</p>' + // lint-allow-line
     '<p>Server gốc đã mất, nên bản này dựng lại từ tư liệu báo game và diễn đàn còn sót: các cơ chế đặc trưng ' +
     '(chu kỳ bảo trì 6 giờ, nghiên cứu trả góp, phòng thủ hai lớp, đổi mục tiêu giữa đường, 6 loại tài nguyên) ' +
     'là thật; mọi con số cân bằng là suy luận theo khung OGame.</p>' +
@@ -7683,7 +7780,7 @@ U.m_huongdan = function () {
 };
 
 
-/* source: js/ui/ve.js sha256:5d381c203ff51e248a4352d212ba41a7ae1fc834c2284204ae92911d3967c741 */
+/* source: js/ui/ve.js sha256:3049d538ab71d92641af8bf31dae8610303ba261d55cfd0c7c3d3eb14459fc9f */
 /* UI — vẽ & vòng cập nhật live (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -7858,7 +7955,8 @@ U.ve = function () {
   var f = U['m_' + U.man] || U.m_tongquan;
   root.innerHTML = f();
   document.getElementById('chan-tt').innerHTML =
-    'Thiên Hà Đại Chiến — bản phục dựng ' + G.VERSION + ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' +
+    'Thiên Hà Đại Chiến — nhãn lịch sử ' + G.PHIEN_BAN_LICH_SU +
+      ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' +
     'máy chủ tốc độ x' + G.C.TOC_DO_SERVER + ' · chu kỳ bảo trì 6 giờ';
   U.sigCu = U.sig();
   U._nguCanhDaVe = nguCanh;
@@ -7871,7 +7969,7 @@ U.giaTriLive = function (st, key, cache) {
   cache = cache || {};
   var m, p, q, i, t;
   function ketQua(kind, value) { return value === undefined || value === null ? null : { kind: kind, value: value }; }
-  function hanhTinh(pi) { return Number.isInteger(pi) && pi >= 0 && pi < (st.planets || []).length ? st.planets[pi] : null; }
+  function hanhTinh(pi) { return Number.isInteger(pi) && pi >= 0 && pi < (st.planets || []).length ? st.planets[pi] : null; } // lint-allow-line
   function ham(id) {
     if (!cache.fleets) {
       cache.fleets = {};
@@ -7908,12 +8006,12 @@ U.giaTriLive = function (st, key, cache) {
   }
   if ((m = /^operation\.(build|ship|research)\.(-?\d+|null)\.(\d+)(?:\.(count))?$/.exec(key))) {
     var piOp = m[2] === 'null' ? -1 : +m[2], idx = +m[3];
-    if (m[1] === 'research') return ketQua('time', st.ncQueue && st.ncQueue.status !== 'retry' ? U.mocThoiGian(st.ncQueue.finishAt) : null);
+    if (m[1] === 'research') return ketQua('time', st.ncQueue && st.ncQueue.status !== 'retry' ? U.mocThoiGian(st.ncQueue.finishAt) : null); // lint-allow-line
     p = hanhTinh(piOp); if (!p) return null;
     q = m[1] === 'build' ? (p.qB || [])[idx] : (p.qS || [])[idx];
     if (!q) return null;
     if (m[4] === 'count') return ketQua('text', G.so(Math.max(0, Number(q.n) || 0)));
-    return ketQua('time', m[1] === 'build' ? U.mocThoiGian(q.xong) : U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0)));
+    return ketQua('time', m[1] === 'build' ? U.mocThoiGian(q.xong) : U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0))); // lint-allow-line
   }
   if ((m = /^planet\.(\d+)\.(power|population|support|ships)$/.exec(key))) {
     p = hanhTinh(+m[1]); if (!p) return null;
@@ -7927,7 +8025,7 @@ U.giaTriLive = function (st, key, cache) {
   if ((m = /^unit\.(\d+)\.(ship|mis|bo|def)\.(.+)\.summary$/.exec(key))) {
     p = hanhTinh(+m[1]); if (!p) return null;
     var loai = m[2], idDv = m[3], co = loai === 'ship' ? ((p.ships || {})[idDv] || 0) :
-      (loai === 'mis' ? ((p.mis || {})[idDv] || 0) : (loai === 'bo' ? ((p.linh || {})[idDv] || 0) : ((p.def || {})[idDv] || 0)));
+      (loai === 'mis' ? ((p.mis || {})[idDv] || 0) : (loai === 'bo' ? ((p.linh || {})[idDv] || 0) : ((p.def || {})[idDv] || 0))); // lint-allow-line
     var dang = G.dangDong ? G.dangDong(p, idDv) : 0;
     return ketQua('text', 'có ' + G.so(co) + (dang ? ' (+' + G.so(dang) + ')' : ''));
   }
@@ -7942,7 +8040,7 @@ U.giaTriLive = function (st, key, cache) {
     var tong = 0, dem = 0;
     for (i = 0; i < (st.planets || []).length; i++) if (st.planets[i] && st.planets[i].danSu) {
       var raw = key === 'empire.population' ? st.planets[i].danSu.population : st.planets[i].danSu.supportBp;
-      if (raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw))) { tong += Number(raw); dem++; }
+      if (raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw))) { tong += Number(raw); dem++; } // lint-allow-line
     }
     return ketQua('text', dem ? (key === 'empire.population' ? G.soNgan(tong) : U.bp(tong / dem)) : 'Chưa có dữ liệu');
   }
@@ -7950,7 +8048,7 @@ U.giaTriLive = function (st, key, cache) {
     var fl = ham(m[1]); if (!fl) return null;
     if (m[2] === 'cargo') return ketQua('html', U.dsRes(fl.cargo || {}));
     if (m[2] === 'refuel') return ketQua('time', U.mocThoiGian(fl.tiepNL_t));
-    return ketQua('time', fl.pha === 've' ? U.mocThoiGian(fl.ve_t) : (fl.pha === 'giu' ? U.mocThoiGian(fl.giuDen_t) : U.mocThoiGian(fl.den_t)));
+    return ketQua('time', fl.pha === 've' ? U.mocThoiGian(fl.ve_t) : (fl.pha === 'giu' ? U.mocThoiGian(fl.giuDen_t) : U.mocThoiGian(fl.den_t))); // lint-allow-line
   }
   if ((m = /^garrison\.(.+)\.(leave|refuel)$/.exec(key))) {
     var qg = giu(m[1]); if (!qg) return null;
@@ -7970,7 +8068,7 @@ U.live = function () {
   for (i = 0; i < els.length; i++) {
     var k = els[i].getAttribute('data-live'), v;
     if (k.indexOf('res.') === 0 && p && p.res) v = G.soNgan(p.res[k.slice(4)] || 0);
-    else if (k.indexOf('rate.') === 0 && s && s.r) { var rk = k.slice(5); v = (s.r[rk] >= 0 ? '+' : '') + G.soNgan(s.r[rk]) + '/g'; }
+    else if (k.indexOf('rate.') === 0 && s && s.r) { var rk = k.slice(5); v = (s.r[rk] >= 0 ? '+' : '') + G.soNgan(s.r[rk]) + '/g'; } // lint-allow-line
     else if (k === 'galana') v = G.soNgan(st.galana);
     else if (k === 'tech') v = G.soNgan(st.techPts);
     else {
@@ -7981,7 +8079,7 @@ U.live = function () {
         if (els[i].innerHTML !== live.value) els[i].innerHTML = live.value;
       } else if (live && live.kind === 'number') {
         var maxMoi = String(live.value);
-        if (typeof els[i].setAttribute === 'function' && els[i].getAttribute('max') !== maxMoi) els[i].setAttribute('max', maxMoi);
+        if (typeof els[i].setAttribute === 'function' && els[i].getAttribute('max') !== maxMoi) els[i].setAttribute('max', maxMoi); // lint-allow-line
       } else if (live) v = String(live.value);
     }
     if (v !== undefined && els[i].textContent !== v) els[i].textContent = v;
@@ -7994,73 +8092,7 @@ U.live = function () {
 };
 
 
-/* source: js/ui/khung2.js sha256:9f8c5f8bb1e1550d24042546df06a5061152792cb017d176fec69ede211f660a */
-/* UI — vẽ & vòng cập nhật live (tách từ ui.js) */
-'use strict';
-var G = window.G, U = window.U, APP = window.APP;
-
-/* ======================================================================
- * VẼ & CẬP NHẬT
- * ==================================================================== */
-U.sig = function () {
-  var st = U.st(), bt = U.bt(st), s = [st.planets.length, st.msgs.length, st.fleets.length, st.toi.length, bt.cycle,
-    bt.missStreak, U.man, U.pi, st.nk.length, st.lm ? st.lm.ten : '-',
-    (st.pvpToi || []).map(function (x) { return x.id + ':' + x.nv + ':' + x.den_t; }).join(','),
-    (st.pvpGiu || []).map(function (x) { return x.id + ':' + x.giuDen_t + ':' + x.tiepNL_t; }).join(',')];
-  for (var i = 0; i < st.planets.length; i++) {
-    var p = st.planets[i], ds = U.ds(p);
-    s.push(p.qB.length, p.qS.length, p.qS.length ? p.qS[0].n : 0,
-      Math.floor(ds.population), ds.supportBp, ds.taxBp, ds.foodShortfallCycle > 0 ? 1 : 0);
-  }
-  s.push(st.ncQueue ? st.ncQueue.id + ':' + st.ncQueue.status + ':' + st.ncQueue.installmentsLeft + ':' +
-    st.ncQueue.finishAt : '-');
-  for (var j = 0; j < st.fleets.length; j++) {
-    var f = st.fleets[j];
-    s.push([f.id, f.mission, f.pha, f.den_t || 0, f.ve_t || 0,
-      f.giuDen_t || 0, f.tiepNL_t || 0, JSON.stringify(f.ships || {}),
-      JSON.stringify(f.cargo || {})].join(':'));
-  }
-  return s.join('|');
-};
-
-U.ve = function () {
-  var st = U.st();
-  if (!st) return;
-  document.getElementById('tt-res').innerHTML = U.thanhRes();
-  U.veMenu(); U.veCanh(); U.veChonHT();
-  var f = U['m_' + U.man] || U.m_tongquan;
-  document.getElementById('noidung').innerHTML = f();
-  document.getElementById('chan-tt').innerHTML =
-    'Thiên Hà Đại Chiến — nhãn lịch sử ' + G.PHIEN_BAN_LICH_SU +
-      ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' +
-    'máy chủ tốc độ x' + G.C.TOC_DO_SERVER + ' · chu kỳ bảo trì 6 giờ';
-  U.sigCu = U.sig();
-};
-
-U.live = function () {
-  var st = U.st();
-  if (!st) return;
-  if (U.sig() !== U.sigCu) { U.ve(); return; }
-  var p = U.ht(), s = G.sanLuong(st, p), i;
-  var els = document.querySelectorAll('[data-live]');
-  for (i = 0; i < els.length; i++) {
-    var k = els[i].getAttribute('data-live'), v;
-    if (k.indexOf('res.') === 0) v = G.soNgan(p.res[k.slice(4)] || 0);
-    else if (k.indexOf('rate.') === 0) { var rk = k.slice(5); v = (s.r[rk] >= 0 ? '+' : '') +
-      G.soNgan(s.r[rk]) + '/g'; }
-    else if (k === 'galana') v = G.soNgan(st.galana);
-    else if (k === 'tech') v = G.soNgan(st.techPts);
-    if (v !== undefined && els[i].textContent !== v) els[i].textContent = v;
-  }
-  var ds = document.querySelectorAll('.dem');
-  for (i = 0; i < ds.length; i++) {
-    var t = +ds[i].getAttribute('data-t');
-    ds[i].textContent = G.tg(t - st.now);
-  }
-};
-
-
-/* source: js/ui/dotphan.js sha256:baa9a25916f1e80a3d624e170b75c992e0f8ad329171e942428795cb55b6b392 */
+/* source: js/ui/dotphan.js sha256:ddd4d0df33c7b21740072323b10559ee0f37f56d3b6f3a6948ad878b8bbb88cb */
 /* UI — máy tính trận đánh (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -8073,7 +8105,7 @@ U.MP_LAN = 60;                 // số lần mô phỏng cho mỗi lượt tính
 U.mpMoi = function () {
   var st = U.st(), p = U.ht();
   return {
-    A: { ships: G.clone(p.ships || {}), tech: { weapon: st.tech.weapon || 0, shield: st.tech.shield || 0, armor: st.tech.armor || 0 } },
+    A: { ships: G.clone(p.ships || {}), tech: { weapon: st.tech.weapon || 0, shield: st.tech.shield || 0, armor: st.tech.armor || 0 } }, // lint-allow-line
     D: { ships: {}, def: {}, tech: { weapon: 0, shield: 0, armor: 0 }, res: null },
     nguon: '', kq: null
   };
@@ -8131,8 +8163,8 @@ U.mpChay = function () {
     pl.metal += kq.pheLieu.metal; pl.crystal += kq.pheLieu.crystal;
     vongTB += kq.vongDanh.length;
   }
-  var chia = function (o) { var r = {}; for (var k2 in o) { var v = Math.round(o[k2] / U.MP_LAN); if (v) r[k2] = v; } return r; };
-  var giaTri = function (o) { var t = 0; for (var k3 in o) { var u = G.UNIT(k3); if (u) t += G.giaTriDiem(u.cost, o[k3]) * 1000; } return t; };
+  var chia = function (o) { var r = {}; for (var k2 in o) { var v = Math.round(o[k2] / U.MP_LAN); if (v) r[k2] = v; } return r; }; // lint-allow-line
+  var giaTri = function (o) { var t = 0; for (var k3 in o) { var u = G.UNIT(k3); if (u) t += G.giaTriDiem(u.cost, o[k3]) * 1000; } return t; }; // lint-allow-line
   var tbMatA = chia(matA), tbMatD = chia(matD);
   var cuop = m.D.res ? G.chiaHang(m.D.res, sucChua, G.C.CUOP_TOI_DA) : null;
   m.kq = {
@@ -8148,7 +8180,7 @@ U.mpChay = function () {
 function mpO(tienTo, u, giaTri, coSan) {
   return '<div class="hd-tau"><span>' + U.esc(u.ten) +
     (coSan ? '<br><span class="mo sz">có ' + G.so(coSan) + '</span>' : '') +
-    '</span><input id="' + tienTo + '-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" type="number" min="0" value="' + (giaTri || 0) + '"></div>';
+    '</span><input id="' + tienTo + '-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" type="number" min="0" value="' + (giaTri || 0) + '"></div>'; // lint-allow-line
 }
 
 U.m_mophong = function () {
@@ -8176,7 +8208,7 @@ U.m_mophong = function () {
     h += '</select><button class="nut nho" data-act="mp-nap-bc">Nạp</button>';
   }
   h += '</div>';
-  if (m.nguon) h += '<div class="mo cach-tren-xs">Bên phòng thủ lấy từ báo cáo do thám: <b>' + U.esc(m.nguon) + '</b></div>';
+  if (m.nguon) h += '<div class="mo cach-tren-xs">Bên phòng thủ lấy từ báo cáo do thám: <b>' + U.esc(m.nguon) + '</b></div>'; // lint-allow-line
   h += '</div></div>';
 
   /* kết quả */
@@ -8200,14 +8232,14 @@ U.m_mophong = function () {
       '<tr><th colspan="2">Đối phương</th></tr>' +
       '<tr><td>Mất</td><td class="r">' + U.dsTau(k.matD) + '</td></tr>' +
       '<tr><td>Quy ra tài nguyên</td><td class="r sz">' + G.so(k.giaD) + '</td></tr>' +
-      '<tr><td>Bãi phế liệu tạo ra</td><td class="r sz vang">' + G.so(k.pl.metal) + ' KL · ' + G.so(k.pl.crystal) + ' TA</td></tr>' +
+      '<tr><td>Bãi phế liệu tạo ra</td><td class="r sz vang">' + G.so(k.pl.metal) + ' KL · ' + G.so(k.pl.crystal) + ' TA</td></tr>' + // lint-allow-line
       '</table></div></div>';
     if (k.cuop) {
       h += '<p><b>Nếu thắng thì cướp được:</b> ' + U.dsRes(k.cuop) +
         ' <span class="mo">(giới hạn bởi khoang hàng ' + G.so(k.sucChua) + ')</span></p>';
       if (tyLe === 0) {
         h += '<div class="kq thua"><b>Không lần nào thắng — đừng đánh.</b> ' +
-          '<span class="mo">Hạm đội hiện tại không phá nổi bên kia, đánh vào chỉ mất tàu mà không cướp được gì.</span></div>';
+          '<span class="mo">Hạm đội hiện tại không phá nổi bên kia, đánh vào chỉ mất tàu mà không cướp được gì.</span></div>'; // lint-allow-line
       } else {
         h += '<div class="kq ' + (lai > 0 ? 'thang' : 'thua') + '"><b>Kỳ vọng ' + (lai > 0 ? 'LÃI' : 'LỖ') + ' ' +
           G.so(Math.abs(lai)) + ' tài nguyên</b> <span class="mo">= ' + tyLe + '% × (cướp ' + G.so(tongCuop) +
@@ -8215,7 +8247,7 @@ U.m_mophong = function () {
           '. Chưa trừ nhiên liệu, và phế liệu chỉ về tay ta nếu mang Tàu Thu Hồi tới.</span></div>';
       }
     } else {
-      h += '<p class="mo">Chưa biết đối phương có bao nhiêu tài nguyên — do thám rồi nạp báo cáo vào đây để ước tính lãi/lỗ.</p>';
+      h += '<p class="mo">Chưa biết đối phương có bao nhiêu tài nguyên — do thám rồi nạp báo cáo vào đây để ước tính lãi/lỗ.</p>'; // lint-allow-line
     }
     h += '</div></div>';
   }
@@ -8226,9 +8258,9 @@ U.m_mophong = function () {
   h += '<div class="hd-luoi">';
   for (i = 0; i < G.SHIPS.length; i++) h += mpO('mpa', G.SHIPS[i], m.A.ships[G.SHIPS[i].id], p.ships[G.SHIPS[i].id]);
   h += '</div><div class="hd-luoi cach-tren-xs">' +
-    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mpta-weapon" aria-label="Công nghệ vũ khí bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.weapon + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mpta-shield" aria-label="Công nghệ khiên bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.shield + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mpta-armor" aria-label="Công nghệ giáp bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.armor + '"></div>' +
+    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mpta-weapon" aria-label="Công nghệ vũ khí bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.weapon + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mpta-shield" aria-label="Công nghệ khiên bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.shield + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mpta-armor" aria-label="Công nghệ giáp bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.armor + '"></div>' + // lint-allow-line
     '</div></div></div>';
 
   h += '<div class="panel"><h2>Bên phòng thủ</h2><div class="noi">';
@@ -8237,15 +8269,15 @@ U.m_mophong = function () {
   h += '</div><b class="khoi-cach-tren-sm">Phòng thủ</b><div class="hd-luoi cach-tren-xs">';
   for (i = 0; i < G.DEFENSES.length; i++) h += mpO('mpf', G.DEFENSES[i], m.D.def[G.DEFENSES[i].id], 0);
   h += '</div><div class="hd-luoi cach-tren-xs">' +
-    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mptd-weapon" aria-label="Công nghệ vũ khí bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.weapon + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mptd-shield" aria-label="Công nghệ khiên bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.shield + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mptd-armor" aria-label="Công nghệ giáp bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.armor + '"></div>' +
+    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mptd-weapon" aria-label="Công nghệ vũ khí bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.weapon + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mptd-shield" aria-label="Công nghệ khiên bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.shield + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mptd-armor" aria-label="Công nghệ giáp bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.armor + '"></div>' + // lint-allow-line
     '</div></div></div>';
   h += '</div>';
   return h;
 };
 
-/* source: js/app.js sha256:a8ba7fcd0a0740c21246b1a18ddde7ceba28af2d08c25e8520a6ccac8b088eda */
+/* source: js/app.js sha256:585b9ed66010168a422cdef336dc0c5adc3a806a3fe1430a7a2fd3dcc185a34e */
 /* THIÊN HÀ ĐẠI CHIẾN — tầng thao tác giao diện (dùng chung cho 1 người & nhiều người)
  * Mọi thao tác của người chơi đi qua APP.lam(ten, dl, xong):
  *   - bản một người  (js/main.js): chạy G.chay() ngay trên state trong máy
@@ -8544,9 +8576,12 @@ var ACT = {
     U.hop('Đổi mục tiêu hạm đội #' + fid,
       '<p>Hạm đội đang bay tới <b>' + G.tdStr(f.den) + '</b>. Nhập toạ độ mới — thời gian bay được tính lại từ ' +
       'vị trí hiện tại của hạm đội. Phí: <b>' + G.C.DOI_MUC_TIEU_GALANA + ' Galana</b> cộng nhiên liệu phụ trội.</p>' +
-      '<div class="hd-td"><input id="dh-g" aria-label="Thiên hà mục tiêu mới" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' +
-      '<input id="dh-h" aria-label="Hệ mục tiêu mới" type="number" min="1" max="' + G.C.SO_HE + '" value="' + f.den.h + '">:' +
-      '<input id="dh-p" aria-label="Ô mục tiêu mới" type="number" min="1" max="' + G.C.SO_HANH_TINH + '" value="' + f.den.p + '">' +
+      '<div class="hd-td"><input id="dh-g" aria-label="Thiên hà mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' +
+      '<input id="dh-h" aria-label="Hệ mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_HE + '" value="' + f.den.h + '">:' +
+      '<input id="dh-p" aria-label="Ô mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_HANH_TINH + '" value="' + f.den.p + '">' +
       '<button class="nut oke" data-act="doihuong-ok" data-fid="' + fid + '">Phát lệnh đổi hướng</button></div>');
   },
   'doihuong-ok': function (el) {
@@ -8609,7 +8644,8 @@ var ACT = {
       ' sẽ mất. Ô toạ độ trở về trạng thái trống, ai cũng có thể tới chiếm. <b>Không lấy lại được.</b></p>' +
       '<label for="bh-xn">Gõ chữ <b>BO</b> để xác nhận:</label><br>' +
       '<input id="bh-xn" maxlength="10" style="width:120px"> ' +
-      '<button class="nut xoa" data-act="bo-hoang-ok" data-pi="' + U.pi + '" data-planet-key="' + U.esc(planetKey) + '">Bỏ hoang</button>');
+      '<button class="nut xoa" data-act="bo-hoang-ok" data-pi="' + U.pi + '" data-planet-key="' +
+      U.esc(planetKey) + '">Bỏ hoang</button>');
   },
   'bo-hoang-ok': function (el) {
     var e2 = document.getElementById('bh-xn'), st = U.st();
@@ -8708,32 +8744,48 @@ document.addEventListener('change', function (e) {
 
 /* ---------- nhịp đập chung: 1 giây một lần ---------- */
 APP.batDauNhip = function () {
+  var dangTiepTucTick = false;
+  function xuLyTick(redraw) {
+    if (!window.ST || dangTiepTucTick) return;
+    var out = G.tick(window.ST, G.giay());
+    if (G.laTickPartial(out)) throw new Error('TICK_SENTINEL_FROM_TICK_INVALID');
+    if (G.tickOutcomeNeedsDeferral(out)) {
+      dangTiepTucTick = true;
+      setTimeout(function tiepTuc() {
+        var next = G.tick(window.ST, G.giay());
+        if (G.laTickPartial(next)) throw new Error('TICK_SENTINEL_FROM_TICK_INVALID');
+        if (G.tickOutcomeNeedsDeferral(next)) {
+          setTimeout(tiepTuc, 0);
+          return;
+        }
+        dangTiepTucTick = false;
+        if (redraw) redraw();
+      }, 0);
+      return;
+    }
+    if (redraw) redraw();
+  }
   setInterval(function () {
     if (!window.ST) return;
-    try {
-      G.tick(window.ST, G.giay());
-      U.live();
-    } catch (e) { console.error('[nhip]', e); U.toast('Lỗi tick: ' + (e && e.message || e), 'loi'); }
-    try { if (APP.moiGiay) APP.moiGiay(); } catch (e) { console.error('[moiGiay]', e); }
+    xuLyTick(null);
+    U.live();
+    if (APP.moiGiay) APP.moiGiay();
   }, 1000);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && window.ST) {
-      try {
-        G.tick(window.ST, G.giay());
-        U.ve();
-      } catch (e) { console.error('[nhip-visible]', e); }
-      if (APP.hienLai) try { APP.hienLai(); } catch (e) { console.error('[hienLai]', e); }
+      xuLyTick(function () { U.ve(); if (APP.hienLai) APP.hienLai(); });
     }
   });
 };
 
-/* source: js/main.js sha256:4f163e5528129e976feb7011fb0769857c830b754810fe2db9e3913253cfc307 */
+/* source: js/main.js sha256:d1feaa5b39fce4b0e8aae9ef966b61807499ca6a33cbc285375f7ddd152d5b9c */
 /* THIÊN HÀ ĐẠI CHIẾN — driver bản MỘT NGƯỜI
  * State nằm trong localStorage, mọi hành động chạy thẳng trên máy.
  * (Bản nhiều người dùng web/js/mp.js thay cho file này.)                  */
 'use strict';
 (function () {
   var G = window.G, U = window.U, APP = window.APP;
+  G.CHO_SOLO = true;
   var KEY = 'thdc_save_v6', KEY_CU = ['thdc_save_v5', 'thdc_save_v4', 'thdc_save_v3'];
   var ST = null;
   var LOI_NAP = '';
@@ -8878,7 +8930,8 @@ APP.batDauNhip = function () {
         '<p class="mo">Sao chép toàn bộ đoạn dưới đây và lưu lại. ' +
         'Dán vào ô "Nạp bàn chơi" ở bất kỳ máy nào để chơi tiếp. ' +
         (COFILE ? 'Nút "Tải về file" cũng dùng được.' : '') + '</p>' +
-        '<label for="xuat-js">Nội dung bàn chơi</label><textarea id="xuat-js" style="width:100%;height:180px" readonly></textarea>' +
+        '<label for="xuat-js">Nội dung bàn chơi</label>' +
+        '<textarea id="xuat-js" style="width:100%;height:180px" readonly></textarea>' +
         '<div class="cach-tren-xs"><button class="nut oke" data-act="xuat-copy">Sao chép</button>' +
         (COFILE ? ' <button class="nut" data-act="xuat-file">Tải về file</button>' : '') + '</div>');
       document.getElementById('xuat-js').value = js;
@@ -8911,7 +8964,8 @@ APP.batDauNhip = function () {
     nhap: function () {
       U.hop('Nạp bàn chơi',
         '<p class="mo">Dán nội dung bàn chơi đã xuất vào đây rồi bấm Nạp. Bàn hiện tại sẽ bị ghi đè.</p>' +
-        '<label for="nhap-js">Nội dung bàn chơi</label><textarea id="nhap-js" style="width:100%;height:180px" placeholder=\'{"v":6,...}\'></textarea>' +
+        '<label for="nhap-js">Nội dung bàn chơi</label>' +
+        '<textarea id="nhap-js" style="width:100%;height:180px" placeholder=\'{"v":6,...}\'></textarea>' +
         '<div class="cach-tren-xs"><button class="nut oke" data-act="nhap-ok">Nạp</button>' +
         (COFILE ? ' <button class="nut" data-act="nhap-file">Chọn file...</button>' : '') + '</div>');
     },

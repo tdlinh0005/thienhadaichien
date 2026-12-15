@@ -189,7 +189,7 @@
         var d = ds[i];
         if (d.loai !== loai) continue;
         if (tkTa !== null && d.tk === tkTa) continue;   // đơn của ta hiện ở khung riêng
-        out.push(d);
+        out.push(Object.assign({}, d, { soConLai: d.so }));
       }
       return out;
     }
@@ -529,7 +529,7 @@
     'mua-don': function (el) {
       var id = el.getAttribute('data-id');
       var e = document.getElementById('mua-' + id);
-      api('/api/cho/mua', { choId: id, so: soO2(e) || 0 }).then(function (r) {
+      api('/api/cho/mua', { choId: id, pi: U.pi, so: soO2(e) || 0 }).then(function (r) {
         apDung(r); U.toast('Đã mua.', 'ok'); taiCho(U.tabTC, true);
       }, function (er) { U.toast(er.message, 'loi'); U.ve(); });
     },

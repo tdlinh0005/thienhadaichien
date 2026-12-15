@@ -21,7 +21,7 @@ phiên bản phát hành.
 > Toàn bộ tư liệu tìm được, chỗ nào là sự thật và chỗ nào là suy luận: xem
 > [`docs/NGHIEN-CUU.md`](docs/NGHIEN-CUU.md).
 
-## Chạy game
+## Chạy bản một người
 
 Không cần build, không cần cài gì:
 
@@ -45,13 +45,20 @@ npm run build                # + dist/artifact.html (bản nhúng)
 Ngoài bản một người chạy hẳn trong trình duyệt, repo còn có một **máy chủ nhiều
 người chơi** viết bằng Node thuần (`node:http` + `node:sqlite`, không cài gói nào):
 
+Khuyến nghị **Node 24.x** như CI. Từ thư mục gốc, khi máy chủ đang dừng:
+
 ```bash
-node server/index.js                       # hoặc: npm start  ->  http://localhost:8080
-PORT=3000 THDC_DB=/var/lib/thdc/thdc.db node server/index.js
+# Chỉ lần đầu với database mới, chưa có dữ liệu
+node tools/scheduler-cutover.js --db server/data/thdc.db --action cutover
 ```
 
-Cần **Node 22.5 trở lên** (vì `node:sqlite`, nên lúc chạy có một dòng
-`ExperimentalWarning` — bình thường, không phải lỗi).
+Nếu database đã ở chế độ `durable` (như trên Template box), bỏ qua bước trên.
+Mỗi lần chơi, chạy `npm start`, mở http://localhost:8080/ để chơi nhiều người
+hoặc http://localhost:8080/solo để chơi một người. Không chạy đồng thời với
+`http-server` trên cùng cổng.
+
+Nếu API trả `503 SCHEDULER_MODE_LEGACY`, xem [hướng dẫn máy chủ](docs/MAY-CHU.md#2-cách-chạy).
+Không xoá database để xử lý lỗi này.
 
 - **Tài khoản riêng**: đăng ký tên đăng nhập + mật khẩu (băm scrypt kèm muối),
   nhận ngay một hành tinh ở một chỗ còn trống trong vũ trụ chung.

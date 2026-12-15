@@ -60,7 +60,8 @@ G.dangBan = function (st, pi, loai, res, so, gia) {
   if (don.length >= G.KINH_TE_V1.donToiDaMo)
     return 'Đã mở tối đa ' + G.KINH_TE_V1.donToiDaMo + ' đơn; hãy huỷ bớt.';
   p.res[res] -= so;
-  st.choDon.push({ id: donKeTiep(st), loai: loai, res: res, soConLai: so, gia: gia, taoAt: st.now });
+  st.choDon.push({ id: donKeTiep(st), pi: pi, noiBan: G.tdKey(p.c), loai: loai, res: res,
+    soConLai: so, gia: gia, taoAt: st.now });
   G.ghi(st, 'Đăng bán ' + G.so(so) + ' ' + G.byId(G.RES, res).ten + ' (' +
     (loai === 'sieuthi' ? 'Siêu Thị' : 'Thị Trường Tự Do') + ') giá ' + G.so(gia) + ' GL/đơn vị.');
   return null;
@@ -74,7 +75,7 @@ G.huyDon = function (st, donId) {
   var d = st.choDon[i];
   if (d.npc) return 'Đơn của thị trường không thể huỷ.';
   /* Hoàn vào hành tinh có ô toạ độ lưu cùng đơn nếu có, không thì hành tinh đầu. */
-  var p = st.planets[Math.min(Math.max(0, d.pi | 0), st.planets.length - 1)] || st.planets[0];
+  var p = G.khoHoanDon(st, d);
   p.res[d.res] = (p.res[d.res] || 0) + d.soConLai;
   st.choDon.splice(i, 1);
   G.ghi(st, 'Huỷ đơn bán ' + G.byId(G.RES, d.res).ten + ', hoàn ' + G.so(d.soConLai) + ' vào kho.');
@@ -123,6 +124,7 @@ G.muaDon = function (st, pi, don, so) {
  * giảm dần theo lần mua (lưu trong st.npcCho), hồi dần theo giờ trong tickCho. */
 G.npcCho = function (st) {
   if (!st.npcCho) st.npcCho = {};
+  G.hoiKhoNPC(st, st.now);
   var r = G.rng(G.hash('cho-npc:' + (st.seed || ''))), out = [], i;
   var ds = G.RES_HANH_TINH;
   for (i = 0; i < ds.length; i++) {
@@ -138,7 +140,7 @@ G.npcCho = function (st) {
 };
 
 /* Tick thị trường: nhập hàng Tự Do tới hạn + hồi hàng NPC (solo). */
-G.tickCho = function (st, t) {
+G.nhanHangCho = function (st, t) {
   var i, j;
   for (i = 0; i < st.planets.length; i++) {
     var p = st.planets[i];
@@ -152,47 +154,68 @@ G.tickCho = function (st, t) {
       }
     }
   }
+};
+
+G.khoHoanDon = function (st, don) {
+  if (!don.noiBan) return st.planets[don.pi] || st.planets[0];
+  return st.planets.find(function (planet) { return G.tdKey(planet.c) === don.noiBan; }) || st.planets[0];
+};
+
+G.ghiThueDauTu = function (st, thue) {
+  var quy = st.dauTuST;
+  if (quy && quy.von > 0 && st.now < quy.ketThucAt) quy.thue = (quy.thue || 0) + thue;
+};
+
+G.laiDauTu = function (quy) {
+  return Math.min(Math.floor(quy.von * G.KINH_TE_V1.laiDauTuKy), quy.thue || 0);
+};
+
+G.daoHanST = function (st) {
+  var quy = st.dauTuST;
+  if (!quy || !quy.von || quy.ketThucAt > st.now) return;
+  var lai = G.laiDauTu(quy);
+  st.galana += quy.von + lai;
+  st.dauTuST = { von: 0, ketThucAt: 0 };
+  G.ghi(st, 'Đáo hạn Siêu Thị: hoàn ' + G.so(quy.von) + ' vốn và ' + G.so(lai) + ' Galana lãi.');
+};
+
+G.hoiKhoNPC = function (st, t) {
   /* hồi NPC */
   if (st.npcCho) {
     for (var res in st.npcCho) {
       var s = st.npcCho[res], tran = G.CHO_NPC.TRAN[res] || 0;
-      var gio = (t - Number(s.luc || t)) / 3600;
-      if (gio > 0 && s.con < tran) {
+      var gio = (t - Number(s.luc ?? t)) / 3600;
+      if (gio > 0) {
         s.con = Math.min(tran, s.con + tran * G.CHO_NPC.HOI_GIO * gio);
         s.luc = t;
       }
     }
   }
-  /* NPC NGƯỜI MUA (solo): quét các đơn bán của người chơi, mua dần đơn giá
-   * hợp lý — README hướng dẫn "bán Kim Loại lấy Galana trả bảo trì" nhưng
-   * trước đây không ai mua, tài nguyên bị giam vĩnh viễn trong đơn. Luật:
-   *   - mỗi tick thị trường, mỗi đơn NPC mua tối đa MUA_GIO tỉ lệ số lượng;
-   *   - chỉ mua khi giá ≤ (1 + MUA_CHE) × giá gốc — định giá quá cao thì
-   *     đơn vẫn nằm, người chơi phải cân nhắc giá;
-   *   - tiền vào đơn (daBan/thuNhap sau thuế) như một lượt mua thật; người
-   *     chơi thu qua tickThuNhap đã có sẵn. */
-  var muaGio = G.CHO_NPC.MUA_GIO || 0;
-  if (muaGio > 0) {
-    for (i = 0; i < st.choDon.length; i++) {
-      var donN = st.choDon[i];
-      if (!donN.soConLai || donN.soConLai <= 0) continue;
-      if (donN.loai !== 'sieuthi' && donN.loai !== 'tudo') continue;
-      if (donN.gia > G.giaGoc(donN.res) * (1 + (G.CHO_NPC.MUA_CHE || 0))) continue;
-      var mua = Math.min(donN.soConLai, Math.max(1, Math.round(donN.soConLai * muaGio * gioTick(st, t))));
-      if (mua <= 0) continue;
-      var thueN = donN.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
-      var glN = Math.ceil(mua * donN.gia);
-      var thucNhan = Math.floor(glN * (1 - thueN));
-      st.galana += thucNhan;                         // NPC là nguồn Galana mới ở solo
-      donN.soConLai -= mua;
-      donN.daBan = (donN.daBan || 0) + mua;
-      donN.thuNhap = (donN.thuNhap || 0) + thucNhan;
+};
+
+G.nhipMuaNPC = function (don) {
+  if (!don.soConLai || don.npc || don.choId || don.gia > G.giaGoc(don.res) * (1 + G.CHO_NPC.MUA_CHE)) return Infinity;
+  return (don.lanMuaAt ?? don.taoAt) + 3600;
+};
+
+G.tickCho = function (st, t) {
+  if (!G.CHO_SOLO) return;
+  for (var i = st.choDon.length - 1; i >= 0; i--) {
+    var don = st.choDon[i];
+    if (!(G.nhipMuaNPC(don) <= t)) continue;
+    don.lanMuaAt = t;
+    var mua = Math.min(don.soConLai, Math.max(1, Math.round(don.soConLai * G.CHO_NPC.MUA_GIO)));
+    var thue = don.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
+    var tong = Math.ceil(mua * don.gia);
+    var nhan = Math.floor(tong * (1 - thue));
+    if (don.loai === 'sieuthi') G.ghiThueDauTu(st, tong - nhan);
+    st.galana += nhan;
+    don.soConLai -= mua;
+    don.daBan = (don.daBan || 0) + mua;
+    don.thuNhap = (don.thuNhap || 0) + nhan;
+    if (!don.soConLai) {
+      G.ghi(st, 'Bán hết ' + G.byId(G.RES, don.res).ten + ', thu ' + G.so(don.thuNhap) + ' Galana sau thuế.');
+      st.choDon.splice(i, 1);
     }
   }
 };
-
-/* Số giờ trôi từ lần tick thị trường trước (đơn giản hoá: dùng lastTick). */
-function gioTick(st, t) {
-  var tr = t - Number(st.lastTick || t);
-  return isFinite(tr) && tr > 0 ? Math.min(tr / 3600, 24) : 1;
-}

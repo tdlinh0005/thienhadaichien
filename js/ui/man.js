@@ -79,9 +79,12 @@ U.m_tongquan = function () {
   var mobileMatrix = '<div class="tq-ma-tran-mobile">';
   for (i = 0; i < summaries.length; i++) {
     var t = summaries[i];
+    var xemKho = summaries.length > 1 ? '<button type="button" class="nut nho" data-act="den-viec" ' +
+      'data-man="tainguyen" data-pi="' + t.pi + '" aria-label="Xem kho ' + U.esc(t.name) + ' ' +
+      U.esc(t.coords) + '">Xem kho</button>' : '';
     h += '<tr class="ma-tran-hanh-tinh" data-pi="' + t.pi + '"><td data-label="Hành tinh"><b>' + U.esc(t.name) + '</b><small>' + U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></td>' + // lint-allow-line
       '<td data-label="Điện"><span data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</span></td>' + // lint-allow-line
-      '<td data-label="Kho"><span class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</span></td>' + // lint-allow-line
+      '<td data-label="Kho"><span class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</span>' + xemKho + '</td>' + // lint-allow-line
       '<td data-label="Dân / ủng hộ"><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support" class="tq-status' + U.lopTrangThai(t.support.state) + '">' + U.esc(t.support.label) + '</small></td>' + // lint-allow-line
       '<td data-label="Xây dựng"><span>' + U.esc(t.build.label) + '</span>' + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</td>' + // lint-allow-line
       '<td data-label="Tàu"><span data-live="planet.' + t.pi + '.ships">' + U.esc(t.ships.label) + '</span></td>' +
@@ -91,7 +94,7 @@ U.m_tongquan = function () {
     mobileMatrix += '<details id="tq-planet-details-' + t.pi + '" class="tq-ma-tran-item" data-pi="' + t.pi + '"><summary id="tq-planet-summary-' + t.pi + '"><span><b>' + U.esc(t.name) + '</b><small>' + // lint-allow-line
       U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></span><span><b class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + // lint-allow-line
       '</b><small data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</small></span></summary>' + // lint-allow-line
-      '<dl><div><dt>Kho</dt><dd class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</dd></div>' + // lint-allow-line
+      '<dl><div><dt>Kho</dt><dd class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + ' ' + xemKho + '</dd></div>' + // lint-allow-line
       '<div><dt>Dân / ủng hộ</dt><dd><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support">' + U.esc(t.support.label) + '</small></dd></div>' + // lint-allow-line
       '<div><dt>Xây dựng</dt><dd>' + U.esc(t.build.label) + (t.build.etaAt ? '<small>Còn ' + U.dem(t.build.etaAt, '', 'matrix.build.' + t.pi) + '</small>' : '') + '</dd></div>' + // lint-allow-line
       '<div><dt>Tàu</dt><dd data-live="planet.' + t.pi + '.ships">' + U.esc(t.ships.label) + '</dd></div>' +
@@ -110,7 +113,7 @@ U.m_tongquan = function () {
     for (j = 0; j < qBuild.length; j++) {
       var opB = qBuild[j] || {}, defB = G.B(opB.id);
       ops.push({ type: 'build', pi: i, index: j, queueKey: khoaBuild, name: (defB ? defB.ten : opB.id), count: Math.max(0, Number(opB.n) || 0), // lint-allow-line
-        title: (defB ? defB.ten : opB.id) + ' ×' + G.so(opB.n || 0), scope: U.scopeHanhTinh(opP),
+        title: (defB ? defB.ten : opB.id) + ' +' + G.so(opB.n || 0), scope: U.scopeHanhTinh(opP),
         etaAt: j === 0 ? U.mocThoiGian(opB.xong) : null, man: 'congtrinh', openLabel: 'Mở Công Trình' });
     }
     for (j = 0; j < qShip.length; j++) {
@@ -197,13 +200,31 @@ U.m_tongquan = function () {
 /* ======================================================================
  * MÀN: TÀI NGUYÊN
  * ==================================================================== */
+U.duBaoKho = function (co, tocDo, sucChua, soGio) {
+  var ton = Math.max(0, Math.min(Math.max(co, sucChua), co + tocDo * soGio));
+  var giay = null;
+  if (tocDo < 0) giay = co / -tocDo * 3600;
+  if (tocDo > 0) giay = Math.max(0, sucChua - co) / tocDo * 3600;
+  return { ton: ton, giay: giay };
+};
+
 U.m_tainguyen = function () {
   var st = U.st(), p = U.ht(), s = G.sanLuong(st, p), cap = G.dungTich(p);
+  var gio = G.C.CHU_KY_BAO_TRI / 3600;
+  var duBao = '<div class="panel"><h2>Dự báo kho sau ' + gio + ' giờ</h2><div class="noi">' +
+    '<div class="luoi luoi-tongquan">';
   var h = '<div class="panel"><h2>Sản lượng ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) + '</h2><div class="noi bang-cuon">';
   h += '<table><tr><th>Tài nguyên</th><th class="r">Đang có</th><th class="r">Dung tích</th><th class="r">Mỗi giờ</th><th class="r">Mỗi chu kỳ 6g</th><th>Đầy sau</th></tr>'; // lint-allow-line
   for (var i = 0; i < G.RES_HANH_TINH.length; i++) {
     var id = G.RES_HANH_TINH[i], r = G.byId(G.RES, id), v = p.res[id] || 0, rate = s.r[id];
-    var day = rate > 0 && v < cap[id] ? G.tg((cap[id] - v) / rate * 3600) : (rate <= 0 ? '—' : 'đã đầy');
+    var kho = U.duBaoKho(v, rate, cap[id], gio);
+    var day = rate <= 0 ? '—' : (kho.giay === 0 ? 'đã đầy' : G.tg(kho.giay));
+    var moc = rate < 0 ? (v > 0 ? 'Cạn sau ' + G.tg(kho.giay) : 'Đã cạn') :
+      (rate === 0 ? 'Không đổi' : (kho.giay === 0 ? 'Đã đầy' : 'Đầy sau ' + day));
+    var canhBao = kho.giay !== null && kho.giay <= G.C.CHU_KY_BAO_TRI;
+    duBao += '<div><span class="res-nhan">' + U.chamRes(r) + U.esc(r.ten) + '</span>' +
+      '<br><b class="sz">' + G.so(kho.ton) + '</b><br><span class="' + (canhBao ? 'do' : 'mo') + '">' +
+      moc + '</span></div>';
     h += '<tr><td><span class="res-nhan">' + U.chamRes(r) + U.esc(r.ten) + '</span></td><td class="r sz">' + G.so(v) + '</td><td class="r sz">' + // lint-allow-line
       G.so(cap[id]) + '</td><td class="r sz ' + (rate < 0 ? 'do' : '') + '">' + (rate >= 0 ? '+' : '') + G.so(rate) +
       '</td><td class="r sz">' + (rate >= 0 ? '+' : '') + G.so(rate * 6) + '</td><td class="sz">' + day + '</td></tr>';
@@ -216,6 +237,9 @@ U.m_tainguyen = function () {
     '</td><td class="r sz">+' + G.so(s.r.tech * 6) + '</td><td class="mo">—</td></tr>';
   h += '</table></div></div>';
 
+  duBao += '</div><p class="mo">Tiện ích mới · Ước tính từ lúc mở bảng, nếu sản lượng không đổi. ' +
+    'Chưa tính giao dịch, vận chuyển hay bảo trì.</p></div></div>';
+  h = duBao + h;
   var Lr = s.loai || G.loaiHT(st, p);
   h += '<div class="panel"><h2>Hành tinh loại ' + U.esc(Lr.ten) + '</h2><div class="noi">' +
     '<p class="mo">' + U.esc(Lr.mota) + '</p>' +
@@ -891,6 +915,17 @@ U.m_taichinh = function () {
 
   if (tab === 'nganhang') {
     var laiNgay = G.laiNganHangNgay(st.nganHang.soDu);
+    var gioCon = Math.max(0, st.baoTri.nextAt - st.now) / 3600;
+    var thu = st.planets.reduce(function (tong, planet) { return tong + G.sanLuong(st, planet).r.galana; }, 0);
+    var phi = G.phiBaoTriNhip(st).phi, no = st.baoTri.arrearsGalana || 0;
+    var con = Math.floor(st.galana + thu * gioCon - phi - no);
+    h += '<h3 class="cach-tren-sm">Thu chi toàn đế quốc · kỳ bảo trì tới</h3>' +
+      '<table><tr><td>Ví hiện tại</td><td class="r sz">' + G.so(st.galana) + ' GL</td></tr>' +
+      '<tr><td>Thuế dự thu từ ' + st.planets.length + ' hành tinh</td><td class="r sz luc">+' +
+      G.so(thu * gioCon) + ' GL</td></tr><tr><td>Bảo trì và nợ cũ</td><td class="r sz do">−' +
+      G.so(Math.ceil(phi + no)) + ' GL</td></tr><tr><th>' + (con < 0 ? 'Còn thiếu' : 'Dự kiến còn') +
+      '</th><td class="r sz ' + (con < 0 ? 'do' : 'luc') + '">' + G.so(Math.abs(con)) + ' GL</td></tr></table>' +
+      '<p class="mo">Ước tính lúc mở bảng với mức thuế hiện tại, chưa tính giao dịch hay nghiên cứu.</p>';
     h += '<table class="cach-tren-xs"><tr><td>Số dư gửi</td><td class="r sz">' + G.so(st.nganHang.soDu) + ' Galana</td></tr>' + // lint-allow-line
       '<tr><td>Lãi hiện tại</td><td class="r sz luc">' + (laiNgay * 100).toFixed(2) + '%/ngày' +
       (st.nganHang.laiLuc >= 1 ? ' (+' + G.so(Math.floor(st.nganHang.laiLuc)) + ' chờ kết toán)' : '') + '</td></tr>' +
@@ -911,9 +946,10 @@ U.m_taichinh = function () {
     h += '<h3 class="cach-tren-sm">Đầu Tư Siêu Thị Thiên Hà</h3>';
     if ((st.dauTuST.ketThucAt || 0) > st.now) {
       h += '<p>Đang đầu tư <b>' + G.so(st.dauTuST.von) + '</b> Galana — đáo hạn ' + G.tg(st.dauTuST.ketThucAt - st.now) + // lint-allow-line
-        '. Không rút giữa kỳ được [XÁC NHẬN].</p>';
+        '. Lãi tích lũy: ' + G.so(G.laiDauTu(st.dauTuST)) + ' Galana. Không rút giữa kỳ.</p>';
     } else {
-      h += '<div>Đầu tư <input id="st-von" aria-label="Số Galana đầu tư siêu thị" type="number" min="1" style="width:120px"> Galana (khoá 7 ngày, chia lợi nhuận thuế) ' + // lint-allow-line
+      h += '<p>Khóa vốn 7 ngày. Lãi bằng thuế bán hàng của bạn tại Siêu Thị trong kỳ, tối đa 5% vốn.</p>' +
+        '<div>Đầu tư <input id="st-von" aria-label="Số Galana đầu tư siêu thị" type="number" min="1"> Galana ' +
         '<button class="nut nho oke" data-act="dau-tu-st">Đầu tư</button></div>';
     }
     /* uranium */
@@ -926,6 +962,7 @@ U.m_taichinh = function () {
     var donNgoai = [];
     if (!APP.mp) donNgoai = G.npcCho(st);
     else if (U.nguon.choDonNgoai) donNgoai = U.nguon.choDonNgoai(tab);
+    h += '<p>Kho nhận: <b>' + U.esc(p.ten) + '</b> ' + G.tdStr(p.c) + '</p>';
     h += '<h4 class="cach-tren-sm">' + (tab === 'sieuthi' ? 'Hàng đang bán (giá gốc, giao ngay)' : 'Đơn chào bán (tự định giá, hàng về sau 6 giờ)') + '</h4>'; // lint-allow-line
     h += '<div class="bang-cuon"><table><tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá GL/đơn vị</th><th class="r">Mua số lượng</th><th></th></tr>'; // lint-allow-line
     for (var i = 0; i < donNgoai.length; i++) {

@@ -6925,6 +6925,7 @@ test('MP startup and action transport code stay separate from the local sentinel
     };
     mpWin.window = mpWin;
     await task3WithBrowser(mpWin, async function () {
+      task3RequireBrowserFile('js/ui/khung.js');
       task3RequireBrowserFile('web/js/mp.js');
       assert.equal(typeof mpWin.APP.batDauNhip, 'function',
         'task3 MP fixture must provide no-op batDauNhip');
@@ -15181,13 +15182,15 @@ if (process.env.THDC_SCHEDULER_PACKAGE_PROBE === '1') {
 }
 
 function task10RunSchedulerPackageProbe() {
+  var childEnv = Object.assign({}, process.env, {
+    THDC_SCHEDULER_PACKAGE_PROBE: '1', THDC_SCHEDULER_PACKAGE_CHILD: '1'
+  });
+  delete childEnv.NODE_TEST_CONTEXT;
   var child = require('node:child_process').spawnSync(
     process.platform === 'win32' ? 'npm.cmd' : 'npm',
     ['run', 'test:scheduler'], {
       cwd: path.join(__dirname, '..'), encoding: 'utf8',
-      env: Object.assign({}, process.env, {
-        THDC_SCHEDULER_PACKAGE_PROBE: '1', THDC_SCHEDULER_PACKAGE_CHILD: '1'
-      })
+      env: childEnv
     }
   );
   return child;

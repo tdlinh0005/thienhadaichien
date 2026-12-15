@@ -87,19 +87,32 @@ Bản nhiều người dùng lại nguyên `js/ui.js` và `js/app.js`; `web/js/m
 
 ## 2. Cách chạy
 
+Khuyến nghị Node 24.x. [Tài liệu Node.js](https://nodejs.org/docs/latest-v22.x/api/sqlite.html)
+ghi nhận `node:sqlite` từ 22.5.0, nhưng tới 22.13.0 trên nhánh 22 mới không cần
+`--experimental-sqlite`.
+
+Database mới mặc định ở `legacy`: HTTP có thể đã mở cổng nhưng API trò chơi
+trả `503 SCHEDULER_MODE_LEGACY`. Với **database phát triển mới**, dừng server,
+chạy một lần `node tools/scheduler-cutover.js --db server/data/thdc.db --action cutover`
+và kiểm tra kết quả `mode: durable`. Nếu dùng `THDC_DB`, truyền đúng đường dẫn đó
+cho `--db`. Với dữ liệu hiện có, sao lưu nhất quán trước và đọc quy trình
+cutover/rollback ở cuối tài liệu. Không chạy lại cutover trên DB đã `durable`.
+
 ```bash
 node server/index.js                       # cổng 8080, DB server/data/thdc.db
 PORT=3000 THDC_DB=/var/lib/thdc/thdc.db node server/index.js
-THDC_AM=1 THDC_NHIP=1000 node server/index.js   # nhịp nhanh, in log mỗi lần tua
+SCHEDULER_LOG_TICKS=1 npm start
 ```
 
-Kiểm thử máy chủ (tự bật server ở cổng tạm, DB tạm trong `/tmp`, tự dọn):
+Từ terminal khác, chạy `curl -fsS http://localhost:8080/readyz` và chờ
+`"ready":true`, rồi kiểm tra `curl -fsS http://localhost:8080/api/thongtin`.
+Với DB mới, `soNguoi` là 0 và `releaseVersion` khớp `package.json`.
+
+Kiểm thử máy chủ (DB tạm, gọi nội bộ không cần mở cổng):
 
 ```bash
 node tools/test-server.js
 ```
-
-Yêu cầu **Node 22.5 trở lên** (vì `node:sqlite`).
 
 ### Biến môi trường
 
@@ -107,8 +120,8 @@ Yêu cầu **Node 22.5 trở lên** (vì `node:sqlite`).
 |---|---|---|
 | `PORT` | `8080` | cổng HTTP |
 | `THDC_DB` | `server/data/thdc.db` | đường dẫn file SQLite. Thư mục cha được tạo tự động. `:memory:` chạy được (dùng cho test) |
-| `THDC_NHIP` | `3000` | chu kỳ scheduler, tính bằng **milli-giây** |
-| `THDC_AM` | *(tắt)* | đặt `=1` để in `[nhip] đã tua N đế quốc` mỗi vòng có việc |
+| `SCHEDULER_POLL_MS` | `1000` | chu kỳ kiểm tra sự kiện (ms); ưu tiên hơn tên cũ `THDC_NHIP` |
+| `SCHEDULER_LOG_TICKS` | `0` | cấu hình log nhịp (`0` hoặc `1`); ưu tiên hơn tên cũ `THDC_AM` |
 | `THDC_GIOI_HAN` | `40` | số yêu cầu tối đa của một phiên trong 10 giây |
 | `THDC_GIOI_HAN_DN` | `8` | số lần đăng nhập/đăng ký tối đa của một IP trong 10 giây (thấp vì scrypt nặng CPU) |
 | `THDC_PROXY` | *(tắt)* | đặt `=1` khi đứng sau reverse proxy, để tin header `x-forwarded-for` khi tính giới hạn tần suất. Không có proxy mà bật là tự mở đường cho việc né giới hạn |
@@ -127,17 +140,9 @@ hạt giống vũ trụ, số tài khoản, số hành tinh đã có chủ, tố
 
 ### Scheduler
 
-`setInterval` mỗi `THDC_NHIP` ms gọi `TheGioi.nhip(60)`:
-
-1. `SELECT tk FROM dq WHERE keTiep<=? ORDER BY keTiep LIMIT 60` — lấy các đế quốc tới hạn.
-2. Với từng đế quốc, gọi `TheGioi.tick(tk, now)`: nạp state, `G.tick`, rồi lưu lại.
-3. Lỗi ở một đế quốc chỉ ghi `console.error` chứ không làm chết vòng lặp.
-
-Cờ `dangNhip` chống chồng nhịp: nếu vòng trước chưa xong thì vòng sau bỏ qua.
-Mỗi lần lưu, `TheGioi.luu()` tính `keTiep = min(G.sukienKe(st), lastTick + 3600)` —
-tức là **mọi đế quốc được tua lại ít nhất 1 giờ một lần**, kể cả khi không có sự
-kiện nào chờ. Nhờ đó sản xuất, chu kỳ bảo trì và hạm đội vẫn chạy khi chủ đế quốc
-đã thoát ra từ lâu.
+Trong `server/app.js`, `nhipNoiBo()` bỏ qua nhịp mới nếu nhịp trước chưa xong
+(`tickRunning`). Mỗi nhịp gọi `scheduler.runCommand` với tên `advance-due`
+để xử lý sự kiện đến hạn. Lỗi được ghi với tên `scheduler.tick_failed`.
 
 Một `setInterval` thứ hai chạy mỗi giờ để xoá phiên hết hạn. `SIGINT` / `SIGTERM`
 dừng cả hai bộ đếm, đóng HTTP server và đóng database rồi mới thoát.
@@ -837,9 +842,8 @@ có thể đổi.
 
 ### Theo dõi
 
-- `THDC_AM=1` in một dòng mỗi vòng scheduler có việc: `[nhip] đã tua N đế quốc`.
-- Lỗi API ghi `[api] <đường dẫn> <stack>`; lỗi trong lúc tua ghi `[nhip] …` —
-  `tools/test-server.js` coi việc log có hai tiền tố này là kiểm tra **không đạt**.
+- Kiểm tra `/healthz` để biết tiến trình phản hồi và `/readyz` để biết máy chủ
+  đã sẵn sàng phục vụ trò chơi chưa. Khi nhịp lỗi, xem mã trong `scheduler.tick_failed`.
 - Số liệu nhanh: `/api/thongtin` trả số tài khoản và số hành tinh đã có chủ; dòng
   `bangtin` mới nhất cho biết vũ trụ có đang sống hay không.
 

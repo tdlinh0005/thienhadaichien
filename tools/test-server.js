@@ -166,6 +166,38 @@ async function main() {
     ktra(betaRegistration.status === 200 && betaRegistration.body.token,
       'dang ky beta');
     var betaToken = betaRegistration.body.token;
+    var gui = await post(app, '/api/lam', { ten: 'guiNH', dl: { so: 100 } }, betaToken);
+    ktra(gui.body.st.nganHang.soDu === 100, 'gui 100 Galana');
+    var rut = await post(app, '/api/lam', { ten: 'rutNH', dl: { so: 100 } }, betaToken);
+    ktra(rut.body.st.nganHang.soDu === 0 && rut.body.st.galana === gui.body.st.galana + 100, 'rut dung so du');
+    var dat = await post(app, '/api/cho', { pi: 0, loai: 'tudo', res: 'metal', so: 100, gia: 1000000 }, alphaToken);
+    var maDat = dat.body.st.choDon.find(function (don) { return don.choId; }).choId;
+    var thieu = await post(app, '/api/cho/mua', { choId: maDat, so: 100 }, betaToken);
+    ktra(thieu.status === 400 && app.kho.q.choGet.get(maDat).so === 100, 'thieu tien khong tru hang');
+    var huyDat = await post(app, '/api/cho/huy', { choId: maDat }, alphaToken);
+    ktra(huyDat.status === 200, 'van huy duoc sau giao dich thieu tien');
+    var ban = await post(app, '/api/cho', { pi: 0, loai: 'tudo', res: 'metal', so: 10, gia: 2 }, alphaToken);
+    ktra(ban.status === 200, 'dang ban tren cho chung: ' + ban.body.loi);
+    var maDon = ban.body.st.choDon.find(function (don) { return don.choId; }).choId;
+    var cho = await get(app, '/api/cho?loai=tudo', betaToken);
+    ktra(cho.body.don.some(function (don) { return don.id === maDon; }), 'beta thay don cua alpha');
+    var mua = await post(app, '/api/cho/mua', { choId: maDon, so: 3 }, betaToken);
+    ktra(mua.status === 200, 'mua mot phan don: ' + mua.body.loi);
+    ktra(mua.body.st.planets[0].giaoHang.some(function (hang) {
+      return hang.res === 'metal' && hang.so === 3 && hang.xongAt === mua.body.st.now + 21600;
+    }), 'cho tu do giao sau 6 gio');
+    ktra(app.kho.q.choGet.get(maDon).so === 7, 'con 7 sau khi mua');
+    var sauMua = await get(app, '/api/cho?loai=tudo', betaToken);
+    ktra(sauMua.body.don.some(function (don) { return don.id === maDon && don.so === 7; }), 'cho hien dung so con lai');
+    var huy = await post(app, '/api/cho/huy', { choId: String(maDon) }, alphaToken);
+    ktra(huy.status === 200 && !app.kho.q.choGet.get(maDon), 'huy phan con lai');
+    var sieuThi = await post(app, '/api/cho', { pi: 0, loai: 'sieuthi', res: 'metal', so: 10 }, alphaToken);
+    var maST = sieuThi.body.st.choDon.find(function (don) { return don.choId; }).choId;
+    var nhan = await post(app, '/api/cho/mua', { choId: maST, so: 10 }, betaToken);
+    ktra(nhan.body.st.planets[0].res.metal === mua.body.st.planets[0].res.metal + 10 &&
+      nhan.body.st.galana === mua.body.st.galana - 10, 'sieu thi giao ngay dung gia');
+    var nguoiBan = await get(app, '/api/state', alphaToken);
+    ktra(nguoiBan.body.st.galana === sieuThi.body.st.galana + 9, 'thue sieu thi 10%');
     var beta = app.kho.q.tkTheoTen.get('durablebeta');
     ktra(beta && beta.id !== alpha.id, 'hai tai khoan phan biet');
 

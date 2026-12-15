@@ -51,7 +51,7 @@ function linkDocumentation(html) {
 
 function makeEmbeddable(html) {
   const title = /<title>([^<]*)<\/title>/.exec(html)[1];
-  const style = /<style\b[^>]*>[\s\S]*?<\/style>/.exec(html)[0];
+  const style = html.match(/<style\b[^>]*>[\s\S]*?<\/style>/g).join("\n");
   const body = html.slice(html.indexOf("<body>") + 6, html.lastIndexOf("</body>"));
   return "<title>" + title + "</title>\n" + style + "\n" +
     "<script>window.THDC_ARTIFACT=true;</script>\n" + body;
