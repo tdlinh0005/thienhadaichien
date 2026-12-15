@@ -59,6 +59,12 @@ var ACT = {
   'den-viec': function (el) {
     var raw = el.getAttribute('data-pi'), pi = raw === null || raw === '' ? null : Number(raw);
     U.denViec(el.getAttribute('data-man'), Number.isInteger(pi) && pi >= 0 ? pi : null);
+    var lo = el.getAttribute('data-lo-tiep');
+    var nhap = lo && document.getElementById('ct-sl-' + lo);
+    if (nhap) {
+      nhap.focus({ preventScroll: true });
+      nhap.closest('.the').scrollIntoView({ block: 'center' });
+    }
   },
   workspace: function (el) {
     var id = el.getAttribute('data-workspace');
@@ -140,6 +146,14 @@ var ACT = {
 
   /* ---------- [v7] tài chính & thị trường ---------- */
   'tab-tc': function (el) { U.tabTC = el.getAttribute('data-tab'); U.ve(); },
+  'nhan-tan-thu': function () {
+    lam('nhanTanThu', { pi: U.pi }, 'Đã nhận ' + G.thuongTanThu + ' Galana.');
+  },
+  'loc-tin': function (el) {
+    U.locTin = el.getAttribute('data-loc');
+    U.ve();
+  },
+  'dong-tom-tat': function () { U.vangMat = null; U.ve(); },
   'gui-nh': function () {
     var e = document.getElementById('nh-gui');
     lam('guiNH', { so: soO2(e) }, 'Đã gửi vào Ngân Hàng Vũ Trụ.');
@@ -435,6 +449,7 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('input', function (e) {
   if (!window.ST) return;
   var id = e.target.id || '';
+  if (id === 'tim-hanh-tinh') U.locHanhTinh();
   if (id === 'menu-nhanh-tim') U.veMenuNhanh(e.target.value);
   if (id === 'f-pct') { var v = document.getElementById('f-pct-v'); if (v) v.textContent = e.target.value + '%'; }
   if (/^cho-/.test(id)) U.cho[id.slice(4)] = Math.max(0, Math.floor(+e.target.value || 0));
@@ -443,6 +458,8 @@ document.addEventListener('input', function (e) {
     var gia = document.getElementById('ct-gia-' + bid), tg = document.getElementById('ct-tg-' + bid);
     var nut = document.querySelector('[data-act="xay"][data-id="' + bid + '"]');
     var cost = b ? G.giaCongTrinh(b, n) : null;
+    var duToan = document.getElementById('ct-du-' + bid);
+    if (duToan && b) duToan.innerHTML = U.duToanXay(U.st(), U.ht(), b, cost);
     if (b && gia) gia.innerHTML = U.gia(cost, U.ht(), U.st());
     if (b && tg) tg.textContent = G.tg(G.tgXay(U.st(), U.ht(), cost));
     if (nut) {
@@ -458,6 +475,7 @@ document.addEventListener('input', function (e) {
   }
 });
 document.addEventListener('change', function (e) {
+  if (e.target.id === 'loc-hanh-tinh') U.locHanhTinh();
   if (e.target.id === 'chon-ht') { U.datPi(+e.target.value); U.ve(); }
   if (APP.doiFile) APP.doiFile(e);
 });

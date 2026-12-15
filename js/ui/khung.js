@@ -280,6 +280,7 @@ U.denMan = function (id, options) {
 };
 U.denViec = function (man, pi) {
   var options = { chuDong: true };
+  if (man === 'taichinh') U.tabTC = 'nganhang';
   if (Number.isInteger(pi) && pi >= 0) options.pi = pi;
   return U.denMan(man, options);
 };

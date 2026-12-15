@@ -21,6 +21,28 @@ phiên bản phát hành.
 > Toàn bộ tư liệu tìm được, chỗ nào là sự thật và chỗ nào là suy luận: xem
 > [`docs/NGHIEN-CUU.md`](docs/NGHIEN-CUU.md).
 
+## Theo dõi đế quốc
+
+- **Tổng Quan → Ma trận hành tinh**: khi có nhiều hành tinh, tìm theo tên không dấu
+  hoặc tọa độ, kết hợp bộ lọc thuộc địa, đang xây hoặc cần xử lý.
+- **Công Trình → Nhật ký phát triển**: xem 40 hoạt động gần nhất của hành tinh đang chọn.
+  Nhập cỡ lô để xem chi phí, phần thiếu, sức mua và thời gian chờ. Chỉ bấm Xây mới đặt lô.
+- **Cảnh báo sớm**: tốc độ ròng hiện tại cho biết kho nào có thể cạn trong 6 giờ tới.
+  Dự toán bảo trì dùng tiền trong ví và thuế dự thu, chưa tính giao dịch hay nghiên cứu.
+  Các dự báo này không tự rút tiền hoặc chuyển hàng.
+- **Tổng Quan → Huy hiệu**: sáu mốc phát triển. Huy hiệu không cộng điểm hay tài nguyên.
+- **Xếp Hạng → Kinh tế**: cộng điểm công trình và nghiên cứu đã làm tròn. Bản solo
+  so với các chỉ huy mô phỏng; bản nhiều người lấy tối đa 200 người theo điểm kinh tế.
+- **Tài Nguyên → Biến động kho**: theo dõi tổng lượng tồn của bốn tài nguyên trên
+  mọi hành tinh, tối đa 29 mốc cách nhau 6 giờ. Đây là biến động sau cả tiêu dùng
+  và giao dịch, không phải sản lượng. Mỗi đồ thị có thang riêng.
+- **Ngân Hàng → Sổ giao dịch**: xem 60 giao dịch gần nhất. Dấu cộng/trừ tách riêng
+  cho ví và tiền gửi. Sổ ghi gửi, rút, lãi, đầu tư, giao dịch chợ, chuyển khoản,
+  thưởng khởi đầu và phí bảo trì; không ghi sản xuất hay chi phí xây dựng.
+
+Các tiện ích này là phần bổ sung của bản phục dựng. Với bản lưu cũ, dữ liệu lịch sử
+bắt đầu từ khi cập nhật; đồ thị xuất hiện sau hai lần ghi nhận.
+
 ## Chạy bản một người
 
 Không cần build, không cần cài gì:

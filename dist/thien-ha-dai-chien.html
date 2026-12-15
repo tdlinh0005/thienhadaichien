@@ -110,7 +110,7 @@
   --font-so: var(--font-display);
 }
 </style>
-<style data-source="css/style.css" data-sha256="c3513d78db53524f3d2529c580f46377854512f4d93edebb803f8722cc0998a6">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+<style data-source="css/style.css" data-sha256="91778ddcd250a1bd68d932cdc8ce8e7bfaf18565eeeef3340a28ab771baf121b">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
 /* Hallmark · macrostructure: Command Workbench · genre: atmospheric · tone: technical, commanding, cinematic-restrained · anchor: amber 55° · nav: N3 rail + N13 command palette · footer: Ft2 · contrast: computed core text/key-control pass · chrome/tokens/icons/honesty: pass · slop: static-pass, viewport-pending */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Command Workbench foundation
@@ -470,7 +470,45 @@ td.c,th.c{text-align:center}
 .tq-snapshot-phu{display:flex;justify-content:space-between;gap:var(--space-xs);flex-wrap:wrap;margin-top:var(--space-sm);color:var(--color-muted);font-size:var(--text-xs)}
 .tq-lenh-nhanh{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin-top:var(--space-sm)}
 .tq-lenh-nhanh .nut{flex:1 1 7rem}
+.lo-trinh{overflow-wrap:anywhere;border-inline-start:3px solid var(--color-accent)}
+.lo-trinh ol{padding-inline-start:1.5rem;margin:0 0 var(--space-sm)}
+.lo-trinh li{padding-block:var(--space-xs)}
+.lo-trinh li::marker{color:var(--color-accent);font-family:var(--font-so)}
+.lo-trinh .nut,.tq-ma-tran .nut{min-height:44px}
+.tq-ma-tran .nut{display:block;margin-top:var(--space-xs);width:100%}
+.so-de-quoc{margin-top:var(--space-sm);border-block:1px solid var(--color-rule)}
+.so-de-quoc summary{padding:var(--space-sm) 0;min-height:44px;cursor:pointer;color:var(--color-accent);font-weight:600}
+.so-de-quoc summary:focus-visible{outline:2px solid var(--color-focus-ring)}
+.so-de-quoc ul,.so-de-quoc ol{padding:0;list-style:none;margin:0}
+.huy-hieu li{display:grid;position:relative;padding:var(--space-xs) 0 var(--space-xs) 2rem}
+.huy-hieu li::before{content:'◇';position:absolute;top:var(--space-xs);font-size:1.4rem;color:var(--color-muted)}
+.huy-hieu li.dat::before{content:'◆';color:var(--color-accent)}
+.so-de-quoc small{color:var(--color-muted)}
+.giao-dich{max-height:24rem;overflow:auto;font-variant-numeric:tabular-nums}
+.giao-dich li,.do-thi-kho>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2xs);
+  border-top:1px solid var(--color-rule);padding:var(--space-xs) 0;overflow-wrap:anywhere}
+.giao-dich li>:nth-child(even),.do-thi-kho .sz{text-align:right}
+.giao-dich li>:last-child,.do-thi-kho svg,.do-thi-kho small{grid-column:1/-1}
+.do-thi-kho{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--space-sm)}
+.do-thi-kho svg{display:block;width:100%;max-height:6rem;background:var(--color-paper)}
+@media(max-width:639px){
+  .xh-loc .nut,.tq-lenh-nhanh .nut,.gal-dh .nut{min-height:44px;flex:1 1 7rem}
+  .xh-bang tr>:nth-child(3),.xh-bang tr>:nth-child(5),.xh-bang tr>:nth-child(6){display:none}
+  .xh-bang tr>:nth-child(2){overflow-wrap:anywhere;white-space:normal}
+  .xh-bang td,.xh-bang th{padding:var(--space-xs)}
+  #nh-gui,#nh-rut,#st-von{min-height:44px;max-width:100%}
+}
 .ma-tran-wrap{overflow:auto;overscroll-behavior:contain}
+.tim-ht{display:flex;gap:var(--space-xs);flex-wrap:wrap;align-items:center}
+.tim-ht input,.tim-ht select{min-height:44px;min-width:0;flex:1 1 10rem}
+.tim-ht [role=status]{font-size:var(--text-sm);color:var(--color-ink-2)}
+.tq-ma-tran [hidden]{display:none}
+.lich-su-ht{max-height:18rem;overflow:auto}
+.lich-su-ht li,.du-toan{border-top:1px solid var(--color-rule);padding-block:var(--space-xs);overflow-wrap:anywhere}
+.lich-su-ht small{display:inline-block;margin-right:var(--space-sm);font-variant-numeric:tabular-nums}
+.du-toan{color:var(--color-ink-2);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.the:focus-within{border-color:var(--color-accent)}
+.the .ct input,.the .ct .nut{min-height:44px}
 .tq-ma-tran table{min-width:68rem}
 .tq-ma-tran th,.tq-ma-tran td{padding:var(--space-xs);font-size:var(--text-xs)}
 .tq-ma-tran td>span,.tq-ma-tran td>small,.tq-ma-tran td>b{display:block}
@@ -730,6 +768,7 @@ pre.nd{white-space:pre-wrap;font:inherit;margin:0;overflow-wrap:anywhere}
       <input id="kd-ten" maxlength="18" placeholder="VD: Quốc Bình" autocomplete="off">
       <label for="kd-seed">Hạt giống vũ trụ <span class="mo">(để trống = ngẫu nhiên)</span></label>
       <input id="kd-seed" maxlength="24" placeholder="THDC-2184" autocomplete="off">
+      <p class="mo">Chơi một người, lưu trên trình duyệt này. Bắt đầu bằng một Mỏ Kim Loại ở màn Tổng Quan.</p>
       <button id="kd-batdau" class="nut lon">BẮT ĐẦU CHIẾN DỊCH</button>
       <button id="kd-tieptuc" class="nut phu" style="display:none">TIẾP TỤC BÀN CŨ</button>
     </div>
@@ -1418,7 +1457,7 @@ G.khoangCach = function (a, b) {
   return 5;
 };
 
-/* source: js/galaxy.js sha256:40449dd4c0a6d6de6ad7b75e4b76753f85f43f290311386c3ea82e6c8fd13e01 */
+/* source: js/galaxy.js sha256:07262183d03983e95c2cd7b39e501235ec1f48e07ae9d6129f10f4359abe8051 */
 /* THIÊN HÀ ĐẠI CHIẾN — sinh thiên hà & các đế quốc NPC
  * Toàn bộ vũ trụ được sinh tất định từ hạt giống (seed) nên không cần lưu:
  * chỉ những ô đã bị người chơi can thiệp mới ghi vào state.npc / state.debris.
@@ -1667,7 +1706,8 @@ G.xepHang = function (st, loai) {
     ct: Math.round(d.ct), nc: Math.round(d.nc), ham: Math.round(d.ham), thu: Math.round(d.thu),
     ht: st.planets.length, ta: true
   });
-  var cot = { tong: 'tong', ct: 'ct', nc: 'nc', ham: 'ham', thu: 'thu' }[loai || 'tong'] || 'tong';
+  var cot = { tong: 'tong', kt: 'kt', ct: 'ct', nc: 'nc', ham: 'ham', thu: 'thu' }[loai || 'tong'] || 'tong';
+  if (cot === 'kt') ds.forEach(function (row) { row.kt = row.ct + row.nc; });
   ds.sort(function (a, b) { return (b[cot] || 0) - (a[cot] || 0); });
   for (var j = 0; j < ds.length; j++) { ds[j].hang = j + 1; ds[j].diem = ds[j][cot] || 0; }
   return ds;
@@ -2204,7 +2244,7 @@ G.nangCapState = function (st, activatedAt) {
   return st;
 };
 
-/* source: js/engine.js sha256:188b7a26afb01b42212bc75995acf2b692969be2d78fae7d9ebcdcc4e1ba55f4 */
+/* source: js/engine.js sha256:41b51953a3458e48c288ddaf2c4f48fdb3a8edfa92fb70ffc30e149b7c8aca41 */
 /* THIÊN HÀ ĐẠI CHIẾN — lõi mô phỏng
  * Toàn bộ game chạy theo mốc thời gian thực: state chỉ lưu các mốc, mỗi lần
  * tick (hoặc mở lại game sau nhiều giờ) engine tua lại từng sự kiện theo
@@ -2269,6 +2309,8 @@ G.moiGame = function (ten, seedStr, home, nowOverride) {
   htMe.temp = Math.round((Lme.temp[0] + Lme.temp[1]) / 2);
   htMe.oDat = Math.max(150, htMe.oDat);
   st.planets.push(htMe);
+  G.ghiPhatTrien(st, htMe, 'Thành lập thủ phủ');
+  G.chotKho(st);
   G.tin(st, 'he', 'Chào mừng tới kỷ nguyên liên ngân hà',
     'Hạm đội thuộc địa đã hạ cánh tại ' + G.tdStr(home) + '. Bộ Chỉ Huy Liên Hành Tinh giao cho ' +
     st.ten + ' quyền toàn quyền phát triển hành tinh này. Bối cảnh: ' + G.BOI_CANH + '.\n\n' +
@@ -2865,6 +2907,7 @@ G.xepXay = function (st, p, id, n) {
   var tg = G.tgXay(st, p, cost);
   var m = { id: id, n: n, cost: cost, tg: tg, xong: null };
   p.qB.push(m);
+  G.ghiPhatTrien(st, p, 'Xếp xây ' + d.ten + ' ×' + G.so(n));
   if (p.qB.length === 1) m.xong = st.now + tg;
   return null;
 };
@@ -2872,6 +2915,7 @@ G.huyXay = function (st, p, i) {
   if (i < 0 || i >= p.qB.length) return;
   var m = p.qB.splice(i, 1)[0];
   G.hoanTien(st, p, m.cost, 1);
+  G.ghiPhatTrien(st, p, 'Huỷ xây ' + G.B(m.id).ten + ' ×' + G.so(m.n) + ', đã hoàn tài nguyên');
   if (i === 0 && p.qB.length) p.qB[0].xong = st.now + p.qB[0].tg;
 };
 
@@ -3026,16 +3070,63 @@ G.maxThuocDia = function (st) { return 1 + Math.floor((st.tech.astro || 0) / 2) 
 /* =======================================================================
  * TIN NHẮN & NHẬT KÝ
  * ===================================================================== */
+G.datHuyHieu = function (st, id) {
+  if (!st.huyHieu) st.huyHieu = {};
+  if (st.huyHieu[id] === undefined) st.huyHieu[id] = st.now;
+};
+
+G.chotKho = function (st) {
+  var ds = st.lichSuKho || (st.lichSuKho = []);
+  var moc = { t: st.now };
+  G.RES_HANH_TINH.forEach(function (key) {
+    moc[key] = Math.floor(st.planets.reduce(function (sum, planet) { return sum + (planet.res[key] || 0); }, 0));
+  });
+  if (ds.length && ds[ds.length - 1].t === moc.t) ds.pop();
+  ds.push(moc);
+  if (ds.length > 29) ds.shift();
+};
+
+G.ghiSo = function (st, loai, vi, gui, luc) {
+  var ds = st.soGiaoDich || (st.soGiaoDich = []);
+  ds.unshift({ t: luc ?? st.now, loai: loai, vi: vi, gui: gui || 0, soDu: st.nganHang.soDu });
+  if (ds.length > 60) ds.length = 60;
+  if (loai === 'ban') G.datHuyHieu(st, 'thuongGia');
+  if (loai === 'lai') G.datHuyHieu(st, 'tichLuy');
+  if (loai === 'daoHan') G.datHuyHieu(st, 'dauTu');
+};
+
+G.danhSoTin = function (st) {
+  var max = st.soTin || 0;
+  for (var tin of st.msgs) if (Number.isSafeInteger(tin.id)) max = Math.max(max, tin.id);
+  for (var index = st.msgs.length - 1; index >= 0; index--) {
+    if (!st.msgs[index].id) st.msgs[index].id = ++max;
+  }
+  if (max) st.soTin = max;
+};
+
 G.tin = function (st, loai, tieuDe, noiDung, data) {
-  st.msgs.unshift({ t: st.now, loai: loai, td: tieuDe, nd: noiDung, data: data || null, doc: false });
+  G.danhSoTin(st);
+  st.soTin = (st.soTin || 0) + 1;
+  st.msgs.unshift({ id: st.soTin, t: st.now, loai: loai, td: tieuDe, nd: noiDung, data: data || null, doc: false });
   if (st.msgs.length > 150) st.msgs.length = 150;
+};
+G.ghiPhatTrien = function (st, planet, noiDung) {
+  var ds = planet.nhatKyPT || (planet.nhatKyPT = []);
+  ds.unshift({ t: st.now, noiDung: noiDung });
+  if (ds.length > 40) ds.length = 40;
+};
+
+G.baoXayXong = function (st, planet, job) {
+  G.ghiPhatTrien(st, planet, 'Hoàn thành ' + G.B(job.id).ten + ' ×' + G.so(job.n || 1));
+  G.tin(st, 'xay', planet.ten + ': ' + G.B(job.id).ten + ' +' + G.so(job.n || 1),
+    'Đã xây xong tại ' + G.tdStr(planet.c) + '. Tổng số: ' + G.so(planet.b[job.id]) + '.');
 };
 G.ghi = function (st, s) {
   st.nk.unshift({ t: st.now, s: s });
   if (st.nk.length > 120) st.nk.length = 120;
 };
 
-/* source: js/thitruong.js sha256:b6b211eb7226b0a1baa3d7077e92a9b6fb1de927b07502677f808e99ff7cee9c */
+/* source: js/thitruong.js sha256:5f6b84068f4620b6c5d6979d77de48d79407ce93ff202575f9f8a89437c6cfe4 */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Thị trường v7 (Siêu Thị Thiên Hà & Thị Trường Tự Do)
  * -------------------------------------------------------------------------
@@ -3140,6 +3231,7 @@ G.muaDon = function (st, pi, don, so) {
   var thue = don.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
   if (st.galana < tongGL) return 'Cần ' + G.so(tongGL) + ' Galana.';
   st.galana -= tongGL;
+  G.ghiSo(st, 'mua', -tongGL);
   /* đơn NPC: trừ thẳng vào kho hàng hồi dần của thị trường */
   if (don.npc && st.npcCho && st.npcCho[don.res]) {
     st.npcCho[don.res].con = Math.max(0, st.npcCho[don.res].con - so);
@@ -3213,6 +3305,7 @@ G.daoHanST = function (st) {
   if (!quy || !quy.von || quy.ketThucAt > st.now) return;
   var lai = G.laiDauTu(quy);
   st.galana += quy.von + lai;
+  G.ghiSo(st, 'daoHan', quy.von + lai);
   st.dauTuST = { von: 0, ketThucAt: 0 };
   G.ghi(st, 'Đáo hạn Siêu Thị: hoàn ' + G.so(quy.von) + ' vốn và ' + G.so(lai) + ' Galana lãi.');
 };
@@ -3248,6 +3341,7 @@ G.tickCho = function (st, t) {
     var nhan = Math.floor(tong * (1 - thue));
     if (don.loai === 'sieuthi') G.ghiThueDauTu(st, tong - nhan);
     st.galana += nhan;
+    G.ghiSo(st, 'ban', nhan);
     don.soConLai -= mua;
     don.daBan = (don.daBan || 0) + mua;
     don.thuNhap = (don.thuNhap || 0) + nhan;
@@ -3258,7 +3352,7 @@ G.tickCho = function (st, t) {
   }
 };
 
-/* source: js/fleet.js sha256:edfabf6188f192e8d726f3254406b81096b2bf45996177d2272c53aa099a5b2c */
+/* source: js/fleet.js sha256:0995a68b394374348e354c7ba82497339856ddada55fa7883b754f8906ac1803 */
 /* THIÊN HÀ ĐẠI CHIẾN — hạm đội, nhiệm vụ, bảo trì, dòng thời gian
  * Hai cơ chế lấy nguyên từ bản gốc:
  *   1) Hạm đội được ĐỔI MỤC TIÊU NGAY KHI ĐANG BAY (trả phí Galana).
@@ -3736,6 +3830,8 @@ G.hamToiDich = function (st, f) {
     for (var kk in f.cargo) if (f.cargo[kk] > 0) np.res[kk] = (np.res[kk] || 0) + f.cargo[kk];
     f.ships.colony--; if (!f.ships.colony) delete f.ships.colony;
     st.planets.push(np);
+    G.ghiPhatTrien(st, np, 'Thành lập thuộc địa');
+    G.datHuyHieu(st, 'thuocDia');
     G.tin(st, 'he', 'Thuộc địa mới!', 'Đã dựng thuộc địa tại ' + G.tdStr(f.den) + ' — nhiệt độ ' + np.temp +
       '°C, ' + np.oDat + ' ô đất.');
     if (G.trong(f.ships)) { G.xoaHam(st, f); return; }
@@ -4060,6 +4156,7 @@ G.baoTri = function (st) {
     var lai = Math.floor(st.nganHang.laiLuc);
     st.nganHang.soDu += lai;
     st.nganHang.laiLuc -= lai;
+    G.ghiSo(st, 'lai', 0, lai);
   }
   var tinhPhi = G.phiBaoTriNhip(st);
   var noCu = Math.max(0, Number(bt.arrearsGalana) || 0);
@@ -4071,6 +4168,7 @@ G.baoTri = function (st) {
     (noCu ? '; nợ cũ ' + G.so(noCu) : '') + '.'];
   if (dat) {
     st.galana -= can;
+    if (can > 0) G.ghiSo(st, 'baoTri', -can);
     bt.arrearsGalana = 0; bt.missStreak = 0;
     dong.push('Bảo trì đã thanh toán nguyên khoản ' + G.so(can) + ' Galana.');
     G.thanhToanNCNhip(st, dong);
@@ -4129,6 +4227,7 @@ G.baoTri = function (st) {
   if (G.dongBoBaoTriCu) G.dongBoBaoTriCu(st);
   else { st.nextMaint = bt.nextAt; st.soChuKy = bt.cycle; st.noBaoTri = bt.arrearsGalana; }
   G.tin(st, 'bt', 'Nhịp đế quốc 6 giờ (chu kỳ #' + bt.cycle + ')', dong.join('\n'));
+  G.chotKho(st);
 };
 
 /* --- NPC tấn công người chơi ----------------------------------------- */
@@ -4433,6 +4532,7 @@ function completeBuilding(st, planetIndex) {
   var m = p.qB.shift();
   var nXong = Math.max(1, Math.floor(Number(m.n) || 1));
   G.themCongTrinh(p, m.id, nXong);
+  G.baoXayXong(st, p, m);
   G.ghi(st, p.ten + ': hoàn thành ' + G.so(nXong) + ' ' + G.B(m.id).ten +
     ' (hiện có ' + G.so(p.b[m.id]) + ').');
   if (p.qB.length) {
@@ -4455,6 +4555,9 @@ function completeResearch(st) {
   var q2 = st.ncQueue;
   if (!q2) return;
   st.tech[q2.id] = q2.lv;
+  var chuTri = G.timHanhTinhNhip(st, q2.planetKey);
+  if (chuTri) G.ghiPhatTrien(st, chuTri, 'Nghiên cứu ' + G.R(q2.id).ten + ' cấp ' + q2.lv);
+  G.datHuyHieu(st, 'nghienCuu');
   var thuong = Math.round(G.giaTriDiem(q2.totalCost || q2.cost || {}) * 12);
   st.techPts += thuong;
   G.tin(st, 'nc', 'Nghiên cứu hoàn thành', G.R(q2.id).ten + ' đã đạt cấp ' + q2.lv +
@@ -5059,7 +5162,7 @@ G.doBoXuong = function (st, f, ben) {
   return { kq: kq, thang: thang, phaCT: phaCT };
 };
 
-/* source: js/actions.js sha256:864e696c5a1f19f59403dd4946188f88e497baddce20ef0ccab56dd06bc9604f */
+/* source: js/actions.js sha256:963ec7f40c9a4193d058ca9b9e687e3fb56a7a9c4a2fd3286fc776d4fb1bac93 */
 /* THIÊN HÀ ĐẠI CHIẾN — bảng hành động luật game cốt lõi dùng chung
  * Đây là nơi thực thi xây dựng, nghiên cứu, hạm đội và các mutation state mô phỏng.
  * Chat, quản trị liên minh, tuyên chiến và chuyển Galana multiplayer đi qua
@@ -5083,7 +5186,21 @@ function soDuong(v, toiDa) {
 }
 function chuoi(v, dai) { return String(v === undefined || v === null ? '' : v).slice(0, dai || 40); }
 
+G.mocTanThu = ['metalMine', 'solar', 'crystalMine', 'farm'];
+G.thuongTanThu = 300;
 G.HANHDONG = {
+  nhanTanThu: function (st, dl) {
+    var planet = ht(st, dl.pi);
+    if (st.daNhanTanThu) return 'Đế quốc đã nhận thưởng khởi đầu.';
+    if (!planet || !G.mocTanThu.every(function (id) { return planet.b[id] > 0; }))
+      return 'Cần hoàn thành cả bốn công trình trên cùng một hành tinh.';
+    st.daNhanTanThu = true;
+    st.galana += G.thuongTanThu;
+    G.datHuyHieu(st, 'khoiDau');
+    G.ghiSo(st, 'thuong', G.thuongTanThu);
+    G.tin(st, 'he', 'Hoàn tất khởi đầu', 'Đã nhận ' + G.thuongTanThu + ' Galana tại ' + planet.ten + '.');
+    return null;
+  },
   /* --- xây dựng --- */
   xay: function (st, d) {
     var p = ht(st, d.pi); if (!p) return 'Hành tinh không tồn tại.';
@@ -5134,6 +5251,7 @@ G.HANHDONG = {
     }
     if (!p.danSu) p.danSu = G.danSuMacDinh();
     p.danSu.taxBp = taxBp;
+    G.ghiPhatTrien(st, p, 'Đặt thuế ' + (taxBp / 100).toFixed(2) + '%');
     G.ghi(st, 'Đổi thuế tại ' + p.ten + ' ' + G.tdStr(p.c) + ' thành ' + (taxBp / 100).toFixed(2) + '%.');
     return null;
   },
@@ -5171,6 +5289,7 @@ G.HANHDONG = {
     if (st.galana < so) return 'Chỉ có ' + G.so(Math.floor(st.galana)) + ' Galana.';
     st.galana -= so;
     st.nganHang.soDu += so;
+    G.ghiSo(st, 'gui', -so, so);
     G.ghi(st, 'Gửi Ngân Hàng Vũ Trụ ' + G.so(so) + ' Galana (số dư ' + G.so(Math.floor(st.nganHang.soDu)) + ').');
     return null;
   },
@@ -5180,6 +5299,7 @@ G.HANHDONG = {
     if (st.nganHang.soDu < so) return 'Trong ngân hàng chỉ có ' + G.so(Math.floor(st.nganHang.soDu)) + ' Galana.';
     st.nganHang.soDu -= so;
     st.galana += so;
+    G.ghiSo(st, 'rut', so, -so);
     /* lãi lũy đang treo thuộc kỳ trước — giữ nguyên, checkpoint sau kết toán */
     G.ghi(st, 'Rút ' + G.so(so) + ' Galana từ Ngân Hàng Vũ Trụ.');
     return null;
@@ -5193,6 +5313,7 @@ G.HANHDONG = {
     if (st.galana < so) return 'Chỉ có ' + G.so(Math.floor(st.galana)) + ' Galana.';
     st.galana -= so;
     st.dauTuST = { von: so, ketThucAt: st.now + G.KINH_TE_V1.kyDauTuGiay };
+    G.ghiSo(st, 'dauTu', -so);
     G.ghi(st, 'Đầu tư Siêu Thị Thiên Hà ' + G.so(so) + ' Galana, đáo hạn sau 7 ngày.');
     return null;
   },
@@ -5204,6 +5325,7 @@ G.HANHDONG = {
     st.uranium -= gia;
     var m = p.qB.shift();
     G.themCongTrinh(p, m.id, Math.max(1, Math.floor(Number(m.n) || 1)));
+    G.baoXayXong(st, p, m);
     if (p.qB.length && p.qB[0].tg) p.qB[0].xong = st.now + p.qB[0].tg;
     G.ghi(st, p.ten + ': tăng tốc hoàn thành ' + G.B(m.id).ten + ' bằng ' + gia + ' Uranium.');
     return null;
@@ -5315,6 +5437,7 @@ G.HANHDONG = {
 
   /* --- tin nhắn & khác --- */
   doctin: function (st, d) {
+    G.danhSoTin(st);
     var id = Math.floor(+d.i);
     for (var i = 0; i < st.msgs.length; i++) { if (st.msgs[i].id === id) { st.msgs[i].doc = true; break; } }
     return null;
@@ -5329,6 +5452,7 @@ G.HANHDONG = {
     var p = ht(st, d.pi); if (!p) return 'Hành tinh không tồn tại.';
     var ten = chuoi(d.ten, 24).replace(/[<>&"]/g, '').trim();
     if (!ten) return 'Tên không hợp lệ.';
+    if (p.ten !== ten) G.ghiPhatTrien(st, p, 'Đổi tên từ ' + p.ten + ' thành ' + ten);
     p.ten = ten; return null;
   }
 };
@@ -5343,7 +5467,7 @@ G.chay = function (st, ten, dl) {
   return f(st, dl || {}) || null;
 };
 
-/* source: js/ui/core.js sha256:359d3f7ee011a02503663734d1edd66cd9af0564a9a3568c30dcd5228b05c7bc */
+/* source: js/ui/core.js sha256:bf3d64e95ea53cf5e52205d621a57d654535a2738f30296936207b1ae8d1614e */
 /* UI — lõi + tiện ích hiển thị (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U = {}, APP = window.APP = window.APP || {};
@@ -5554,6 +5678,16 @@ U.alertLaTanCong = function (a) {
 };
 
 /* Presentation model thuần text. Renderer là nơi duy nhất được escape/ghép HTML. */
+U.duBaoBaoTri = function (st, thueGio) {
+  var bt = U.bt(st);
+  if (thueGio === undefined) {
+    thueGio = st.planets.reduce(function (tong, planet) { return tong + G.sanLuong(st, planet).r.galana; }, 0);
+  }
+  var thu = thueGio * Math.max(0, bt.nextAt - st.now) / 3600;
+  var chi = G.phiBaoTriNhip(st).phi + (bt.arrearsGalana || 0);
+  return { thu: thu, chi: chi, con: Math.floor(st.galana + thu - chi) };
+};
+
 U.tinhViecCanXuLy = function (st) {
   st = st || U.st();
   if (!st) return [];
@@ -5621,7 +5755,7 @@ U.tinhViecCanXuLy = function (st) {
   }
 
   /* P1 — bảo trì, thực phẩm, điện, nghiên cứu retry. */
-  var bt = U.bt(st);
+  var bt = U.bt(st), thueGio = 0;
   if (bt.arrearsGalana > 0) them({
     id: 'maintenance-debt', source: 'maintenance_debt', priority: 1, severity: 'warning',
     scope: 'Toàn đế quốc', pi: null, title: 'Nợ bảo trì đế quốc',
@@ -5639,11 +5773,36 @@ U.tinhViecCanXuLy = function (st) {
     });
     var san = null;
     if (p && p.res && p.b) try { san = G.sanLuong(st, p); } catch (eSan) { san = null; }
+    if (san && san.r) {
+      thueGio += san.r.galana || 0;
+      for (var key of G.RES_HANH_TINH) {
+        if (!(san.r[key] < 0) || (key === 'food' && dan && dan.foodShortfallCycle > 0)) continue;
+        var giay = Math.ceil(Math.max(0, p.res[key] || 0) / -san.r[key] * 3600);
+        if (giay > G.C.CHU_KY_BAO_TRI) continue;
+        var ma = 'low-stock:' + pKey + ':' + key;
+        them({
+          id: ma, source: 'low_stock', priority: 1, severity: 'warning', scope: scope, pi: i,
+          title: p.ten + (giay ? ' sắp cạn ' : ' đã cạn ') + G.byId(G.RES, key).ten,
+          consequence: 'Mức tiêu thụ vượt sản lượng. Kiểm tra kho và bổ sung nguồn cung.',
+          etaAt: giay ? st.now + giay : null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i },
+          dedupeKey: ma
+        });
+      }
+    }
     if (san && san.hs < 1) them({
       id: 'power-deficit:' + pKey, source: 'power_deficit', priority: 1, severity: 'warning', scope: scope, pi: i,
       title: p.ten + ' không đủ điện',
       consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.', // lint-allow-line
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'power-deficit:' + pKey
+    });
+  }
+  if (!bt.arrearsGalana && G.phiBaoTriNhip && ps.length && Number.isFinite(bt.nextAt)) {
+    var duChi = U.duBaoBaoTri(st, thueGio);
+    if (duChi.con < 0) them({
+      id: 'maintenance-risk', source: 'maintenance_risk', priority: 1, severity: 'warning',
+      scope: 'Toàn đế quốc', pi: null, title: 'Dự kiến thiếu ' + G.so(-duChi.con) + ' Galana để bảo trì',
+      consequence: 'Ước tính theo thuế hiện tại. Tiền gửi không được tự động rút để trả phí.',
+      etaAt: bt.nextAt, action: { label: 'Mở Tài Chính', man: 'taichinh', pi: null }, dedupeKey: 'maintenance-risk'
     });
   }
   if (st.ncQueue && st.ncQueue.status === 'retry') {
@@ -5735,6 +5894,7 @@ U.tinhViecCanXuLy = function (st) {
   var thuTu = {
     npc_inbound_attack: 0, pvp_inbound_attack: 0,
     maintenance_debt: 10, food_deficit: 20, power_deficit: 30, research_retry: 40,
+    low_stock: 41, maintenance_risk: 42,
     storage_capacity: 50, build_queue_capacity: 60, land_capacity: 65, population_capacity: 66, fleet_capacity: 70,
     friendly_inbound: 80, unread_messages: 90
   };
@@ -5920,7 +6080,7 @@ U.sigTrangThaiUI = function (st) {
 };
 
 
-/* source: js/ui/khung.js sha256:64223817a3da416adad37dbb0a23de4b7d0a0b2885c0e276f75d468a879b387d */
+/* source: js/ui/khung.js sha256:db68eba74148b6669069d9ea299d4e95f87aee1d26a9641a2c7cbad25da53678 */
 /* UI — khung: thanh tài nguyên, menu, cảnh báo (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -6203,6 +6363,7 @@ U.denMan = function (id, options) {
 };
 U.denViec = function (man, pi) {
   var options = { chuDong: true };
+  if (man === 'taichinh') U.tabTC = 'nganhang';
   if (Number.isInteger(pi) && pi >= 0) options.pi = pi;
   return U.denMan(man, options);
 };
@@ -6382,7 +6543,7 @@ U.htmlHangCanXuLy = function (a) {
 };
 
 
-/* source: js/ui/man.js sha256:8a2c62c56f8fe290507733c54c94093aa89984f391fe2718c1339fbfeaf51b74 */
+/* source: js/ui/man.js sha256:bb1a4c4262dd0f0ef1cad3fe02250fb09afd8d60eb5b94a148f8ffbe7c6a7d2f */
 /* UI — các màn hình chính (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -6390,6 +6551,87 @@ var G = window.G, U = window.U, APP = window.APP;
 /* ======================================================================
  * MÀN: TỔNG QUAN
  * ==================================================================== */
+U.loTrinh = function (planet, chiTiet) {
+  if (!planet || !planet.b) return '';
+  var moc = [
+    ['metalMine', 'Tăng nguồn Kim Loại để xây công trình.'],
+    ['solar', 'Cấp điện cho các mỏ. Kiểm tra công suất sau mỗi lần mở rộng.'],
+    ['crystalMine', 'Tích Thạch Anh cho các dự án tiếp theo.'],
+    ['farm', 'Bổ sung Thực Phẩm cho dân cư.']
+  ];
+  var xong = 0, tiep = '', loTiep = '', ds = '';
+  moc.forEach(function (buoc) {
+    var id = buoc[0], ten = G.B(id).ten;
+    var daCo = planet.b[id] > 0;
+    var doi = (planet.qB || []).findIndex(function (item) { return item.id === id; });
+    var nhan = daCo ? 'Đã có' : doi === 0 ? 'Đang xây' : doi > 0 ? 'Chờ xây' : 'Chưa xây';
+    if (daCo) xong++;
+    else if (!tiep && doi < 0) { tiep = 'Tiếp theo: ' + ten; loTiep = id; }
+    if (chiTiet) ds += '<li><b>' + U.esc(ten) + '</b> · <span class="' + (daCo ? 'luc' : 'mo') + '">' +
+      nhan + '</span><br>' + buoc[1] + '</li>';
+  });
+  var nhan = U.st().daNhanTanThu;
+  if (!chiTiet && xong === moc.length && nhan) return '';
+  var thuong = nhan ? 'Đế quốc đã nhận thưởng.' : 'Thưởng ' + G.thuongTanThu + ' Galana một lần cho cả đế quốc.';
+  if (!nhan && xong === moc.length)
+    thuong += ' <button class="nut oke" data-act="nhan-tan-thu">Nhận thưởng</button>';
+  var dich = xong === moc.length ? 'tainguyen' : 'congtrinh';
+  return '<section class="panel lo-trinh"><h2>Khởi đầu · ' + U.esc(planet.ten) +
+    ' <span class="tq-dem">' + xong + '/' + moc.length + '</span></h2><div class="noi">' +
+    (chiTiet ? '<ol>' + ds + '</ol>' : '') + '<b>' + (tiep || (xong === moc.length ?
+      'Đã đủ bốn công trình. Kiểm tra điện và thực phẩm.' : 'Các công trình còn lại đã vào hàng đợi.')) +
+    '</b><p>' + thuong + '</p><div class="tq-lenh-nhanh">' +
+    '<button class="nut nho oke" data-act="den-viec" data-pi="' + U.pi +
+    '" data-man="' + dich + '" data-lo-tiep="' + loTiep + '">' +
+    (dich === 'tainguyen' ? 'Xem sản lượng' : 'Mở Công Trình') + '</button>' +
+    (chiTiet ? '' : '<button class="nut nho" data-act="man" data-man="huongdan">Xem lộ trình</button>') +
+    '</div></div></section>';
+};
+
+U.bangHuyHieu = function (st) {
+  var daDat = st.huyHieu || {};
+  var moc = [
+    ['khoiDau', 'Người khai phá', 'Nhận thưởng khởi đầu', st.daNhanTanThu],
+    ['nghienCuu', 'Nhà bác học', 'Hoàn thành nghiên cứu', Object.values(st.tech || {}).some(lv => lv > 0)],
+    ['thuocDia', 'Nhà khai khẩn', 'Lập thuộc địa đầu tiên', (st.planets || []).length > 1],
+    ['thuongGia', 'Thương gia', 'Bán hàng thành công'],
+    ['tichLuy', 'Nhà tiết kiệm', 'Nhận lãi ngân hàng'],
+    ['dauTu', 'Nhà đầu tư', 'Hoàn tất một kỳ đầu tư']
+  ];
+  var so = 0;
+  var hang = moc.map(function (item) {
+    var luc = daDat[item[0]], dat = luc !== undefined || item[3];
+    if (dat) so++;
+    return '<li class="' + (dat ? 'dat' : '') + '"><b>' + item[1] + '</b><small>' + item[2] + '</small>' +
+      '<small>' + (dat ? 'Đã đạt' + (luc !== undefined ? ' · ' + G.gio(luc * 1000) : '') : 'Chưa đạt') +
+      '</small></li>';
+  });
+  return '<details class="so-de-quoc" id="huy-hieu"><summary>Huy hiệu · ' + so + '/' + moc.length +
+    '</summary><ul class="huy-hieu">' + hang.join('') + '</ul></details>';
+};
+
+U.locHanhTinh = function () {
+  var tim = document.getElementById('tim-hanh-tinh');
+  if (!tim) return;
+  var loc = document.getElementById('loc-hanh-tinh').value;
+  U.boLocHT = { tim: tim.value, loc: loc };
+  function gon(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+  }
+  var ds = U.st().planets, tu = gon(tim.value), dem = 0;
+  var matrix = document.getElementById('tq-ma-tran');
+  matrix.querySelectorAll('.ma-tran-hanh-tinh,.tq-ma-tran-item').forEach(function (row) {
+    var planet = ds[Number(row.dataset.pi)];
+    var khop = gon(U.scopeHanhTinh(planet)).includes(tu) &&
+      (!loc || (loc === 'canh' && row.dataset.canh === '1') || (loc === 'xay' && planet.qB.length > 0) ||
+        (loc === 'thuocdia' && !planet.thuDo));
+    row.hidden = !khop;
+    if (khop && row.tagName === 'TR') dem++;
+  });
+  document.getElementById('ket-qua-ht').textContent = dem ? dem + '/' + ds.length + ' hành tinh' :
+    'Không tìm thấy hành tinh';
+};
+
 U.m_tongquan = function () {
   var st = U.st() || {}, planets = Array.isArray(st.planets) ? st.planets : [], p = U.ht();
   var d = null, bt = U.bt(st), dan = p && p.danSu ? p.danSu : null, Lp = null;
@@ -6414,7 +6656,16 @@ U.m_tongquan = function () {
       tongUngHo += Number(ungHoTong); coUngHo++;
     }
   }
-  var h = '<div class="tongquan-workbench"><div class="tongquan-tren">';
+  var h = '<div class="tongquan-workbench">';
+  if (U.vangMat) {
+    var moi = msgs.filter(function (tin) { return tin.t > U.vangMat.tu && tin.t <= U.vangMat.den; });
+    h += '<section class="panel"><h2>Trong ' + G.tg(U.vangMat.den - U.vangMat.tu) + ' vắng mặt</h2>' +
+      '<div class="noi">' + moi.length + ' tin mới trong hộp tin. ' +
+      moi.slice(0, 3).map(function (tin) { return '<p>' + U.esc(tin.td) + '</p>'; }).join('') +
+      '<div class="tq-lenh-nhanh"><button class="nut" data-act="man" data-man="tinnhan">Mở hộp tin</button>' +
+      '<button class="nut" data-act="dong-tom-tat">Đóng tóm tắt</button></div></div></section>';
+  }
+  h += U.loTrinh(p, false) + '<div class="tongquan-tren">';
 
   /* Attention Queue: top alert đã nằm trên strip nên không lặp lại ở đây. */
   h += '<section id="tq-can-xu-ly" class="panel tq-can-xu-ly"><h2>Cần xử lý <span class="tq-dem">' +
@@ -6451,6 +6702,7 @@ U.m_tongquan = function () {
     '<div><span>Bảo trì</span><b class="sz">' + U.dem(bt.nextAt) + '</b><small>' + (bt.arrearsGalana > 0 ? 'Nợ ' + G.so(bt.arrearsGalana) + ' Galana' : 'Chu kỳ #' + G.so(bt.cycle + 1)) + '</small></div></div>' + // lint-allow-line
     '<div class="tq-snapshot-phu"><span>Ủng hộ trung bình <b data-live="empire.support">' + (coUngHo ? U.bp(tongUngHo / coUngHo) : 'Chưa có dữ liệu') + '</b></span>' + // lint-allow-line
     '<span>Trận <b>' + G.so(stats.thang || 0) + ' thắng / ' + G.so(stats.thua || 0) + ' thua</b></span></div>' +
+    U.bangHuyHieu(st) +
     '<div class="tq-lenh-nhanh"><button class="nut nho" data-act="den-viec" data-man="congtrinh" data-pi="' + U.pi + '" data-alert-key="quick-build"' + quickDisabled + '>Xây dựng</button>' + // lint-allow-line
     '<button class="nut nho" data-act="den-viec" data-man="nghiencuu" data-pi="' + U.pi + '" data-alert-key="quick-research"' + quickDisabled + '>Nghiên cứu</button>' + // lint-allow-line
     '<button class="nut nho" data-act="den-viec" data-man="xuong" data-pi="' + U.pi + '" data-alert-key="quick-shipyard"' + quickDisabled + '>Đóng tàu</button>' + // lint-allow-line
@@ -6458,7 +6710,16 @@ U.m_tongquan = function () {
     '</div></section></div>';
 
   /* Planet Matrix — bảng chỉ đọc, một hàng mỗi hành tinh. */
-  h += '<section id="tq-ma-tran" class="panel tq-ma-tran" aria-labelledby="tq-ma-tran-title"><h2 id="tq-ma-tran-title">Ma trận hành tinh <span class="tq-dem">Toàn đế quốc</span></h2><div class="noi ma-tran-wrap"><table>' + // lint-allow-line
+  var locHT = U.boLocHT || { tim: '', loc: '' };
+  var locTen = { '': 'Tất cả', canh: 'Cần xử lý', xay: 'Đang xây', thuocdia: 'Thuộc địa' };
+  h += '<section id="tq-ma-tran" class="panel tq-ma-tran" aria-labelledby="tq-ma-tran-title">' +
+    '<h2 id="tq-ma-tran-title">Ma trận hành tinh <span class="tq-dem">Toàn đế quốc</span></h2>';
+  if (summaries.length > 1) h += '<div class="noi tim-ht"><input type="search" id="tim-hanh-tinh" ' +
+    'aria-label="Tìm hành tinh" placeholder="Tên hoặc tọa độ" value="' + U.esc(locHT.tim) + '">' +
+    '<select id="loc-hanh-tinh" aria-label="Lọc hành tinh">' + Object.keys(locTen).map(function (key) {
+      return '<option value="' + key + '"' + (locHT.loc === key ? ' selected' : '') + '>' + locTen[key] + '</option>';
+    }).join('') + '</select><span id="ket-qua-ht" role="status"></span></div>';
+  h += '<div class="noi ma-tran-wrap"><table>' +
     '<caption class="sr-only">Trạng thái vận hành của từng hành tinh trong đế quốc</caption>' +
     '<thead><tr><th>Hành tinh</th><th>Điện</th><th>Kho</th><th>Dân / ủng hộ</th><th>Xây dựng</th><th>Tàu</th><th>Nghiên cứu</th><th>Cảnh báo</th></tr></thead><tbody>'; // lint-allow-line
   var mobileMatrix = '<div class="tq-ma-tran-mobile">';
@@ -6466,8 +6727,12 @@ U.m_tongquan = function () {
     var t = summaries[i];
     var xemKho = summaries.length > 1 ? '<button type="button" class="nut nho" data-act="den-viec" ' +
       'data-man="tainguyen" data-pi="' + t.pi + '" aria-label="Xem kho ' + U.esc(t.name) + ' ' +
-      U.esc(t.coords) + '">Xem kho</button>' : '';
-    h += '<tr class="ma-tran-hanh-tinh" data-pi="' + t.pi + '"><td data-label="Hành tinh"><b>' + U.esc(t.name) + '</b><small>' + U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></td>' + // lint-allow-line
+      U.esc(t.coords) + '">Xem kho</button>' +
+      '<button type="button" class="nut nho" data-act="den-viec" data-man="congtrinh" data-pi="' + t.pi +
+      '" aria-label="Xây tại ' + U.esc(t.name) + ' ' + U.esc(t.coords) + '">Xây dựng</button>' : '';
+    var thuocTinh = ' data-pi="' + t.pi + '" data-canh="' + (t.alert.count ? '1' : '0') + '">';
+    h += '<tr class="ma-tran-hanh-tinh"' + thuocTinh + '<td data-label="Hành tinh"><b>' + U.esc(t.name) +
+      '</b><small>' + U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></td>' +
       '<td data-label="Điện"><span data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</span></td>' + // lint-allow-line
       '<td data-label="Kho"><span class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + '</span>' + xemKho + '</td>' + // lint-allow-line
       '<td data-label="Dân / ủng hộ"><span data-live="planet.' + t.pi + '.population">' + U.esc(t.population.label) + '</span><small data-live="planet.' + t.pi + '.support" class="tq-status' + U.lopTrangThai(t.support.state) + '">' + U.esc(t.support.label) + '</small></td>' + // lint-allow-line
@@ -6476,7 +6741,8 @@ U.m_tongquan = function () {
       '<td data-label="Nghiên cứu"><span class="tq-status' + U.lopTrangThai(t.research.state) + '">' + U.esc(t.research.label) + '</span>' + // lint-allow-line
       (t.research.etaAt && t.research.state !== 'retry' ? '<small>Còn ' + U.dem(t.research.etaAt, '', 'matrix.research.' + t.pi) + '</small>' : '') + '</td>' + // lint-allow-line
       '<td data-label="Cảnh báo"><span class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + '</span></td></tr>'; // lint-allow-line
-    mobileMatrix += '<details id="tq-planet-details-' + t.pi + '" class="tq-ma-tran-item" data-pi="' + t.pi + '"><summary id="tq-planet-summary-' + t.pi + '"><span><b>' + U.esc(t.name) + '</b><small>' + // lint-allow-line
+    mobileMatrix += '<details id="tq-planet-details-' + t.pi + '" class="tq-ma-tran-item"' + thuocTinh +
+      '<summary id="tq-planet-summary-' + t.pi + '"><span><b>' + U.esc(t.name) + '</b><small>' +
       U.esc(t.coords) + (t.capital ? ' · Thủ phủ' : '') + '</small></span><span><b class="tq-status' + U.lopTrangThai(t.alert.state) + '">' + U.esc(t.alert.label) + // lint-allow-line
       '</b><small data-live="planet.' + t.pi + '.power" class="tq-status' + U.lopTrangThai(t.power.state) + '">' + U.esc(t.power.label) + '</small></span></summary>' + // lint-allow-line
       '<dl><div><dt>Kho</dt><dd class="tq-status' + U.lopTrangThai(t.storage.state) + '">' + U.esc(t.storage.label) + ' ' + xemKho + '</dd></div>' + // lint-allow-line
@@ -6593,6 +6859,32 @@ U.duBaoKho = function (co, tocDo, sucChua, soGio) {
   return { ton: ton, giay: giay };
 };
 
+U.doThiKho = function (st) {
+  var ds = st.lichSuKho || [];
+  var html = '<section class="panel"><h2>Biến động kho toàn đế quốc</h2><div class="noi">';
+  if (ds.length < 2) return html + '<p>Đã ghi ' + ds.length +
+    '/2 mốc. Biểu đồ cần hai mốc, ghi sau mỗi kỳ bảo trì 6 giờ.</p></div></section>';
+  var dau = ds[0], cuoi = ds[ds.length - 1];
+  html += '<p class="mo">' + G.gio(dau.t * 1000) + ' → ' + G.gio(cuoi.t * 1000) +
+    ' · ' + ds.length + ' mốc · Mỗi dòng có thang đo riêng.</p><div class="do-thi-kho">';
+  G.RES_HANH_TINH.forEach(function (key) {
+    var res = G.byId(G.RES, key), delta = cuoi[key] - dau[key];
+    var values = ds.map(function (moc) { return moc[key]; });
+    var min = Math.min(...values), max = Math.max(...values);
+    var path = ds.map(function (moc) {
+      var ngang = 2 + 196 * (moc.t - dau.t) / Math.max(1, cuoi.t - dau.t);
+      var doc = max === min ? 24 : 44 - 40 * (moc[key] - min) / (max - min);
+      return ngang.toFixed(2) + ',' + doc.toFixed(2);
+    }).join(' ');
+    html += '<div><b>' + U.chamRes(res) + U.esc(res.ten) + '</b><span class="sz">' + G.so(cuoi[key]) +
+      '</span><svg viewBox="0 0 200 48" role="img" aria-label="' + U.esc(res.ten) + ': từ ' + G.so(dau[key]) +
+      ' đến ' + G.so(cuoi[key]) + '"><polyline fill="none" stroke="' + res.mau + '" stroke-width="2.5" points="' +
+      path + '"/></svg><small class="' + (delta < 0 ? 'do' : delta > 0 ? 'luc' : 'mo') + '">' +
+      (delta > 0 ? '+' : '') + G.so(delta) + ' so với đầu kỳ</small></div>';
+  });
+  return html + '</div></div></section>';
+};
+
 U.m_tainguyen = function () {
   var st = U.st(), p = U.ht(), s = G.sanLuong(st, p), cap = G.dungTich(p);
   var gio = G.C.CHU_KY_BAO_TRI / 3600;
@@ -6624,7 +6916,21 @@ U.m_tainguyen = function () {
 
   duBao += '</div><p class="mo">Tiện ích mới · Ước tính từ lúc mở bảng, nếu sản lượng không đổi. ' +
     'Chưa tính giao dịch, vận chuyển hay bảo trì.</p></div></div>';
-  h = duBao + h;
+  if (st.planets.length > 1) {
+    var bang = '<section class="panel"><h2>Sản lượng ròng mỗi giờ</h2><div class="noi luoi">';
+    st.planets.forEach(function (planet, pi) {
+      var rates = G.sanLuong(st, planet).r;
+      bang += '<div><b>' + U.esc(planet.ten) + ' ' + G.tdStr(planet.c) + '</b><table>';
+      G.RES_HANH_TINH.forEach(function (key) {
+        bang += '<tr><td>' + U.esc(G.byId(G.RES, key).ten) + '</td><td class="r sz ' +
+          (rates[key] < 0 ? 'do' : '') + '">' + (rates[key] > 0 ? '+' : '') + G.so(rates[key]) + '</td></tr>';
+      });
+      bang += '</table>' + (pi === U.pi ? 'Đang xem' : '<button class="nut" data-act="den-viec" ' +
+        'data-man="tainguyen" data-pi="' + pi + '">Xem kho ' + U.esc(planet.ten) + '</button>') + '</div>';
+    });
+    h = bang + '</div></section>' + h;
+  }
+  h = duBao + U.doThiKho(st) + h;
   var Lr = s.loai || G.loaiHT(st, p);
   h += '<div class="panel"><h2>Hành tinh loại ' + U.esc(Lr.ten) + '</h2><div class="noi">' +
     '<p class="mo">' + U.esc(Lr.mota) + '</p>' +
@@ -6672,6 +6978,27 @@ U.m_tainguyen = function () {
 /* ======================================================================
  * MÀN: CÔNG TRÌNH / NGHIÊN CỨU / XƯỞNG / PHÒNG THỦ
  * ==================================================================== */
+U.duToanXay = function (st, planet, def, cost) {
+  var thieu = {}, toiDa = 10000000;
+  for (var key in cost) {
+    if (!(def.cost[key] > 0)) continue;
+    var co = key === 'galana' ? st.galana : key === 'tech' ? st.techPts : planet.res[key] || 0;
+    toiDa = Math.min(toiDa, Math.floor(co / def.cost[key]));
+    if (co < cost[key]) thieu[key] = Math.ceil(cost[key] - co);
+  }
+  var cho = planet.qB.reduce(function (tong, job, index) {
+    return tong + (index ? job.tg : Math.max(0, job.xong - st.now));
+  }, 0);
+  var hetDat = def.id !== 'terraform' && !planet.b[def.id] && !G.soDangXay(planet, def.id) &&
+    G.oDaDungDuKien(planet) >= G.oToiDa(planet);
+  var trangThai = planet.qB.length >= 5 ? 'Hàng đợi đã đầy' : hetDat ? 'Không còn ô đất' :
+    Object.keys(thieu).length || !G.thoaDK(st, planet, def) ? 'Chưa thể xếp xây' :
+    'Chờ ' + G.tg(cho) + ' · Xong sau ' + G.tg(cho + G.tgXay(st, planet, cost));
+  return '<div>Kho đủ cho ' + G.so(toiDa) + ' công trình</div>' +
+    (Object.keys(thieu).length ? '<div class="do">Thiếu: ' + U.dsRes(thieu) + '</div>' : '') +
+    '<small>' + trangThai + '</small>';
+};
+
 U.theCT = function (st, p, b) {
   var co = p.b[b.id] || 0, dangXay = G.soDangXay(p, b.id);
   var n = G.loMacDinhXay(p, b.id);
@@ -6679,8 +7006,6 @@ U.theCT = function (st, p, b) {
   var thieuDK = G.thieuDK(st, p, b);
   var du = G.duTien(st, p, cost);
   var tg = G.tgXay(st, p, cost);
-  var s = G.sanLuong(st, p);
-
   var h = '<div class="the' + (thieuDK.length ? ' tat' : '') + '">';
   h += '<span class="cap">có ' + G.so(co) + (dangXay ? ' (+' + G.so(dangXay) + ')' : '') + '</span>';
   h += '<h4>' + U.esc(b.ten) + '</h4>';
@@ -6709,18 +7034,32 @@ U.theCT = function (st, p, b) {
   if (thieuDK.length) h += '<div class="dk">Cần: ' + U.esc(thieuDK.join(', ')) + '</div>';
   h += '<div class="gia" id="ct-gia-' + b.id + '">' + U.gia(cost, p, st) + '</div>';
   h += '<div class="ct"><label class="mo sz">Lô <input id="ct-sl-' + b.id + '" type="number" min="1" max="10000000" value="' + // lint-allow-line
-    n + '" style="width:92px"></label><button class="nut nho ' + (du && !thieuDK.length ? 'oke' : '') +
+    n + '" aria-label="Số lượng ' + U.esc(b.ten) + '" style="width:92px"></label><button class="nut nho ' +
+    (du && !thieuDK.length ? 'oke' : '') +
     '" data-act="xay" data-id="' + b.id + '"' + (thieuDK.length ? ' disabled' : '') + '>Xây ×' + G.so(n) + '</button>' +
     '<span class="mo sz" id="ct-tg-' + b.id + '">' + G.tg(tg) + '</span></div>';
+  h += '<div class="du-toan" aria-live="polite" id="ct-du-' + b.id + '">' + U.duToanXay(st, p, b, cost) + '</div>';
   h += '</div>';
   return h;
+};
+
+U.nhatKyHanhTinh = function (planet) {
+  var ds = planet.nhatKyPT || [];
+  return '<details class="so-de-quoc" id="nhat-ky-pt"><summary>Nhật ký phát triển · ' + ds.length +
+    '</summary>' + (ds.length ? '<ol class="lich-su-ht">' + ds.map(function (item) {
+      return '<li><small>' + G.gio(item.t * 1000) + '</small> ' + U.esc(item.noiDung) + '</li>';
+    }).join('') + '</ol>' : '<p>Chưa có hoạt động mới tại hành tinh này.</p>') + '</details>';
 };
 
 U.m_congtrinh = function () {
   var st = U.st(), p = U.ht();
   var nhom = [['kt', 'Khai thác'], ['ds', 'Dân cư'], ['nl', 'Năng lượng'], ['kho', 'Kho chứa'], ['cn', 'Công nghiệp &amp; hạ tầng']]; // lint-allow-line
   var h = '<div class="panel"><h2>Ô đất: ' + G.oDaDung(p) + ' / ' + G.oToiDa(p) + ' — ' + U.esc(p.ten) + ' ' + G.tdStr(p.c) + // lint-allow-line
-    '</h2><div class="noi"><span class="mo">Mỗi loại công trình chiếm một ô đất. Hàng đợi tối đa 5 mục.</span></div></div>'; // lint-allow-line
+    '</h2><div class="noi"><span class="mo">Mỗi loại công trình chiếm một ô đất. Hàng đợi tối đa 5 mục. ' +
+    'Nhập số lượng để dự toán theo kho hiện tại. Chỉ nút Xây mới trừ tài nguyên.</span>' +
+    U.nhatKyHanhTinh(p) + '</div></div>';
+  if (!st.daNhanTanThu) h += '<div class="tq-lenh-nhanh"><button class="nut" data-act="man" ' +
+    'data-man="tongquan">Xem tiến độ khởi đầu</button></div>';
   for (var n = 0; n < nhom.length; n++) {
     h += '<div class="panel"><h2>' + nhom[n][1] + '</h2><div class="noi luoi">';
     for (var i = 0; i < G.BUILDINGS.length; i++) if (G.BUILDINGS[i].nhom === nhom[n][0]) h += U.theCT(st, p, G.BUILDINGS[i]); // lint-allow-line
@@ -7288,6 +7627,25 @@ U.idDonHuy = function (don) {
   return don ? don.id : '';
 };
 
+U.soGiaoDich = function (st) {
+  var ds = st.soGiaoDich || [];
+  var ten = { gui: 'Gửi tiền', rut: 'Rút tiền', lai: 'Nhập lãi', dauTu: 'Đầu tư', daoHan: 'Đáo hạn',
+    ban: 'Bán sau thuế', mua: 'Mua hàng', baoTri: 'Bảo trì', thuong: 'Thưởng', chuyen: 'Chuyển đi', nhan: 'Nhận tiền' };
+  function soTien(value) {
+    if (!value) return '—';
+    return '<span class="' + (value < 0 ? 'do' : 'luc') + '">' + (value > 0 ? '+' : '') +
+      value.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '</span>';
+  }
+  var html = '<details class="so-de-quoc" id="so-giao-dich"><summary>Sổ giao dịch · ' + ds.length + '</summary>';
+  if (!ds.length) return html + '<p>Chưa có giao dịch. Gửi hoặc rút tiền để ghi dòng đầu tiên.</p></details>';
+  return html + '<p class="mo">Tối đa 60 giao dịch gần nhất · Galana</p><ol class="giao-dich">' +
+    ds.map(function (row) {
+      return '<li><b>' + U.esc(ten[row.loai] || 'Giao dịch') + '</b><small>' + G.gio(row.t * 1000) + '</small>' +
+        '<span>Ví ' + soTien(row.vi) + '</span><span>Tiền gửi ' + soTien(row.gui) + '</span>' +
+        '<small>Số dư gửi: ' + G.so(row.soDu) + '</small></li>';
+    }).join('') + '</ol></details>';
+};
+
 U.m_taichinh = function () {
   var st = U.st(), p = U.ht();
   var tab = U.tabTC || 'nganhang';
@@ -7300,15 +7658,12 @@ U.m_taichinh = function () {
 
   if (tab === 'nganhang') {
     var laiNgay = G.laiNganHangNgay(st.nganHang.soDu);
-    var gioCon = Math.max(0, st.baoTri.nextAt - st.now) / 3600;
-    var thu = st.planets.reduce(function (tong, planet) { return tong + G.sanLuong(st, planet).r.galana; }, 0);
-    var phi = G.phiBaoTriNhip(st).phi, no = st.baoTri.arrearsGalana || 0;
-    var con = Math.floor(st.galana + thu * gioCon - phi - no);
+    var duChi = U.duBaoBaoTri(st), con = duChi.con;
     h += '<h3 class="cach-tren-sm">Thu chi toàn đế quốc · kỳ bảo trì tới</h3>' +
       '<table><tr><td>Ví hiện tại</td><td class="r sz">' + G.so(st.galana) + ' GL</td></tr>' +
       '<tr><td>Thuế dự thu từ ' + st.planets.length + ' hành tinh</td><td class="r sz luc">+' +
-      G.so(thu * gioCon) + ' GL</td></tr><tr><td>Bảo trì và nợ cũ</td><td class="r sz do">−' +
-      G.so(Math.ceil(phi + no)) + ' GL</td></tr><tr><th>' + (con < 0 ? 'Còn thiếu' : 'Dự kiến còn') +
+      G.so(duChi.thu) + ' GL</td></tr><tr><td>Bảo trì và nợ cũ</td><td class="r sz do">−' +
+      G.so(Math.ceil(duChi.chi)) + ' GL</td></tr><tr><th>' + (con < 0 ? 'Còn thiếu' : 'Dự kiến còn') +
       '</th><td class="r sz ' + (con < 0 ? 'do' : 'luc') + '">' + G.so(Math.abs(con)) + ' GL</td></tr></table>' +
       '<p class="mo">Ước tính lúc mở bảng với mức thuế hiện tại, chưa tính giao dịch hay nghiên cứu.</p>';
     h += '<table class="cach-tren-xs"><tr><td>Số dư gửi</td><td class="r sz">' + G.so(st.nganHang.soDu) + ' Galana</td></tr>' + // lint-allow-line
@@ -7327,6 +7682,7 @@ U.m_taichinh = function () {
       '<button class="nut nho" data-act="rut-nh-all">Rút hết</button></div>';
     h += '<div class="cach-tren-xs">Rút <input id="nh-rut" aria-label="Số Galana rút ngân hàng" type="number" min="1" style="width:120px"> Galana ' + // lint-allow-line
       '<button class="nut nho" data-act="rut-nh">Rút</button></div>';
+    h += U.soGiaoDich(st);
     /* đầu tư siêu thị */
     h += '<h3 class="cach-tren-sm">Đầu Tư Siêu Thị Thiên Hà</h3>';
     if ((st.dauTuST.ketThucAt || 0) > st.now) {
@@ -7407,6 +7763,7 @@ U.m_taichinh = function () {
 
 U.XH_LOAI = [
   { id: 'tong', ten: 'Tổng điểm' },
+  { id: 'kt', ten: 'Kinh tế' },
   { id: 'ct', ten: 'Công trình' },
   { id: 'nc', ten: 'Nghiên cứu' },
   { id: 'ham', ten: 'Hạm đội' },
@@ -7417,18 +7774,19 @@ U.xhLoai = 'tong';
 U.m_xephang = function () {
   var st = U.st(), xh = U.nguon.xepHang(U.xhLoai) || [];
   var h = '<div class="panel"><h2>Bảng xếp hạng vũ trụ</h2><div class="noi">';
-  h += '<div class="gal-dh">Xếp theo: ';
+  h += '<div class="gal-dh xh-loc">Xếp theo: ';
   for (var t = 0; t < U.XH_LOAI.length; t++) {
     var L = U.XH_LOAI[t];
     h += '<button class="nut nho ' + (U.xhLoai === L.id ? 'oke' : '') + '" data-act="xh-loai" data-loai="' + L.id + '">' + // lint-allow-line
       L.ten + '</button>';
   }
   h += '</div>';
+  if (U.xhLoai === 'kt') h += '<p>Điểm kinh tế = điểm công trình + điểm nghiên cứu. Không tính tiền trong ví.</p>';
   var ta = null;
   for (var z = 0; z < xh.length; z++) if (xh[z].ta) ta = xh[z];
   if (ta) h += '<p>Ta đang đứng <b class="cam">hạng ' + ta.hang + '</b> / ' + xh.length +
     ' ở hạng mục <b>' + U.esc(G.byId(U.XH_LOAI, U.xhLoai).ten) + '</b>.</p>';
-  h += '<div class="bang-cuon"><table><tr><th class="r">Hạng</th><th>Chỉ huy</th><th>Liên minh</th>' +
+  h += '<div class="bang-cuon xh-bang"><table><tr><th class="r">Hạng</th><th>Chỉ huy</th><th>Liên minh</th>' +
     '<th class="r">Điểm</th><th class="r">Tổng</th><th class="r">Hành tinh</th></tr>';
   for (var i = 0; i < xh.length; i++) {
     var e = xh[i];
@@ -7552,16 +7910,27 @@ U.veBaoCaoTenLua = function (d) {
 };
 
 U.HU = { he: 'Hệ thống', tran: 'Chiến báo', tt: 'Tình báo', bt: 'Bảo trì', ham: 'Hạm đội',
-  nc: 'Nghiên cứu', canh: 'Báo động', thu: 'Thư' };
+  xay: 'Xây dựng', nc: 'Nghiên cứu', canh: 'Báo động', thu: 'Thư' };
 
 U.m_tinnhan = function () {
   var st = U.st();
+  G.danhSoTin(st);
+  var loc = U.locTin || 'all';
+  var nhom = { all: 'Tất cả', moi: 'Chưa đọc', xay: 'Xây dựng', nc: 'Nghiên cứu' };
   var h = '<div class="panel"><h2>Hộp tin (' + st.msgs.length + ')</h2><div class="noi">' +
+    '<div class="tq-lenh-nhanh">' + Object.keys(nhom).map(function (key) {
+      return '<button class="nut' + (loc === key ? ' oke' : '') + '" data-act="loc-tin" data-loc="' + key +
+        '" aria-pressed="' + (loc === key) + '">' + nhom[key] + '</button>';
+    }).join('') + '</div><p>Áp dụng cho toàn bộ hộp tin:</p>' +
     '<button class="nut nho" data-act="doc-het">Đánh dấu đã đọc</button> ' +
     '<button class="nut nho xoa" data-act="xoa-tin">Xoá hết tin</button></div></div>';
   if (!st.msgs.length) return h + '<div class="panel"><div class="noi mo">Chưa có tin nào.</div></div>';
-  for (var i = 0; i < st.msgs.length; i++) {
-    var m = st.msgs[i], mo = !!U.moTin[m.id], idTin = U.esc(String(m.id));
+  var dsTin = st.msgs.filter(function (tin) {
+    return loc === 'all' || (loc === 'moi' ? !tin.doc || U.moTin[tin.id] : tin.loai === loc);
+  });
+  if (!dsTin.length) return h + '<p>Không có tin trong mục này.</p>';
+  for (var i = 0; i < dsTin.length; i++) {
+    var m = dsTin[i], mo = !!U.moTin[m.id], idTin = U.esc(String(m.id));
     h += '<div class="tn' + (m.doc ? '' : ' moi') + '"><button type="button" class="d" data-act="doc-tin" data-id="' + idTin + // lint-allow-line
       '" aria-expanded="' + (mo ? 'true' : 'false') + '" aria-controls="tin-noi-' + idTin + '">' +
       '<span><span class="hu">' + U.esc(U.HU[m.loai] || m.loai) + '</span> ' + U.esc(m.td) + '</span>' +
@@ -7624,7 +7993,7 @@ U.m_nhatky = function () {
  * ==================================================================== */
 U.m_huongdan = function () {
   var st = U.st(), p = U.ht();
-  var h = '';
+  var h = U.loTrinh(p, true);
 
   h += '<div class="panel"><h2>Bắt đầu từ đâu</h2><div class="noi">';
   h += '<p class="mo">Người chỉ huy không có level riêng. Sức mạnh hiện tại = số lượng công trình, cấp nghiên cứu và số tàu. ' + // lint-allow-line
@@ -7780,7 +8149,7 @@ U.m_huongdan = function () {
 };
 
 
-/* source: js/ui/ve.js sha256:3049d538ab71d92641af8bf31dae8610303ba261d55cfd0c7c3d3eb14459fc9f */
+/* source: js/ui/ve.js sha256:26398c46b5b5548832406450703b0edcf94ddd20250a0a67f85637b285867ad3 */
 /* UI — vẽ & vòng cập nhật live (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -7954,6 +8323,7 @@ U.ve = function () {
   if (dauMan && dauMan.innerHTML !== dauHtml) dauMan.innerHTML = dauHtml;
   var f = U['m_' + U.man] || U.m_tongquan;
   root.innerHTML = f();
+  if (U.man === 'tongquan') U.locHanhTinh();
   document.getElementById('chan-tt').innerHTML =
     'Thiên Hà Đại Chiến — nhãn lịch sử ' + G.PHIEN_BAN_LICH_SU +
       ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' +
@@ -8277,7 +8647,7 @@ U.m_mophong = function () {
   return h;
 };
 
-/* source: js/app.js sha256:585b9ed66010168a422cdef336dc0c5adc3a806a3fe1430a7a2fd3dcc185a34e */
+/* source: js/app.js sha256:8f7d540c61fe92e0666a66157490fbf925ab914e4ba89ccefc7fb42e29a40a35 */
 /* THIÊN HÀ ĐẠI CHIẾN — tầng thao tác giao diện (dùng chung cho 1 người & nhiều người)
  * Mọi thao tác của người chơi đi qua APP.lam(ten, dl, xong):
  *   - bản một người  (js/main.js): chạy G.chay() ngay trên state trong máy
@@ -8339,6 +8709,12 @@ var ACT = {
   'den-viec': function (el) {
     var raw = el.getAttribute('data-pi'), pi = raw === null || raw === '' ? null : Number(raw);
     U.denViec(el.getAttribute('data-man'), Number.isInteger(pi) && pi >= 0 ? pi : null);
+    var lo = el.getAttribute('data-lo-tiep');
+    var nhap = lo && document.getElementById('ct-sl-' + lo);
+    if (nhap) {
+      nhap.focus({ preventScroll: true });
+      nhap.closest('.the').scrollIntoView({ block: 'center' });
+    }
   },
   workspace: function (el) {
     var id = el.getAttribute('data-workspace');
@@ -8420,6 +8796,14 @@ var ACT = {
 
   /* ---------- [v7] tài chính & thị trường ---------- */
   'tab-tc': function (el) { U.tabTC = el.getAttribute('data-tab'); U.ve(); },
+  'nhan-tan-thu': function () {
+    lam('nhanTanThu', { pi: U.pi }, 'Đã nhận ' + G.thuongTanThu + ' Galana.');
+  },
+  'loc-tin': function (el) {
+    U.locTin = el.getAttribute('data-loc');
+    U.ve();
+  },
+  'dong-tom-tat': function () { U.vangMat = null; U.ve(); },
   'gui-nh': function () {
     var e = document.getElementById('nh-gui');
     lam('guiNH', { so: soO2(e) }, 'Đã gửi vào Ngân Hàng Vũ Trụ.');
@@ -8715,6 +9099,7 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('input', function (e) {
   if (!window.ST) return;
   var id = e.target.id || '';
+  if (id === 'tim-hanh-tinh') U.locHanhTinh();
   if (id === 'menu-nhanh-tim') U.veMenuNhanh(e.target.value);
   if (id === 'f-pct') { var v = document.getElementById('f-pct-v'); if (v) v.textContent = e.target.value + '%'; }
   if (/^cho-/.test(id)) U.cho[id.slice(4)] = Math.max(0, Math.floor(+e.target.value || 0));
@@ -8723,6 +9108,8 @@ document.addEventListener('input', function (e) {
     var gia = document.getElementById('ct-gia-' + bid), tg = document.getElementById('ct-tg-' + bid);
     var nut = document.querySelector('[data-act="xay"][data-id="' + bid + '"]');
     var cost = b ? G.giaCongTrinh(b, n) : null;
+    var duToan = document.getElementById('ct-du-' + bid);
+    if (duToan && b) duToan.innerHTML = U.duToanXay(U.st(), U.ht(), b, cost);
     if (b && gia) gia.innerHTML = U.gia(cost, U.ht(), U.st());
     if (b && tg) tg.textContent = G.tg(G.tgXay(U.st(), U.ht(), cost));
     if (nut) {
@@ -8738,6 +9125,7 @@ document.addEventListener('input', function (e) {
   }
 });
 document.addEventListener('change', function (e) {
+  if (e.target.id === 'loc-hanh-tinh') U.locHanhTinh();
   if (e.target.id === 'chon-ht') { U.datPi(+e.target.value); U.ve(); }
   if (APP.doiFile) APP.doiFile(e);
 });
@@ -8778,7 +9166,7 @@ APP.batDauNhip = function () {
   });
 };
 
-/* source: js/main.js sha256:d1feaa5b39fce4b0e8aae9ef966b61807499ca6a33cbc285375f7ddd152d5b9c */
+/* source: js/main.js sha256:7384fae0a509a15eb639c846dbaadf04d802766690cc70e0c334115f947e258f */
 /* THIÊN HÀ ĐẠI CHIẾN — driver bản MỘT NGƯỜI
  * State nằm trong localStorage, mọi hành động chạy thẳng trên máy.
  * (Bản nhiều người dùng web/js/mp.js thay cho file này.)                  */
@@ -8916,6 +9304,11 @@ APP.batDauNhip = function () {
 
   function batDau(st) {
     window.ST = ST = chuanHoa(st);
+    var den = G.giay();
+    U.vangMat = den - ST.lastTick >= 300 ? { tu: ST.lastTick, den: den } : null;
+    U.locTin = 'all';
+    U.boLocHT = null;
+    U.moTin = {};
     document.getElementById('man-khoidong').style.display = 'none';
     document.getElementById('game').style.display = '';
     if (!tickDenHienTai(function () { U.ve(); })) U.ve();

@@ -246,7 +246,8 @@ G.xepHang = function (st, loai) {
     ct: Math.round(d.ct), nc: Math.round(d.nc), ham: Math.round(d.ham), thu: Math.round(d.thu),
     ht: st.planets.length, ta: true
   });
-  var cot = { tong: 'tong', ct: 'ct', nc: 'nc', ham: 'ham', thu: 'thu' }[loai || 'tong'] || 'tong';
+  var cot = { tong: 'tong', kt: 'kt', ct: 'ct', nc: 'nc', ham: 'ham', thu: 'thu' }[loai || 'tong'] || 'tong';
+  if (cot === 'kt') ds.forEach(function (row) { row.kt = row.ct + row.nc; });
   ds.sort(function (a, b) { return (b[cot] || 0) - (a[cot] || 0); });
   for (var j = 0; j < ds.length; j++) { ds[j].hang = j + 1; ds[j].diem = ds[j][cot] || 0; }
   return ds;

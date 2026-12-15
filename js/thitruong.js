@@ -102,6 +102,7 @@ G.muaDon = function (st, pi, don, so) {
   var thue = don.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
   if (st.galana < tongGL) return 'Cần ' + G.so(tongGL) + ' Galana.';
   st.galana -= tongGL;
+  G.ghiSo(st, 'mua', -tongGL);
   /* đơn NPC: trừ thẳng vào kho hàng hồi dần của thị trường */
   if (don.npc && st.npcCho && st.npcCho[don.res]) {
     st.npcCho[don.res].con = Math.max(0, st.npcCho[don.res].con - so);
@@ -175,6 +176,7 @@ G.daoHanST = function (st) {
   if (!quy || !quy.von || quy.ketThucAt > st.now) return;
   var lai = G.laiDauTu(quy);
   st.galana += quy.von + lai;
+  G.ghiSo(st, 'daoHan', quy.von + lai);
   st.dauTuST = { von: 0, ketThucAt: 0 };
   G.ghi(st, 'Đáo hạn Siêu Thị: hoàn ' + G.so(quy.von) + ' vốn và ' + G.so(lai) + ' Galana lãi.');
 };
@@ -210,6 +212,7 @@ G.tickCho = function (st, t) {
     var nhan = Math.floor(tong * (1 - thue));
     if (don.loai === 'sieuthi') G.ghiThueDauTu(st, tong - nhan);
     st.galana += nhan;
+    G.ghiSo(st, 'ban', nhan);
     don.soConLai -= mua;
     don.daBan = (don.daBan || 0) + mua;
     don.thuNhap = (don.thuNhap || 0) + nhan;

@@ -475,6 +475,8 @@ G.hamToiDich = function (st, f) {
     for (var kk in f.cargo) if (f.cargo[kk] > 0) np.res[kk] = (np.res[kk] || 0) + f.cargo[kk];
     f.ships.colony--; if (!f.ships.colony) delete f.ships.colony;
     st.planets.push(np);
+    G.ghiPhatTrien(st, np, 'Thành lập thuộc địa');
+    G.datHuyHieu(st, 'thuocDia');
     G.tin(st, 'he', 'Thuộc địa mới!', 'Đã dựng thuộc địa tại ' + G.tdStr(f.den) + ' — nhiệt độ ' + np.temp +
       '°C, ' + np.oDat + ' ô đất.');
     if (G.trong(f.ships)) { G.xoaHam(st, f); return; }
@@ -799,6 +801,7 @@ G.baoTri = function (st) {
     var lai = Math.floor(st.nganHang.laiLuc);
     st.nganHang.soDu += lai;
     st.nganHang.laiLuc -= lai;
+    G.ghiSo(st, 'lai', 0, lai);
   }
   var tinhPhi = G.phiBaoTriNhip(st);
   var noCu = Math.max(0, Number(bt.arrearsGalana) || 0);
@@ -810,6 +813,7 @@ G.baoTri = function (st) {
     (noCu ? '; nợ cũ ' + G.so(noCu) : '') + '.'];
   if (dat) {
     st.galana -= can;
+    if (can > 0) G.ghiSo(st, 'baoTri', -can);
     bt.arrearsGalana = 0; bt.missStreak = 0;
     dong.push('Bảo trì đã thanh toán nguyên khoản ' + G.so(can) + ' Galana.');
     G.thanhToanNCNhip(st, dong);
@@ -868,6 +872,7 @@ G.baoTri = function (st) {
   if (G.dongBoBaoTriCu) G.dongBoBaoTriCu(st);
   else { st.nextMaint = bt.nextAt; st.soChuKy = bt.cycle; st.noBaoTri = bt.arrearsGalana; }
   G.tin(st, 'bt', 'Nhịp đế quốc 6 giờ (chu kỳ #' + bt.cycle + ')', dong.join('\n'));
+  G.chotKho(st);
 };
 
 /* --- NPC tấn công người chơi ----------------------------------------- */
@@ -1172,6 +1177,7 @@ function completeBuilding(st, planetIndex) {
   var m = p.qB.shift();
   var nXong = Math.max(1, Math.floor(Number(m.n) || 1));
   G.themCongTrinh(p, m.id, nXong);
+  G.baoXayXong(st, p, m);
   G.ghi(st, p.ten + ': hoàn thành ' + G.so(nXong) + ' ' + G.B(m.id).ten +
     ' (hiện có ' + G.so(p.b[m.id]) + ').');
   if (p.qB.length) {
@@ -1194,6 +1200,9 @@ function completeResearch(st) {
   var q2 = st.ncQueue;
   if (!q2) return;
   st.tech[q2.id] = q2.lv;
+  var chuTri = G.timHanhTinhNhip(st, q2.planetKey);
+  if (chuTri) G.ghiPhatTrien(st, chuTri, 'Nghiên cứu ' + G.R(q2.id).ten + ' cấp ' + q2.lv);
+  G.datHuyHieu(st, 'nghienCuu');
   var thuong = Math.round(G.giaTriDiem(q2.totalCost || q2.cost || {}) * 12);
   st.techPts += thuong;
   G.tin(st, 'nc', 'Nghiên cứu hoàn thành', G.R(q2.id).ten + ' đã đạt cấp ' + q2.lv +

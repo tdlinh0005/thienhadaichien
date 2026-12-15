@@ -201,6 +201,20 @@ var WORKSPACE_BY_ID = {
 };
 var registryCtx = napUi({ addEventListener: function () {}, getElementById: function () { return null; } });
 var registryU = registryCtx.window.U;
+var duBaoCtx = napUi({ addEventListener: function () {}, getElementById: function () { return null; } });
+var duBaoU = duBaoCtx.window.U, duBaoG = duBaoCtx.window.G, duBaoSt = taoState();
+duBaoSt.baoTri.nextAt = duBaoSt.now + 3600;
+duBaoG.phiBaoTriNhip = function () { return { phi: 61 }; };
+duBaoG.sanLuong = function () { return { hs: 1, r: { galana: 10, food: -10 } }; };
+var canhBao = duBaoU.tinhViecCanXuLy(duBaoSt);
+ktra(canhBao.some(item => item.source === 'low_stock' && item.etaAt === duBaoSt.now + 14400),
+  'Cảnh báo trước 4 giờ khi kho thực phẩm giảm');
+ktra(canhBao.some(item => item.source === 'maintenance_risk' && item.title.includes('1 Galana')),
+  'Thiếu một Galana sau khi cộng thuế');
+duBaoSt.galana++;
+duBaoSt.planets[0].res.food = 61;
+ktra(!duBaoU.tinhViecCanXuLy(duBaoSt).some(item => ['low_stock', 'maintenance_risk'].includes(item.source)),
+  'Không cảnh báo khi đủ tiền và kho đủ hơn 6 giờ');
 ktra(bangNhau(registryU.duBaoKho(20, -5, 100, 6), { ton: 0, giay: 14400 }), 'Kho cạn sau 4 giờ');
 ktra(bangNhau(registryU.duBaoKho(90, 5, 100, 6), { ton: 100, giay: 7200 }), 'Kho đầy sau 2 giờ');
 ktra(bangNhau(registryU.duBaoKho(110, 5, 100, 6), { ton: 110, giay: 0 }), 'Giữ phần vượt kho');
@@ -712,7 +726,8 @@ var MP_ACTIONS = ["bau-phieu","chat-gui","chuyen-galana","chuyen-galana-ok","dan
 var sharedActual = duyNhat(layHandler(SRC.app, 'var ACT = {'));
 var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
-ktra(bangNhau(sharedActual, SHARED_ACTIONS), 'exact shared action ownership');
+SHARED_ACTIONS.push('nhan-tan-thu', 'dong-tom-tat', 'loc-tin');
+ktra(bangNhau(sharedActual, SHARED_ACTIONS.sort()), 'exact shared action ownership');
 ktra(bangNhau(soloActual, SOLO_ACTIONS), 'exact solo action registrations');
 ktra(bangNhau(mpActual, MP_ACTIONS), 'exact multiplayer action registrations');
 ktra(handler.indexOf('mo-cauhinh') < 0 && !/data-act="mo-cauhinh"/.test(SRC.mp),

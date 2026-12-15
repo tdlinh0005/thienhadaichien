@@ -21,7 +21,21 @@ function soDuong(v, toiDa) {
 }
 function chuoi(v, dai) { return String(v === undefined || v === null ? '' : v).slice(0, dai || 40); }
 
+G.mocTanThu = ['metalMine', 'solar', 'crystalMine', 'farm'];
+G.thuongTanThu = 300;
 G.HANHDONG = {
+  nhanTanThu: function (st, dl) {
+    var planet = ht(st, dl.pi);
+    if (st.daNhanTanThu) return 'Đế quốc đã nhận thưởng khởi đầu.';
+    if (!planet || !G.mocTanThu.every(function (id) { return planet.b[id] > 0; }))
+      return 'Cần hoàn thành cả bốn công trình trên cùng một hành tinh.';
+    st.daNhanTanThu = true;
+    st.galana += G.thuongTanThu;
+    G.datHuyHieu(st, 'khoiDau');
+    G.ghiSo(st, 'thuong', G.thuongTanThu);
+    G.tin(st, 'he', 'Hoàn tất khởi đầu', 'Đã nhận ' + G.thuongTanThu + ' Galana tại ' + planet.ten + '.');
+    return null;
+  },
   /* --- xây dựng --- */
   xay: function (st, d) {
     var p = ht(st, d.pi); if (!p) return 'Hành tinh không tồn tại.';
@@ -72,6 +86,7 @@ G.HANHDONG = {
     }
     if (!p.danSu) p.danSu = G.danSuMacDinh();
     p.danSu.taxBp = taxBp;
+    G.ghiPhatTrien(st, p, 'Đặt thuế ' + (taxBp / 100).toFixed(2) + '%');
     G.ghi(st, 'Đổi thuế tại ' + p.ten + ' ' + G.tdStr(p.c) + ' thành ' + (taxBp / 100).toFixed(2) + '%.');
     return null;
   },
@@ -109,6 +124,7 @@ G.HANHDONG = {
     if (st.galana < so) return 'Chỉ có ' + G.so(Math.floor(st.galana)) + ' Galana.';
     st.galana -= so;
     st.nganHang.soDu += so;
+    G.ghiSo(st, 'gui', -so, so);
     G.ghi(st, 'Gửi Ngân Hàng Vũ Trụ ' + G.so(so) + ' Galana (số dư ' + G.so(Math.floor(st.nganHang.soDu)) + ').');
     return null;
   },
@@ -118,6 +134,7 @@ G.HANHDONG = {
     if (st.nganHang.soDu < so) return 'Trong ngân hàng chỉ có ' + G.so(Math.floor(st.nganHang.soDu)) + ' Galana.';
     st.nganHang.soDu -= so;
     st.galana += so;
+    G.ghiSo(st, 'rut', so, -so);
     /* lãi lũy đang treo thuộc kỳ trước — giữ nguyên, checkpoint sau kết toán */
     G.ghi(st, 'Rút ' + G.so(so) + ' Galana từ Ngân Hàng Vũ Trụ.');
     return null;
@@ -131,6 +148,7 @@ G.HANHDONG = {
     if (st.galana < so) return 'Chỉ có ' + G.so(Math.floor(st.galana)) + ' Galana.';
     st.galana -= so;
     st.dauTuST = { von: so, ketThucAt: st.now + G.KINH_TE_V1.kyDauTuGiay };
+    G.ghiSo(st, 'dauTu', -so);
     G.ghi(st, 'Đầu tư Siêu Thị Thiên Hà ' + G.so(so) + ' Galana, đáo hạn sau 7 ngày.');
     return null;
   },
@@ -142,6 +160,7 @@ G.HANHDONG = {
     st.uranium -= gia;
     var m = p.qB.shift();
     G.themCongTrinh(p, m.id, Math.max(1, Math.floor(Number(m.n) || 1)));
+    G.baoXayXong(st, p, m);
     if (p.qB.length && p.qB[0].tg) p.qB[0].xong = st.now + p.qB[0].tg;
     G.ghi(st, p.ten + ': tăng tốc hoàn thành ' + G.B(m.id).ten + ' bằng ' + gia + ' Uranium.');
     return null;
@@ -253,6 +272,7 @@ G.HANHDONG = {
 
   /* --- tin nhắn & khác --- */
   doctin: function (st, d) {
+    G.danhSoTin(st);
     var id = Math.floor(+d.i);
     for (var i = 0; i < st.msgs.length; i++) { if (st.msgs[i].id === id) { st.msgs[i].doc = true; break; } }
     return null;
@@ -267,6 +287,7 @@ G.HANHDONG = {
     var p = ht(st, d.pi); if (!p) return 'Hành tinh không tồn tại.';
     var ten = chuoi(d.ten, 24).replace(/[<>&"]/g, '').trim();
     if (!ten) return 'Tên không hợp lệ.';
+    if (p.ten !== ten) G.ghiPhatTrien(st, p, 'Đổi tên từ ' + p.ten + ' thành ' + ten);
     p.ten = ten; return null;
   }
 };

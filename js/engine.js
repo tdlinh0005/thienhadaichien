@@ -62,6 +62,8 @@ G.moiGame = function (ten, seedStr, home, nowOverride) {
   htMe.temp = Math.round((Lme.temp[0] + Lme.temp[1]) / 2);
   htMe.oDat = Math.max(150, htMe.oDat);
   st.planets.push(htMe);
+  G.ghiPhatTrien(st, htMe, 'Thành lập thủ phủ');
+  G.chotKho(st);
   G.tin(st, 'he', 'Chào mừng tới kỷ nguyên liên ngân hà',
     'Hạm đội thuộc địa đã hạ cánh tại ' + G.tdStr(home) + '. Bộ Chỉ Huy Liên Hành Tinh giao cho ' +
     st.ten + ' quyền toàn quyền phát triển hành tinh này. Bối cảnh: ' + G.BOI_CANH + '.\n\n' +
@@ -658,6 +660,7 @@ G.xepXay = function (st, p, id, n) {
   var tg = G.tgXay(st, p, cost);
   var m = { id: id, n: n, cost: cost, tg: tg, xong: null };
   p.qB.push(m);
+  G.ghiPhatTrien(st, p, 'Xếp xây ' + d.ten + ' ×' + G.so(n));
   if (p.qB.length === 1) m.xong = st.now + tg;
   return null;
 };
@@ -665,6 +668,7 @@ G.huyXay = function (st, p, i) {
   if (i < 0 || i >= p.qB.length) return;
   var m = p.qB.splice(i, 1)[0];
   G.hoanTien(st, p, m.cost, 1);
+  G.ghiPhatTrien(st, p, 'Huỷ xây ' + G.B(m.id).ten + ' ×' + G.so(m.n) + ', đã hoàn tài nguyên');
   if (i === 0 && p.qB.length) p.qB[0].xong = st.now + p.qB[0].tg;
 };
 
@@ -819,9 +823,56 @@ G.maxThuocDia = function (st) { return 1 + Math.floor((st.tech.astro || 0) / 2) 
 /* =======================================================================
  * TIN NHẮN & NHẬT KÝ
  * ===================================================================== */
+G.datHuyHieu = function (st, id) {
+  if (!st.huyHieu) st.huyHieu = {};
+  if (st.huyHieu[id] === undefined) st.huyHieu[id] = st.now;
+};
+
+G.chotKho = function (st) {
+  var ds = st.lichSuKho || (st.lichSuKho = []);
+  var moc = { t: st.now };
+  G.RES_HANH_TINH.forEach(function (key) {
+    moc[key] = Math.floor(st.planets.reduce(function (sum, planet) { return sum + (planet.res[key] || 0); }, 0));
+  });
+  if (ds.length && ds[ds.length - 1].t === moc.t) ds.pop();
+  ds.push(moc);
+  if (ds.length > 29) ds.shift();
+};
+
+G.ghiSo = function (st, loai, vi, gui, luc) {
+  var ds = st.soGiaoDich || (st.soGiaoDich = []);
+  ds.unshift({ t: luc ?? st.now, loai: loai, vi: vi, gui: gui || 0, soDu: st.nganHang.soDu });
+  if (ds.length > 60) ds.length = 60;
+  if (loai === 'ban') G.datHuyHieu(st, 'thuongGia');
+  if (loai === 'lai') G.datHuyHieu(st, 'tichLuy');
+  if (loai === 'daoHan') G.datHuyHieu(st, 'dauTu');
+};
+
+G.danhSoTin = function (st) {
+  var max = st.soTin || 0;
+  for (var tin of st.msgs) if (Number.isSafeInteger(tin.id)) max = Math.max(max, tin.id);
+  for (var index = st.msgs.length - 1; index >= 0; index--) {
+    if (!st.msgs[index].id) st.msgs[index].id = ++max;
+  }
+  if (max) st.soTin = max;
+};
+
 G.tin = function (st, loai, tieuDe, noiDung, data) {
-  st.msgs.unshift({ t: st.now, loai: loai, td: tieuDe, nd: noiDung, data: data || null, doc: false });
+  G.danhSoTin(st);
+  st.soTin = (st.soTin || 0) + 1;
+  st.msgs.unshift({ id: st.soTin, t: st.now, loai: loai, td: tieuDe, nd: noiDung, data: data || null, doc: false });
   if (st.msgs.length > 150) st.msgs.length = 150;
+};
+G.ghiPhatTrien = function (st, planet, noiDung) {
+  var ds = planet.nhatKyPT || (planet.nhatKyPT = []);
+  ds.unshift({ t: st.now, noiDung: noiDung });
+  if (ds.length > 40) ds.length = 40;
+};
+
+G.baoXayXong = function (st, planet, job) {
+  G.ghiPhatTrien(st, planet, 'Hoàn thành ' + G.B(job.id).ten + ' ×' + G.so(job.n || 1));
+  G.tin(st, 'xay', planet.ten + ': ' + G.B(job.id).ten + ' +' + G.so(job.n || 1),
+    'Đã xây xong tại ' + G.tdStr(planet.c) + '. Tổng số: ' + G.so(planet.b[job.id]) + '.');
 };
 G.ghi = function (st, s) {
   st.nk.unshift({ t: st.now, s: s });

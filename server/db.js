@@ -257,8 +257,11 @@ function Kho(duong, options) {
     dqLuuState: d.prepare('UPDATE dq SET state=?,capNhat=? WHERE tk=?'),
     dqDenHan: d.prepare('SELECT tk FROM dq WHERE keTiep<=? ORDER BY keTiep,tk LIMIT ?'),
     dqXepHang: d.prepare(`SELECT dq.tk, dq.diem, dq.diemCT, dq.diemNC, dq.diemHam, dq.diemThu,
+                                 dq.diemCT + dq.diemNC AS diemKT,
                                  dq.lm, dq.soHT, tk.hienthi, tk.vaoCuoi
-                          FROM dq JOIN tk ON tk.id=dq.tk ORDER BY dq.diem DESC LIMIT ?`),
+                          FROM dq JOIN tk ON tk.id=dq.tk
+                          ORDER BY CASE WHEN ? = 'kt' THEN dq.diemCT + dq.diemNC ELSE dq.diem END DESC,
+                                   dq.tk ASC LIMIT ?`),
     tkTheoHienThi: d.prepare('SELECT * FROM tk WHERE hienthi=? COLLATE NOCASE'),
     dqTheoLM: d.prepare(`SELECT dq.tk, dq.diem, dq.soHT, tk.hienthi FROM dq JOIN tk ON tk.id=dq.tk
                          WHERE dq.lm=? ORDER BY dq.diem DESC`),

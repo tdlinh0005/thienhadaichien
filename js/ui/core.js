@@ -208,6 +208,16 @@ U.alertLaTanCong = function (a) {
 };
 
 /* Presentation model thuần text. Renderer là nơi duy nhất được escape/ghép HTML. */
+U.duBaoBaoTri = function (st, thueGio) {
+  var bt = U.bt(st);
+  if (thueGio === undefined) {
+    thueGio = st.planets.reduce(function (tong, planet) { return tong + G.sanLuong(st, planet).r.galana; }, 0);
+  }
+  var thu = thueGio * Math.max(0, bt.nextAt - st.now) / 3600;
+  var chi = G.phiBaoTriNhip(st).phi + (bt.arrearsGalana || 0);
+  return { thu: thu, chi: chi, con: Math.floor(st.galana + thu - chi) };
+};
+
 U.tinhViecCanXuLy = function (st) {
   st = st || U.st();
   if (!st) return [];
@@ -275,7 +285,7 @@ U.tinhViecCanXuLy = function (st) {
   }
 
   /* P1 — bảo trì, thực phẩm, điện, nghiên cứu retry. */
-  var bt = U.bt(st);
+  var bt = U.bt(st), thueGio = 0;
   if (bt.arrearsGalana > 0) them({
     id: 'maintenance-debt', source: 'maintenance_debt', priority: 1, severity: 'warning',
     scope: 'Toàn đế quốc', pi: null, title: 'Nợ bảo trì đế quốc',
@@ -293,11 +303,36 @@ U.tinhViecCanXuLy = function (st) {
     });
     var san = null;
     if (p && p.res && p.b) try { san = G.sanLuong(st, p); } catch (eSan) { san = null; }
+    if (san && san.r) {
+      thueGio += san.r.galana || 0;
+      for (var key of G.RES_HANH_TINH) {
+        if (!(san.r[key] < 0) || (key === 'food' && dan && dan.foodShortfallCycle > 0)) continue;
+        var giay = Math.ceil(Math.max(0, p.res[key] || 0) / -san.r[key] * 3600);
+        if (giay > G.C.CHU_KY_BAO_TRI) continue;
+        var ma = 'low-stock:' + pKey + ':' + key;
+        them({
+          id: ma, source: 'low_stock', priority: 1, severity: 'warning', scope: scope, pi: i,
+          title: p.ten + (giay ? ' sắp cạn ' : ' đã cạn ') + G.byId(G.RES, key).ten,
+          consequence: 'Mức tiêu thụ vượt sản lượng. Kiểm tra kho và bổ sung nguồn cung.',
+          etaAt: giay ? st.now + giay : null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i },
+          dedupeKey: ma
+        });
+      }
+    }
     if (san && san.hs < 1) them({
       id: 'power-deficit:' + pKey, source: 'power_deficit', priority: 1, severity: 'warning', scope: scope, pi: i,
       title: p.ten + ' không đủ điện',
       consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.', // lint-allow-line
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'power-deficit:' + pKey
+    });
+  }
+  if (!bt.arrearsGalana && G.phiBaoTriNhip && ps.length && Number.isFinite(bt.nextAt)) {
+    var duChi = U.duBaoBaoTri(st, thueGio);
+    if (duChi.con < 0) them({
+      id: 'maintenance-risk', source: 'maintenance_risk', priority: 1, severity: 'warning',
+      scope: 'Toàn đế quốc', pi: null, title: 'Dự kiến thiếu ' + G.so(-duChi.con) + ' Galana để bảo trì',
+      consequence: 'Ước tính theo thuế hiện tại. Tiền gửi không được tự động rút để trả phí.',
+      etaAt: bt.nextAt, action: { label: 'Mở Tài Chính', man: 'taichinh', pi: null }, dedupeKey: 'maintenance-risk'
     });
   }
   if (st.ncQueue && st.ncQueue.status === 'retry') {
@@ -389,6 +424,7 @@ U.tinhViecCanXuLy = function (st) {
   var thuTu = {
     npc_inbound_attack: 0, pvp_inbound_attack: 0,
     maintenance_debt: 10, food_deficit: 20, power_deficit: 30, research_retry: 40,
+    low_stock: 41, maintenance_risk: 42,
     storage_capacity: 50, build_queue_capacity: 60, land_capacity: 65, population_capacity: 66, fleet_capacity: 70,
     friendly_inbound: 80, unread_messages: 90
   };

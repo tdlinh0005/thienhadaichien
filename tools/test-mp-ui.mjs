@@ -296,6 +296,9 @@ async function chay() {
   ktra(await p1.isVisible('[data-act="xay"][data-id="metalMine"]'), 'màn Công Trình có nút xây Mỏ Kim Loại');
   ktra(await p1.isVisible('[data-act="xay"][data-id="city"]'), 'màn Công Trình có Thành Phố mở sức chứa dân cư');
   ktra(await p1.isVisible('#ct-sl-metalMine'), 'công trình có ô nhập số lượng lô');
+  await p1.fill('#ct-sl-metalMine', '50000');
+  ktra((await p1.locator('#ct-du-metalMine').innerText()).includes('Thiếu:') &&
+    await p1.evaluate(() => !ST.planets[0].qB.length), 'Dự toán báo thiếu mà không tự xếp xây');
   await p1.fill('#ct-sl-metalMine', '5');
   await p1.evaluate(function () {
     var e = document.getElementById('ct-sl-metalMine');
@@ -766,6 +769,9 @@ async function chay() {
   ktra(/\(ta\)/.test(ndXH), 'bảng xếp hạng đánh dấu chính ta');
   ktra((await soHang(p1)) >= 2, 'bảng xếp hạng có từ 2 hàng');
   await chup(p1, 'xephang');
+  await nhan(p1, '[data-act="xh-loai"][data-loai="kt"]', '/api/xephang?loai=kt');
+  ktra((await chuNoiDung(p1)).includes('Điểm kinh tế') && await p1.evaluate(() => MP.xhLoai === 'kt'),
+    'Hiển thị bảng kinh tế multiplayer');
 
   await vaoMan(p1, 'bangtin', '/api/bangtin');
   var soTin = await p1.evaluate('(MP.bt && MP.bt.bt || []).length');
@@ -939,21 +945,77 @@ async function chay() {
     'ST.moHinhKT === "kinh-te-that-v1"'),
     'bàn solo tiếp tục bằng state v7');
   await pSolo.evaluate(function () {
-    var colony = structuredClone(ST.planets[0]);
-    colony.ten = 'Thuộc địa thứ hai';
-    colony.c.p += 1;
+    var coords = ST.planets[0].c;
+    var colony = G.htMoi(ST, G.toaDo(coords.g, coords.h, coords.p === 1 ? 2 : 1), 'Thuộc địa thứ hai', false);
+    colony.b = { metalMine: 1 };
     ST.planets.push(colony);
     U.denMan('tongquan');
   });
   for (var width of [1100, 375]) {
     await pSolo.setViewportSize({ width: width, height: 800 });
     await pSolo.evaluate(() => U.denMan('tongquan', { pi: 0 }));
+    await pSolo.fill('#tim-hanh-tinh', 'thuoc dia thu hai');
+    ktra((await pSolo.locator('#ket-qua-ht').innerText()).includes('1/2'), 'Tìm không dấu ' + width);
+    await pSolo.selectOption('#loc-hanh-tinh', 'xay');
+    ktra((await pSolo.locator('#ket-qua-ht').innerText()).includes('Không tìm thấy'), 'Kết hợp tìm và lọc ' + width);
+    await pSolo.selectOption('#loc-hanh-tinh', 'thuocdia');
+    await pSolo.fill('#tim-hanh-tinh', await pSolo.evaluate(() => G.tdKey(ST.planets[1].c)));
+    await pSolo.evaluate(() => U.ve());
+    ktra(await pSolo.evaluate(() => document.querySelector('#tq-planet-details-0').hidden &&
+      !document.querySelector('#tq-planet-details-1').hidden), 'Giữ bộ lọc tọa độ khi cập nhật ' + width);
     if (width < 960) await pSolo.click('#tq-planet-summary-1');
     await pSolo.getByRole('button', { name: /Xem kho Thuộc địa thứ hai/ }).click();
     ktra(await pSolo.evaluate(() => U.pi === 1 && U.man === 'tainguyen') &&
       (await chuNoiDung(pSolo)).includes('Sản lượng Thuộc địa thứ hai'), 'Xem kho đúng thuộc địa ở ' + width + 'px');
+    ktra((await chuNoiDung(pSolo)).includes('Sản lượng ròng mỗi giờ'), 'So sánh sản lượng ' + width);
+    await pSolo.evaluate(() => U.denMan('tongquan', { pi: 0 }));
+    if (width < 960 && !await pSolo.locator('#tq-planet-details-1').evaluate(el => el.open))
+      await pSolo.click('#tq-planet-summary-1');
+    await pSolo.getByRole('button', { name: /Xây tại Thuộc địa thứ hai/ }).click();
+    ktra(await pSolo.evaluate(() => U.pi === 1 && U.man === 'congtrinh'), 'Xây đúng thuộc địa ' + width);
+    await pSolo.evaluate(() => U.denMan('tongquan'));
+    await pSolo.click('.lo-trinh [data-man="huongdan"]');
+    var guide = pSolo.locator('.lo-trinh');
+    ktra((await guide.innerText()).includes('1/4') && await guide.locator('li').count() === 4 &&
+      await guide.evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1), 'Lộ trình đúng tiến độ ' + width);
+    await guide.locator('[data-man="congtrinh"]').click();
+    ktra(await pSolo.evaluate(() => U.pi === 1 && U.man === 'congtrinh'), 'Giữ thuộc địa khi mở từ hướng dẫn');
   }
   await pSolo.evaluate(() => { ST.planets.pop(); U.denMan('tongquan', { pi: 0 }); });
+  await pSolo.evaluate(() => {
+    G.tin(ST, 'xay', 'Xây xong', 'Lô đầu tiên');
+    G.tin(ST, 'nc', 'Nghiên cứu xong', 'Công nghệ mới');
+    U.denMan('tinnhan');
+  });
+  await pSolo.click('[data-loc="xay"]');
+  await pSolo.locator('.tn .d').first().click();
+  ktra((await chuNoiDung(pSolo)).includes('Lô đầu tiên') && !(await chuNoiDung(pSolo)).includes('Nghiên cứu xong'),
+    'Lọc và đọc riêng thông báo công trình');
+  await pSolo.setViewportSize({ width: 1100, height: 800 });
+
+  await pSolo.evaluate(() => {
+    ST.lichSuKho = [{ t: ST.now - 21600, metal: 10, crystal: 20, deut: 40, food: 25 },
+      { t: ST.now, metal: 30, crystal: 20, deut: 10, food: 0 }];
+    G.HANHDONG.guiNH(ST, { so: 1 });
+  });
+  for (var mobileWidth of [320, 375, 414, 768]) {
+    await pSolo.setViewportSize({ width: mobileWidth, height: 800 });
+    await pSolo.evaluate(() => U.denMan('tongquan'));
+    await pSolo.click('#huy-hieu summary');
+    ktra(await pSolo.locator('.huy-hieu li').count() === 6, 'Đủ 6 huy hiệu ở ' + mobileWidth);
+    await pSolo.evaluate(() => U.denMan('tainguyen'));
+    ktra(await pSolo.locator('.do-thi-kho svg').count() === 4 &&
+      await pSolo.locator('.do-thi-kho').evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1 &&
+        !el.innerHTML.includes('NaN')), 'Bốn đồ thị gồm cả chuỗi không đổi ở ' + mobileWidth);
+    await pSolo.evaluate(() => U.denMan('taichinh'));
+    await pSolo.click('#so-giao-dich summary');
+    ktra((await pSolo.locator('.giao-dich').innerText()).includes('Gửi tiền') &&
+      await pSolo.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Sổ trên ' + mobileWidth);
+    await pSolo.evaluate(() => U.denMan('xephang'));
+    await pSolo.click('[data-act="xh-loai"][data-loai="kt"]');
+    ktra(await pSolo.evaluate(() => U.xhLoai === 'kt' && document.documentElement.scrollWidth <= innerWidth + 1),
+      'Bảng kinh tế trên ' + mobileWidth);
+  }
   await pSolo.setViewportSize({ width: 1100, height: 800 });
 
   /* Xoá thật phải vô hiệu state trước khi reload; nếu không beforeunload sẽ

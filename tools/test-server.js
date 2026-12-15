@@ -170,6 +170,12 @@ async function main() {
     ktra(gui.body.st.nganHang.soDu === 100, 'gui 100 Galana');
     var rut = await post(app, '/api/lam', { ten: 'rutNH', dl: { so: 100 } }, betaToken);
     ktra(rut.body.st.nganHang.soDu === 0 && rut.body.st.galana === gui.body.st.galana + 100, 'rut dung so du');
+    var soNH = rut.body.st.soGiaoDich;
+    ktra(soNH[0].gui === -100 && soNH[0].vi === 100 && soNH[0].soDu === 0 && soNH[1].soDu === 100,
+      'Sổ phân biệt biến động ví và tiền gửi');
+    var xhKT = await get(app, '/api/xephang?loai=kt', betaToken);
+    ktra(xhKT.body.ds.length === 2 && xhKT.body.ds.every(function (row) { return row.diem === row.ct + row.nc; }),
+      'Điểm kinh tế multiplayer');
     var dat = await post(app, '/api/cho', { pi: 0, loai: 'tudo', res: 'metal', so: 100, gia: 1000000 }, alphaToken);
     var maDat = dat.body.st.choDon.find(function (don) { return don.choId; }).choId;
     var thieu = await post(app, '/api/cho/mua', { choId: maDat, so: 100 }, betaToken);
@@ -197,6 +203,8 @@ async function main() {
     ktra(nhan.body.st.planets[0].res.metal === mua.body.st.planets[0].res.metal + 10 &&
       nhan.body.st.galana === mua.body.st.galana - 10, 'sieu thi giao ngay dung gia');
     var nguoiBan = await get(app, '/api/state', alphaToken);
+    ktra(nguoiBan.body.st.soGiaoDich[0].vi === 9 && nhan.body.st.soGiaoDich[0].vi === -10,
+      'Ghi sổ mua bán sau thuế cho hai tài khoản');
     ktra(nguoiBan.body.st.galana === sieuThi.body.st.galana + 9, 'thue sieu thi 10%');
     var beta = app.kho.q.tkTheoTen.get('durablebeta');
     ktra(beta && beta.id !== alpha.id, 'hai tai khoan phan biet');

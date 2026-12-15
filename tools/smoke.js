@@ -53,7 +53,43 @@ for (var ngay = 1; ngay <= 30; ngay++) G.tick(tungNgay, ngayDau + ngay * 86400, 
 G.tick(choSolo, ngayDau + 30 * 86400, { rng: G.rng(18) });
 ktra(!choSolo.choDon.length && Math.abs(choSolo.galana - tungNgay.galana) < 0.01, 'Chợ 30 ngày không lệch khi tua');
 delete G.CHO_SOLO;
+ktra(choSolo.lichSuKho.length === 29 && choSolo.lichSuKho[28].t - choSolo.lichSuKho[0].t === 604800,
+  'Giữ đúng 7 ngày mốc kho khi tua 30 ngày');
+ktra(choSolo.huyHieu.thuongGia === ngayDau + 3600, 'Giữ ngày bán hàng đầu tiên');
+ktra(quyST.huyHieu.dauTu === mocST && quyST.soGiaoDich.some(function (row) {
+  return row.loai === 'daoHan' && row.vi === 1050;
+}), 'Đáo hạn ghi cả vốn và lãi vào ví');
+var soNganHang = G.moiGame('Sổ', 'THDC-LEDGER');
+for (var lanGui = 1; lanGui <= 65; lanGui++) G.HANHDONG.guiNH(soNganHang, { so: lanGui });
+ktra(soNganHang.soGiaoDich.length === 60 && soNganHang.soGiaoDich[0].gui === 65 &&
+  soNganHang.soGiaoDich[59].gui === 6, 'Sổ giữ 60 dòng gần nhất');
+var hangKT = G.xepHang(soNganHang, 'kt');
+ktra(hangKT.every(function (row, index) {
+  return row.diem === row.ct + row.nc && (!index || hangKT[index - 1].diem >= row.diem);
+}), 'Xếp hạng kinh tế solo giảm dần');
 var cu = G.moiGame('Save V3', 'THDC-MIGRATE-V3');
+var tanThu = G.moiGame('Khởi đầu', 'THDC-START');
+var soPT = G.moiGame('Nhật ký', 'THDC-HISTORY');
+var mePT = soPT.planets[0], conPT = G.htMoi(soPT, G.toaDo(1, 2, 3), 'Thuộc địa', false);
+soPT.planets.push(conPT);
+G.xepXay(soPT, conPT, 'metalMine', 1);
+G.huyXay(soPT, conPT, 0);
+ktra(conPT.nhatKyPT[0].noiDung.includes('Huỷ xây') && mePT.nhatKyPT.length === 1, 'Tách nhật ký từng hành tinh');
+G.xepXay(soPT, conPT, 'metalMine', 1);
+G.tick(soPT, conPT.qB[0].xong);
+ktra(conPT.nhatKyPT[0].noiDung.includes('Hoàn thành'), 'Ghi nhận hoàn tất xây dựng');
+for (var soLan = 0; soLan < 41; soLan++) G.HANHDONG.doiTenHT(soPT, { pi: 1, ten: 'Cảng ' + soLan });
+ktra(conPT.nhatKyPT.length === 40 && conPT.nhatKyPT[0].noiDung.includes('Cảng 40'), 'Giới hạn 40 sự kiện mới nhất');
+var viCu = tanThu.galana;
+ktra(!!G.HANHDONG.nhanTanThu(tanThu, { pi: 0 }) && tanThu.galana === viCu, 'Không thưởng khi thiếu công trình');
+G.mocTanThu.forEach(function (id) { tanThu.planets[0].b[id] = 1; });
+ktra(!G.HANHDONG.nhanTanThu(tanThu, { pi: 0 }) && tanThu.galana === viCu + 300, 'Nhận thưởng đủ bốn mốc');
+var taiLai = JSON.parse(JSON.stringify(tanThu));
+ktra(!!G.HANHDONG.nhanTanThu(taiLai, { pi: 0 }) && taiLai.galana === viCu + 300, 'Không nhận lại sau khi nạp');
+delete taiLai.msgs[1].id;
+G.danhSoTin(taiLai);
+G.HANHDONG.doctin(taiLai, { i: taiLai.msgs[1].id });
+ktra(taiLai.msgs[1].doc && !taiLai.msgs[0].doc, 'Đọc tin cũ không đánh dấu nhầm tin mới');
 cu.v = 3; delete cu.moHinhCT; delete cu.moHinhNhip; delete cu.moHinhQuyDao; delete cu.baoTri;
 var pc = cu.planets[0];
 delete pc.danSu;

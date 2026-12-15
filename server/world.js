@@ -302,7 +302,7 @@ TheGioi.prototype.veHook = function () {
     npc: function (st, c, key) { return W.npcLay(key); },
     npcMoi: function (n) { W.npcGhi(n); },
     pheLieu: function (key) { return W.plLay(key); },
-    xepHang: function (st) { return W.xepHangCho(st); },
+    xepHang: function (st, loai) { return W.xepHangCho(st, loai); },
     kiemTraGui: function (st, p, den, mission) { return W.kiemTraGui(st, p, den, mission); },
     kiemTraGiu: function (st, f, o) { return W.kiemTraGiu(st, f, o); },
     danhNguoi: function (st, f, o, veNha) { W.danhNguoi(st, f, o, veNha); },
@@ -609,6 +609,8 @@ TheGioi.prototype.choMua = function (tkA, choId, so, pi = 0) {
     var pa = a.st.planets[pi];
     if (!Number.isInteger(pi) || !pa) { this.ketThuc(false); return 'Hành tinh nhận không tồn tại.'; }
     a.st.galana -= tongGL;
+    G.ghiSo(a.st, 'mua', -tongGL);
+    G.ghiSo(b.st, 'ban', Math.floor(tongGL * (1 - thue)));
     if (hang.loai === 'sieuthi') G.ghiThueDauTu(b.st, tongGL - Math.floor(tongGL * (1 - thue)));
     b.st.galana += Math.floor(tongGL * (1 - thue));       // người bán nhận sau thuế
     donBan.soConLai -= so;
@@ -1515,9 +1517,9 @@ function moTaRes(o) {
 
 /* ------------------------------------------------------------- bảng xếp hạng */
 TheGioi.prototype.xepHangCho = function (st, loai) {
-  var cot = { tong: 'diem', ct: 'diemCT', nc: 'diemNC', ham: 'diemHam', thu: 'diemThu' };
+  var cot = { tong: 'diem', kt: 'diemKT', ct: 'diemCT', nc: 'diemNC', ham: 'diemHam', thu: 'diemThu' };
   var c = cot[loai] || 'diem';
-  var ds = this.kho.q.dqXepHang.all(200).slice();
+  var ds = this.kho.q.dqXepHang.all(loai || 'tong', 200);
   ds.sort(function (a, b) { return (b[c] || 0) - (a[c] || 0); });
   var out = [];
   for (var i = 0; i < ds.length; i++) {
@@ -1930,6 +1932,8 @@ TheGioi.prototype.chuyenGalana = function (tkA, tkD, so) {
   if ((a.st.galana || 0) < so) return 'Không đủ Galana để chuyển.';
   var tenA = this.kho.q.tkTheoId.get(tkA), tenD = this.kho.q.tkTheoId.get(tkD);
   a.st.galana -= so; d.st.galana = (d.st.galana || 0) + so;
+  G.ghiSo(a.st, 'chuyen', -so, 0, now);
+  G.ghiSo(d.st, 'nhan', so, 0, now);
   G.tin(a.st, 'lm', 'Đã chuyển Galana cho ' + (tenD ? tenD.hienthi : 'đồng minh'),
     'Đã chuyển ' + G.so(so) + ' Galana trong nội bộ liên minh.');
   G.tin(d.st, 'lm', 'Nhận Galana từ ' + (tenA ? tenA.hienthi : 'đồng minh'),

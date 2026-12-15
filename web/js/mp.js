@@ -73,6 +73,14 @@
       G.LECH_GIO = goi.sv.now - Math.floor(Date.now() / 1000);
     }
     if (goi.st) {
+      var tk = goi.toi ? goi.toi.tk : MP.tk;
+      if (!window.ST) { U.vangMat = null; U.locTin = 'all'; U.moTin = {}; U.boLocHT = null; }
+      if (tk && goi.sv) try {
+        var khoa = 'thdc:last:' + tk + ':' + goi.st.t0;
+        var truoc = Number(localStorage.getItem(khoa));
+        if (truoc && goi.sv.now - truoc >= 300) U.vangMat = { tu: truoc, den: goi.sv.now };
+        localStorage.setItem(khoa, String(goi.sv.now));
+      } catch (error) { }
       MP._giuProjection(goi.st, window.ST);
       window.ST = goi.st;
       if (U.pi >= goi.st.planets.length) U.datPi(0, goi.st);
