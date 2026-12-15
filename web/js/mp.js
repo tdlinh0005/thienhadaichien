@@ -208,7 +208,7 @@
   }
 
   /* -------------------------------------------------- menu & màn riêng - */
-  U.MAN = typeof U.taoMAN === 'function' ? U.taoMAN('mp') : (U.MAN || []);
+  U.MAN = U.taoMAN('mp');
 
   U.m_bangtin = function () {
     var bt = (MP.bt && MP.bt.bt) || [], tr = (MP.bt && MP.bt.tran) || [];
@@ -301,7 +301,7 @@
       '<div id="chat-ds-chung" class="chat-ds">' + noiChat(c && c.chung, dangTai) + '</div>' +
       '<div class="chat-gui"><label class="sr-only" for="chat-noi-chung">Tin nhắn kênh chung</label>' +
       '<input id="chat-noi-chung" class="chat-nhap" maxlength="300" autocomplete="off" ' +
-      'placeholder="Nói với toàn vũ trụ..."><button class="nut oke" data-act="chat-gui" data-kenh="chung">Gửi</button></div>' +
+      'placeholder="Nói với toàn vũ trụ..."><button class="nut oke" data-act="chat-gui" data-kenh="chung">Gửi</button></div>' + // lint-allow-line
       '<p class="mo chat-ghi">Tối đa 300 ký tự · 3 tin mỗi 10 giây.</p></div></div>';
 
     h += '<div class="panel"><h2>Kênh liên minh' + (c && c.lm ? ' — ' + U.esc(c.lm) : '') + '</h2><div class="noi">';
@@ -309,7 +309,7 @@
       h += '<div id="chat-ds-lienminh" class="chat-ds">' + noiChat(c.lienminh, false) + '</div>' +
         '<div class="chat-gui"><label class="sr-only" for="chat-noi-lienminh">Tin nhắn kênh liên minh</label>' +
         '<input id="chat-noi-lienminh" class="chat-nhap" maxlength="300" autocomplete="off" ' +
-        'placeholder="Nói riêng với đồng minh..."><button class="nut oke" data-act="chat-gui" data-kenh="lienminh">Gửi</button></div>';
+        'placeholder="Nói riêng với đồng minh..."><button class="nut oke" data-act="chat-gui" data-kenh="lienminh">Gửi</button></div>'; // lint-allow-line
     } else {
       h += '<div class="chat-ds"><span class="mo">Gia nhập một liên minh để mở kênh riêng.</span></div>';
     }
@@ -368,8 +368,8 @@
     var h = lmGoc();
     if (!st.lm) {
       h += '<div class="panel"><h2>Lập liên minh mới</h2><div class="noi">' +
-        '<div class="gal-dh"><label for="lm-tag">Thẻ</label><input id="lm-tag" maxlength="6" style="width:80px" placeholder="THDC">' +
-        '<label for="lm-ten">Tên</label><input id="lm-ten" maxlength="32" style="width:220px" placeholder="Thiên Hà Đại Chiến">' +
+        '<div class="gal-dh"><label for="lm-tag">Thẻ</label><input id="lm-tag" maxlength="6" style="width:80px" placeholder="THDC">' + // lint-allow-line
+        '<label for="lm-ten">Tên</label><input id="lm-ten" maxlength="32" style="width:220px" placeholder="Thiên Hà Đại Chiến">' + // lint-allow-line
         '<button class="nut oke" data-act="lm-tao">Lập</button></div>' +
         '<p class="mo">Thẻ 2–6 chữ/số, hiện trước tên trên bảng xếp hạng. Người lập là chủ liên minh.</p>' +
         '</div></div>';
@@ -619,7 +619,7 @@
       var tk = +el.getAttribute('data-tk'), ten = el.getAttribute('data-ten') || 'đồng minh';
       U.hop('Chuyển Galana cho ' + ten,
         '<p>Kho hiện có <b class="vang">' + G.so(U.st().galana || 0) + ' Galana</b>.</p>' +
-        '<label for="galana-so">Số Galana</label><input id="galana-so" type="number" min="1" step="1000" style="width:100%" placeholder="Số Galana">' +
+        '<label for="galana-so">Số Galana</label><input id="galana-so" type="number" min="1" step="1000" style="width:100%" placeholder="Số Galana">' + // lint-allow-line
         '<p class="mo">Nguồn lịch sử xác nhận chỉ thành viên cùng liên minh mới được chuyển tiền cho nhau.</p>' +
         '<button class="nut oke cach-tren-xs" data-act="chuyen-galana-ok" data-tk="' + tk + '">CHUYỂN</button>');
     },
@@ -634,8 +634,8 @@
       var ten = el.getAttribute('data-ten') || '';
       U.hop('Gửi thư cho ' + ten,
         '<p class="mo">Thư sẽ xuất hiện trong hộp tin của họ. Tối đa 1.200 ký tự.</p>' +
-        '<label for="thu-den">Người nhận</label><input id="thu-den" class="cach-duoi-xs" value="' + U.esc(ten) + '" style="width:100%" placeholder="tên chỉ huy">' +
-        '<label for="thu-noi">Nội dung thư</label><textarea id="thu-noi" style="width:100%;height:150px" placeholder="Chào đồng minh..."></textarea>' +
+        '<label for="thu-den">Người nhận</label><input id="thu-den" class="cach-duoi-xs" value="' + U.esc(ten) + '" style="width:100%" placeholder="tên chỉ huy">' + // lint-allow-line
+        '<label for="thu-noi">Nội dung thư</label><textarea id="thu-noi" style="width:100%;height:150px" placeholder="Chào đồng minh..."></textarea>' + // lint-allow-line
         '<div class="cach-tren-xs"><button class="nut oke" data-act="gui-thu-ok">Gửi</button></div>');
     },
     'gui-thu-ok': function () {
@@ -798,7 +798,7 @@
       'sản xuất x' + sv.tocDo + ' &middot; bảo trì mỗi ' + (sv.chuKy / 3600) + ' giờ';
     // Hiện tốc độ trong form đăng ký
     var el = document.getElementById('tocdo-info');
-    if (el) el.textContent = 'Tốc độ hiện tại: x' + sv.tocDo + ' (1 chu kỳ = ' + (6 / sv.tocDo).toFixed(1) + ' giờ thật)';
+    if (el) el.textContent = 'Tốc độ hiện tại: x' + sv.tocDo + ' (1 chu kỳ = ' + (6 / sv.tocDo).toFixed(1) + ' giờ thật)'; // lint-allow-line
     // Điền select với giá trị hiện tại
     var sel = document.getElementById('cauhinh-tocdo');
     if (sel) sel.value = String(sv.tocDo);

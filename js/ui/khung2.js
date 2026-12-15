@@ -30,7 +30,7 @@ U.ve = function () {
   var st = U.st();
   if (!st) return;
   document.getElementById('tt-res').innerHTML = U.thanhRes();
-  U.veMenu(); U.veCanh(); U.veChonHT();
+  U.veWorkspace(); U.veMenu(); U.veCanh(); U.veChonHT();
   var f = U['m_' + U.man] || U.m_tongquan;
   document.getElementById('noidung').innerHTML = f();
   document.getElementById('chan-tt').innerHTML =

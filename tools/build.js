@@ -1,4 +1,5 @@
-/* Gộp toàn bộ game vào một file HTML duy nhất: node tools/build.js [file-ra] */
+/* Gộp toàn bộ game vào một file HTML duy nhất: node tools/build.js [file-ra]
+ * Kiểm tra hình ảnh Gate B chạy riêng: npm run test:visual (tools/test-visual-gate.mjs). */
 const fs = require("node:fs");
 const path = require("node:path");
 const manifest = require("./source-manifest.js");

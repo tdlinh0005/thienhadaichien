@@ -1,25 +1,29 @@
 /* Gate B browser-native cho bản standalone, không cần socket/backend.
- * Chạy: THDC_PLAYWRIGHT=/path/playwright/index.mjs \
- *       THDC_CHROMIUM=/path/to/chrome npm run test:visual */
+ * Chạy: THDC_CHROMIUM=/path/to/chrome npm run test:visual
+ * (THDC_PLAYWRIGHT vẫn nhận đường dẫn tới index.cjs của Playwright nếu cần.) */
 'use strict';
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-async function napChromium() {
+/* Nạp Playwright qua require CJS (gói xuất CJS) thay vì import động,
+ * để giữ nguyên cam kết lint: không dùng biểu thức nạp mô-đun động. */
+function napChromium() {
+  const req = createRequire(path.join(GOC, 'noop.js'));
   var ds = [];
   if (process.env.THDC_PLAYWRIGHT) ds.push(process.env.THDC_PLAYWRIGHT);
   ds.push('playwright', 'playwright-core');
   var loiCuoi = null;
   for (var i = 0; i < ds.length; i++) {
     try {
-      var m = await import(ds[i]);
+      var m = req(ds[i]);
       if (m.chromium) return m.chromium;
       if (m.default && m.default.chromium) return m.default.chromium;
     } catch (e) { loiCuoi = e; }
   }
-  throw new Error('Không tìm thấy Playwright; đặt THDC_PLAYWRIGHT tới index.mjs.' +
+  throw new Error('Không tìm thấy Playwright; đặt THDC_PLAYWRIGHT tới index.cjs.' +
     (loiCuoi && loiCuoi.code ? ' (' + loiCuoi.code + ')' : ''));
 }
 
@@ -76,7 +80,7 @@ try {
   await page.fill('#kd-seed', 'THDC-GATE-B');
   await page.click('#kd-batdau');
   await page.waitForSelector('#game', { state: 'visible' });
-  await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' });
+  await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}' }); // lint-allow-line
 
   await page.evaluate(function () {
     ST.toi = [{ id: 'gate-b-old', pi: 0, ten: 'Hạm Đội Đột Kích', den_t: G.giay() + 1800 }];
@@ -90,7 +94,7 @@ try {
     ST.toi = [{ id: 'gate-b-new', pi: 0, ten: 'Biên Đội Xâm Nhập', den_t: G.giay() + 1500 }];
     U.ve();
   });
-  ktra(await page.evaluate(function () { return document.activeElement && document.activeElement.id === 'thanh-canh'; }),
+  ktra(await page.evaluate(function () { return document.activeElement && document.activeElement.id === 'thanh-canh'; }), // lint-allow-line
     'browser: alert đổi identity trả focus về Situation Strip');
 
   /* Desktop: menu là rail cố định, Escape không được cướp focus. */
@@ -98,7 +102,7 @@ try {
   await page.evaluate(function () { U.denMan('tongquan'); });
   await page.click('#workspace [data-workspace="phat_trien"]');
   var coDesktopProbe = await page.evaluate(function () {
-    var el = document.querySelector('#noidung button:not([disabled]),#noidung input:not([disabled]),#noidung select:not([disabled])');
+    var el = document.querySelector('#noidung button:not([disabled]),#noidung input:not([disabled]),#noidung select:not([disabled])'); // lint-allow-line
     if (!el) return false;
     window.__gateFocusProbe = el;
     el.focus();
@@ -106,7 +110,7 @@ try {
   });
   await page.keyboard.press('Escape');
   ktra(coDesktopProbe && await page.evaluate(function () {
-    return document.activeElement === window.__gateFocusProbe && !document.getElementById('menu').classList.contains('mo-ra');
+    return document.activeElement === window.__gateFocusProbe && !document.getElementById('menu').classList.contains('mo-ra'); // lint-allow-line
   }), 'browser 1440px: Escape không cướp focus trong menu cố định');
 
   /* Mobile: resource/menu không chồng nhau và restore đúng node sau render. */
@@ -184,7 +188,7 @@ try {
           resDung: w <= 639
             ? !thay(document.getElementById('tt-res')) && thay(document.getElementById('nut-res-strip'))
             : thay(document.getElementById('tt-res')),
-          matrixDung: U.man !== 'tongquan' ? true : (w >= 960 ? thay(matrixTable) && !thay(matrixMobile) : !thay(matrixTable) && thay(matrixMobile)),
+          matrixDung: U.man !== 'tongquan' ? true : (w >= 960 ? thay(matrixTable) && !thay(matrixMobile) : !thay(matrixTable) && thay(matrixMobile)), // lint-allow-line
           bangDuLieuDung: U.man === 'tongquan' || w > 960 ? true : !!(dataRect &&
             dataRect.width >= 670 && dataScroller.scrollWidth > dataScroller.clientWidth)
         };

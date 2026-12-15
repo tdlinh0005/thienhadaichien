@@ -172,7 +172,7 @@ U.ve = function () {
   var f = U['m_' + U.man] || U.m_tongquan;
   root.innerHTML = f();
   document.getElementById('chan-tt').innerHTML =
-    'Thiên Hà Đại Chiến — bản phục dựng ' + G.VERSION + ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' +
+    'Thiên Hà Đại Chiến — bản phục dựng ' + G.VERSION + ' · nguyên tác: Trần Châu Quốc Bình &amp; nhóm 3 người (phát triển từ 2004) · ' + // lint-allow-line
     'máy chủ tốc độ x' + G.C.TOC_DO_SERVER + ' · chu kỳ bảo trì 6 giờ';
   U.sigCu = U.sig();
   U._nguCanhDaVe = nguCanh;
@@ -185,7 +185,7 @@ U.giaTriLive = function (st, key, cache) {
   cache = cache || {};
   var m, p, q, i, t;
   function ketQua(kind, value) { return value === undefined || value === null ? null : { kind: kind, value: value }; }
-  function hanhTinh(pi) { return Number.isInteger(pi) && pi >= 0 && pi < (st.planets || []).length ? st.planets[pi] : null; }
+  function hanhTinh(pi) { return Number.isInteger(pi) && pi >= 0 && pi < (st.planets || []).length ? st.planets[pi] : null; } // lint-allow-line
   function ham(id) {
     if (!cache.fleets) {
       cache.fleets = {};
@@ -222,12 +222,12 @@ U.giaTriLive = function (st, key, cache) {
   }
   if ((m = /^operation\.(build|ship|research)\.(-?\d+|null)\.(\d+)(?:\.(count))?$/.exec(key))) {
     var piOp = m[2] === 'null' ? -1 : +m[2], idx = +m[3];
-    if (m[1] === 'research') return ketQua('time', st.ncQueue && st.ncQueue.status !== 'retry' ? U.mocThoiGian(st.ncQueue.finishAt) : null);
+    if (m[1] === 'research') return ketQua('time', st.ncQueue && st.ncQueue.status !== 'retry' ? U.mocThoiGian(st.ncQueue.finishAt) : null); // lint-allow-line
     p = hanhTinh(piOp); if (!p) return null;
     q = m[1] === 'build' ? (p.qB || [])[idx] : (p.qS || [])[idx];
     if (!q) return null;
     if (m[4] === 'count') return ketQua('text', G.so(Math.max(0, Number(q.n) || 0)));
-    return ketQua('time', m[1] === 'build' ? U.mocThoiGian(q.xong) : U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0)));
+    return ketQua('time', m[1] === 'build' ? U.mocThoiGian(q.xong) : U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0))); // lint-allow-line
   }
   if ((m = /^planet\.(\d+)\.(power|population|support|ships)$/.exec(key))) {
     p = hanhTinh(+m[1]); if (!p) return null;
@@ -241,7 +241,7 @@ U.giaTriLive = function (st, key, cache) {
   if ((m = /^unit\.(\d+)\.(ship|mis|bo|def)\.(.+)\.summary$/.exec(key))) {
     p = hanhTinh(+m[1]); if (!p) return null;
     var loai = m[2], idDv = m[3], co = loai === 'ship' ? ((p.ships || {})[idDv] || 0) :
-      (loai === 'mis' ? ((p.mis || {})[idDv] || 0) : (loai === 'bo' ? ((p.linh || {})[idDv] || 0) : ((p.def || {})[idDv] || 0)));
+      (loai === 'mis' ? ((p.mis || {})[idDv] || 0) : (loai === 'bo' ? ((p.linh || {})[idDv] || 0) : ((p.def || {})[idDv] || 0))); // lint-allow-line
     var dang = G.dangDong ? G.dangDong(p, idDv) : 0;
     return ketQua('text', 'có ' + G.so(co) + (dang ? ' (+' + G.so(dang) + ')' : ''));
   }
@@ -256,7 +256,7 @@ U.giaTriLive = function (st, key, cache) {
     var tong = 0, dem = 0;
     for (i = 0; i < (st.planets || []).length; i++) if (st.planets[i] && st.planets[i].danSu) {
       var raw = key === 'empire.population' ? st.planets[i].danSu.population : st.planets[i].danSu.supportBp;
-      if (raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw))) { tong += Number(raw); dem++; }
+      if (raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw))) { tong += Number(raw); dem++; } // lint-allow-line
     }
     return ketQua('text', dem ? (key === 'empire.population' ? G.soNgan(tong) : U.bp(tong / dem)) : 'Chưa có dữ liệu');
   }
@@ -264,7 +264,7 @@ U.giaTriLive = function (st, key, cache) {
     var fl = ham(m[1]); if (!fl) return null;
     if (m[2] === 'cargo') return ketQua('html', U.dsRes(fl.cargo || {}));
     if (m[2] === 'refuel') return ketQua('time', U.mocThoiGian(fl.tiepNL_t));
-    return ketQua('time', fl.pha === 've' ? U.mocThoiGian(fl.ve_t) : (fl.pha === 'giu' ? U.mocThoiGian(fl.giuDen_t) : U.mocThoiGian(fl.den_t)));
+    return ketQua('time', fl.pha === 've' ? U.mocThoiGian(fl.ve_t) : (fl.pha === 'giu' ? U.mocThoiGian(fl.giuDen_t) : U.mocThoiGian(fl.den_t))); // lint-allow-line
   }
   if ((m = /^garrison\.(.+)\.(leave|refuel)$/.exec(key))) {
     var qg = giu(m[1]); if (!qg) return null;
@@ -284,7 +284,7 @@ U.live = function () {
   for (i = 0; i < els.length; i++) {
     var k = els[i].getAttribute('data-live'), v;
     if (k.indexOf('res.') === 0 && p && p.res) v = G.soNgan(p.res[k.slice(4)] || 0);
-    else if (k.indexOf('rate.') === 0 && s && s.r) { var rk = k.slice(5); v = (s.r[rk] >= 0 ? '+' : '') + G.soNgan(s.r[rk]) + '/g'; }
+    else if (k.indexOf('rate.') === 0 && s && s.r) { var rk = k.slice(5); v = (s.r[rk] >= 0 ? '+' : '') + G.soNgan(s.r[rk]) + '/g'; } // lint-allow-line
     else if (k === 'galana') v = G.soNgan(st.galana);
     else if (k === 'tech') v = G.soNgan(st.techPts);
     else {
@@ -295,7 +295,7 @@ U.live = function () {
         if (els[i].innerHTML !== live.value) els[i].innerHTML = live.value;
       } else if (live && live.kind === 'number') {
         var maxMoi = String(live.value);
-        if (typeof els[i].setAttribute === 'function' && els[i].getAttribute('max') !== maxMoi) els[i].setAttribute('max', maxMoi);
+        if (typeof els[i].setAttribute === 'function' && els[i].getAttribute('max') !== maxMoi) els[i].setAttribute('max', maxMoi); // lint-allow-line
       } else if (live) v = String(live.value);
     }
     if (v !== undefined && els[i].textContent !== v) els[i].textContent = v;

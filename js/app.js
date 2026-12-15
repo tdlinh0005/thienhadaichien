@@ -296,9 +296,12 @@ var ACT = {
     U.hop('Đổi mục tiêu hạm đội #' + fid,
       '<p>Hạm đội đang bay tới <b>' + G.tdStr(f.den) + '</b>. Nhập toạ độ mới — thời gian bay được tính lại từ ' +
       'vị trí hiện tại của hạm đội. Phí: <b>' + G.C.DOI_MUC_TIEU_GALANA + ' Galana</b> cộng nhiên liệu phụ trội.</p>' +
-      '<div class="hd-td"><input id="dh-g" aria-label="Thiên hà mục tiêu mới" type="number" min="1" max="' + G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' +
-      '<input id="dh-h" aria-label="Hệ mục tiêu mới" type="number" min="1" max="' + G.C.SO_HE + '" value="' + f.den.h + '">:' +
-      '<input id="dh-p" aria-label="Ô mục tiêu mới" type="number" min="1" max="' + G.C.SO_HANH_TINH + '" value="' + f.den.p + '">' +
+      '<div class="hd-td"><input id="dh-g" aria-label="Thiên hà mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_THIEN_HA + '" value="' + f.den.g + '">:' +
+      '<input id="dh-h" aria-label="Hệ mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_HE + '" value="' + f.den.h + '">:' +
+      '<input id="dh-p" aria-label="Ô mục tiêu mới" type="number" min="1" max="' +
+      G.C.SO_HANH_TINH + '" value="' + f.den.p + '">' +
       '<button class="nut oke" data-act="doihuong-ok" data-fid="' + fid + '">Phát lệnh đổi hướng</button></div>');
   },
   'doihuong-ok': function (el) {
@@ -361,7 +364,8 @@ var ACT = {
       ' sẽ mất. Ô toạ độ trở về trạng thái trống, ai cũng có thể tới chiếm. <b>Không lấy lại được.</b></p>' +
       '<label for="bh-xn">Gõ chữ <b>BO</b> để xác nhận:</label><br>' +
       '<input id="bh-xn" maxlength="10" style="width:120px"> ' +
-      '<button class="nut xoa" data-act="bo-hoang-ok" data-pi="' + U.pi + '" data-planet-key="' + U.esc(planetKey) + '">Bỏ hoang</button>');
+      '<button class="nut xoa" data-act="bo-hoang-ok" data-pi="' + U.pi + '" data-planet-key="' +
+      U.esc(planetKey) + '">Bỏ hoang</button>');
   },
   'bo-hoang-ok': function (el) {
     var e2 = document.getElementById('bh-xn'), st = U.st();

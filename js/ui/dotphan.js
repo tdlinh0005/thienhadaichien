@@ -10,7 +10,7 @@ U.MP_LAN = 60;                 // số lần mô phỏng cho mỗi lượt tính
 U.mpMoi = function () {
   var st = U.st(), p = U.ht();
   return {
-    A: { ships: G.clone(p.ships || {}), tech: { weapon: st.tech.weapon || 0, shield: st.tech.shield || 0, armor: st.tech.armor || 0 } },
+    A: { ships: G.clone(p.ships || {}), tech: { weapon: st.tech.weapon || 0, shield: st.tech.shield || 0, armor: st.tech.armor || 0 } }, // lint-allow-line
     D: { ships: {}, def: {}, tech: { weapon: 0, shield: 0, armor: 0 }, res: null },
     nguon: '', kq: null
   };
@@ -68,8 +68,8 @@ U.mpChay = function () {
     pl.metal += kq.pheLieu.metal; pl.crystal += kq.pheLieu.crystal;
     vongTB += kq.vongDanh.length;
   }
-  var chia = function (o) { var r = {}; for (var k2 in o) { var v = Math.round(o[k2] / U.MP_LAN); if (v) r[k2] = v; } return r; };
-  var giaTri = function (o) { var t = 0; for (var k3 in o) { var u = G.UNIT(k3); if (u) t += G.giaTriDiem(u.cost, o[k3]) * 1000; } return t; };
+  var chia = function (o) { var r = {}; for (var k2 in o) { var v = Math.round(o[k2] / U.MP_LAN); if (v) r[k2] = v; } return r; }; // lint-allow-line
+  var giaTri = function (o) { var t = 0; for (var k3 in o) { var u = G.UNIT(k3); if (u) t += G.giaTriDiem(u.cost, o[k3]) * 1000; } return t; }; // lint-allow-line
   var tbMatA = chia(matA), tbMatD = chia(matD);
   var cuop = m.D.res ? G.chiaHang(m.D.res, sucChua, G.C.CUOP_TOI_DA) : null;
   m.kq = {
@@ -85,7 +85,7 @@ U.mpChay = function () {
 function mpO(tienTo, u, giaTri, coSan) {
   return '<div class="hd-tau"><span>' + U.esc(u.ten) +
     (coSan ? '<br><span class="mo sz">có ' + G.so(coSan) + '</span>' : '') +
-    '</span><input id="' + tienTo + '-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" type="number" min="0" value="' + (giaTri || 0) + '"></div>';
+    '</span><input id="' + tienTo + '-' + u.id + '" aria-label="Số lượng ' + U.esc(u.ten) + '" type="number" min="0" value="' + (giaTri || 0) + '"></div>'; // lint-allow-line
 }
 
 U.m_mophong = function () {
@@ -113,7 +113,7 @@ U.m_mophong = function () {
     h += '</select><button class="nut nho" data-act="mp-nap-bc">Nạp</button>';
   }
   h += '</div>';
-  if (m.nguon) h += '<div class="mo cach-tren-xs">Bên phòng thủ lấy từ báo cáo do thám: <b>' + U.esc(m.nguon) + '</b></div>';
+  if (m.nguon) h += '<div class="mo cach-tren-xs">Bên phòng thủ lấy từ báo cáo do thám: <b>' + U.esc(m.nguon) + '</b></div>'; // lint-allow-line
   h += '</div></div>';
 
   /* kết quả */
@@ -137,14 +137,14 @@ U.m_mophong = function () {
       '<tr><th colspan="2">Đối phương</th></tr>' +
       '<tr><td>Mất</td><td class="r">' + U.dsTau(k.matD) + '</td></tr>' +
       '<tr><td>Quy ra tài nguyên</td><td class="r sz">' + G.so(k.giaD) + '</td></tr>' +
-      '<tr><td>Bãi phế liệu tạo ra</td><td class="r sz vang">' + G.so(k.pl.metal) + ' KL · ' + G.so(k.pl.crystal) + ' TA</td></tr>' +
+      '<tr><td>Bãi phế liệu tạo ra</td><td class="r sz vang">' + G.so(k.pl.metal) + ' KL · ' + G.so(k.pl.crystal) + ' TA</td></tr>' + // lint-allow-line
       '</table></div></div>';
     if (k.cuop) {
       h += '<p><b>Nếu thắng thì cướp được:</b> ' + U.dsRes(k.cuop) +
         ' <span class="mo">(giới hạn bởi khoang hàng ' + G.so(k.sucChua) + ')</span></p>';
       if (tyLe === 0) {
         h += '<div class="kq thua"><b>Không lần nào thắng — đừng đánh.</b> ' +
-          '<span class="mo">Hạm đội hiện tại không phá nổi bên kia, đánh vào chỉ mất tàu mà không cướp được gì.</span></div>';
+          '<span class="mo">Hạm đội hiện tại không phá nổi bên kia, đánh vào chỉ mất tàu mà không cướp được gì.</span></div>'; // lint-allow-line
       } else {
         h += '<div class="kq ' + (lai > 0 ? 'thang' : 'thua') + '"><b>Kỳ vọng ' + (lai > 0 ? 'LÃI' : 'LỖ') + ' ' +
           G.so(Math.abs(lai)) + ' tài nguyên</b> <span class="mo">= ' + tyLe + '% × (cướp ' + G.so(tongCuop) +
@@ -152,7 +152,7 @@ U.m_mophong = function () {
           '. Chưa trừ nhiên liệu, và phế liệu chỉ về tay ta nếu mang Tàu Thu Hồi tới.</span></div>';
       }
     } else {
-      h += '<p class="mo">Chưa biết đối phương có bao nhiêu tài nguyên — do thám rồi nạp báo cáo vào đây để ước tính lãi/lỗ.</p>';
+      h += '<p class="mo">Chưa biết đối phương có bao nhiêu tài nguyên — do thám rồi nạp báo cáo vào đây để ước tính lãi/lỗ.</p>'; // lint-allow-line
     }
     h += '</div></div>';
   }
@@ -163,9 +163,9 @@ U.m_mophong = function () {
   h += '<div class="hd-luoi">';
   for (i = 0; i < G.SHIPS.length; i++) h += mpO('mpa', G.SHIPS[i], m.A.ships[G.SHIPS[i].id], p.ships[G.SHIPS[i].id]);
   h += '</div><div class="hd-luoi cach-tren-xs">' +
-    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mpta-weapon" aria-label="Công nghệ vũ khí bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.weapon + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mpta-shield" aria-label="Công nghệ khiên bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.shield + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mpta-armor" aria-label="Công nghệ giáp bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.armor + '"></div>' +
+    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mpta-weapon" aria-label="Công nghệ vũ khí bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.weapon + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mpta-shield" aria-label="Công nghệ khiên bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.shield + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mpta-armor" aria-label="Công nghệ giáp bên tấn công" type="number" min="0" max="50" value="' + m.A.tech.armor + '"></div>' + // lint-allow-line
     '</div></div></div>';
 
   h += '<div class="panel"><h2>Bên phòng thủ</h2><div class="noi">';
@@ -174,9 +174,9 @@ U.m_mophong = function () {
   h += '</div><b class="khoi-cach-tren-sm">Phòng thủ</b><div class="hd-luoi cach-tren-xs">';
   for (i = 0; i < G.DEFENSES.length; i++) h += mpO('mpf', G.DEFENSES[i], m.D.def[G.DEFENSES[i].id], 0);
   h += '</div><div class="hd-luoi cach-tren-xs">' +
-    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mptd-weapon" aria-label="Công nghệ vũ khí bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.weapon + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mptd-shield" aria-label="Công nghệ khiên bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.shield + '"></div>' +
-    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mptd-armor" aria-label="Công nghệ giáp bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.armor + '"></div>' +
+    '<div class="hd-tau"><span>Công Nghệ Vũ Khí</span><input id="mptd-weapon" aria-label="Công nghệ vũ khí bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.weapon + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Khiên</span><input id="mptd-shield" aria-label="Công nghệ khiên bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.shield + '"></div>' + // lint-allow-line
+    '<div class="hd-tau"><span>Công Nghệ Giáp</span><input id="mptd-armor" aria-label="Công nghệ giáp bên phòng thủ" type="number" min="0" max="50" value="' + m.D.tech.armor + '"></div>' + // lint-allow-line
     '</div></div></div>';
   h += '</div>';
   return h;

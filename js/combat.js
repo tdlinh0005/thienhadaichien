@@ -35,8 +35,10 @@ function gomBen(ships, def, tech, ben, thuDat, bo, nguon, loaiHT) {
    * được truyền vào — tức trận đổ bộ nơi tàu bay đã chạm khí quyển. */
   if (ships) for (id in ships) if (ships[id] > 0 && G.S(id))
     out.push(nhom(id, ships[id], tech, ben, 1, nguon, loaiHT ? G.hsDiaHinh(id, loaiHT) : 1));
-  if (def) for (id in def) if (def[id] > 0 && G.D(id)) out.push(nhom(id, def[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
-  if (bo) for (id in bo) if (bo[id] > 0 && G.BB(id)) out.push(nhom(id, bo[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
+  if (def) for (id in def) if (def[id] > 0 && G.D(id))
+    out.push(nhom(id, def[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
+  if (bo) for (id in bo) if (bo[id] > 0 && G.BB(id))
+    out.push(nhom(id, bo[id], tech, ben, thuDat, -1, G.hsDiaHinh(id, loaiHT)));
   return out;
 }
 
@@ -219,7 +221,8 @@ G.danhTran = function (A, D, seed) {
           /* xấp xỉ nhị thức B(m, 0.7): tránh vòng lặp O(m) khi m tới hàng triệu.
              Độ lệch chuẩn sqrt(m·p·(1-p)) ≈ sqrt(0.21m); sai số nhỏ hơn 1 đơn vị
              trên m lớn — không ảnh hưởng cân bằng game. */
-          sua = Math.round(m * G.C.SUA_CONG_SU + (rnd() * 2 - 1) * Math.sqrt(m * G.C.SUA_CONG_SU * (1 - G.C.SUA_CONG_SU)));
+          sua = Math.round(m * G.C.SUA_CONG_SU +
+            (rnd() * 2 - 1) * Math.sqrt(m * G.C.SUA_CONG_SU * (1 - G.C.SUA_CONG_SU)));
           if (sua < 0) sua = 0; else if (sua > m) sua = m;
         } else {
           sua = 0;

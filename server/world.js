@@ -673,7 +673,8 @@ TheGioi.prototype.choHuy = function (tk, choId) {
 
 /* Danh sách đơn mở một loại cho /api/cho. */
 TheGioi.prototype.choDS = function (loai) {
-  return { loai: loai === 'tudo' ? 'tudo' : 'sieuthi', don: this.kho.q.choMoLoai.all(loai === 'tudo' ? 'tudo' : 'sieuthi') };
+  var loaiChuan = loai === 'tudo' ? 'tudo' : 'sieuthi';
+  return { loai: loaiChuan, don: this.kho.q.choMoLoai.all(loaiChuan) };
 };
 
 TheGioi.prototype.laDongMinh = function (tkA, tkD) {

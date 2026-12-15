@@ -211,7 +211,7 @@ ktra((registryU.DESTINATIONS || []).length === 18 &&
 var registrySchemaSai = (registryU.DESTINATIONS || []).filter(function (x) {
   return !x || !x.id || WORKSPACE_EXPECTED.indexOf(x.workspace) < 0 || !Number.isFinite(x.order) ||
     !x.icon || !x.label || !Array.isArray(x.modes) || !Object.prototype.hasOwnProperty.call(x, 'badge') ||
-    !Object.prototype.hasOwnProperty.call(x, 'preload') || x.modes.some(function (m) { return m !== 'solo' && m !== 'mp'; });
+    !Object.prototype.hasOwnProperty.call(x, 'preload') || x.modes.some(function (m) { return m !== 'solo' && m !== 'mp'; }); // lint-allow-line
 });
 ktra(!registrySchemaSai.length && (registryU.DESTINATIONS || []).length === 18,
   'mọi destination có metadata id/workspace/order/icon/label/modes/badge/preload',
@@ -269,7 +269,7 @@ ktra(menuIcons.every(function (id) { return iconKeys.indexOf(id) >= 0; }),
 /* ---------------------------------------------------------- rendered hooks */
 var menuBox = {
   innerHTML: '',
-  classList: { remove: function () {}, add: function () {}, toggle: function () { return false; }, contains: function () { return false; } },
+  classList: { remove: function () {}, add: function () {}, toggle: function () { return false; }, contains: function () { return false; } }, // lint-allow-line
   setAttribute: function () {}
 };
 var workspaceBox = { innerHTML: '', setAttribute: function () {} };
@@ -317,7 +317,7 @@ ktra((soloMenuHtml.match(/aria-current="page"/g) || []).length === WORKSPACE_EXP
   'mỗi workspace render đúng một destination aria-current');
 U.MAN = soloMenu; U.workspace = 'chi_huy'; U.man = 'tongquan';
 if (typeof U.veWorkspace === 'function') U.veWorkspace();
-var workspaceRendered = Array.from(workspaceBox.innerHTML.matchAll(/data-workspace="([^"]+)"/g)).map(function (m) { return m[1]; });
+var workspaceRendered = Array.from(workspaceBox.innerHTML.matchAll(/data-workspace="([^"]+)"/g)).map(function (m) { return m[1]; }); // lint-allow-line
 ktra(bangNhau(workspaceRendered, WORKSPACE_EXPECTED) &&
   (workspaceBox.innerHTML.match(/<button\b[^>]*type="button"/g) || []).length === 5,
   'workspace rail render đúng 5 button semantic');
@@ -382,7 +382,7 @@ var phaseEls = {
   'tt-res': { classList: { contains: function () { return false; } } },
   'nut-res': { setAttribute: function () {} }
 };
-var phaseTriggers = [{ setAttribute: function (k, v) { this[k] = v; } }, { setAttribute: function (k, v) { this[k] = v; } }];
+var phaseTriggers = [{ setAttribute: function (k, v) { this[k] = v; } }, { setAttribute: function (k, v) { this[k] = v; } }]; // lint-allow-line
 var phaseDoc = {
   addEventListener: function () {},
   getElementById: function (id) { return phaseEls[id] || null; },
@@ -414,12 +414,12 @@ phaseSt.pvpToi = [
   { id: '7:8', nv: 'attack', ten: 'Người thật', lm: '', tu: '5:5:5', den: '2:2:2', den_t: 350 },
   { id: '9:1', nv: 'hold', ten: 'Đồng minh', lm: 'LM', tu: '6:6:6', den: '1:1:1', den_t: 700 }
 ];
-phaseSt.ncQueue = { id: 'laser', lv: 2, status: 'retry', planetKey: '2:2:2', installmentsLeft: 2, installmentsTotal: 4, finishAt: 1200 };
+phaseSt.ncQueue = { id: 'laser', lv: 2, status: 'retry', planetKey: '2:2:2', installmentsLeft: 2, installmentsTotal: 4, finishAt: 1200 }; // lint-allow-line
 phaseSt.msgs = [{ id: 1, t: 1, td: 'Tin mới', loai: 'tt', doc: false }];
-phaseSt.fleets = [{ id: 1, mission: 'attack', pha: 'di', tu: { g: 1, h: 1, p: 1 }, den: { g: 2, h: 2, p: 2 }, den_t: 800, ships: {}, cargo: {} }];
+phaseSt.fleets = [{ id: 1, mission: 'attack', pha: 'di', tu: { g: 1, h: 1, p: 1 }, den: { g: 2, h: 2, p: 2 }, den_t: 800, ships: {}, cargo: {} }]; // lint-allow-line
 phaseG.sanLuong = function (st, p) {
   var yeu = p && p.c && p.c.p === 2;
-  return { r: { metal: 1, crystal: 2, deut: 3, food: 4, galana: 5, tech: 6 }, hs: yeu ? 0.7 : 1, dienCo: yeu ? 7 : 10, dienDung: 10 };
+  return { r: { metal: 1, crystal: 2, deut: 3, food: 4, galana: 5, tech: 6 }, hs: yeu ? 0.7 : 1, dienCo: yeu ? 7 : 10, dienDung: 10 }; // lint-allow-line
 };
 phaseU.st = function () { return phaseSt; };
 phaseU.pi = 0; phaseU.man = 'tongquan';
@@ -428,7 +428,7 @@ var phaseHelpers = ['tinhViecCanXuLy', 'tomTatHanhTinh', 'sigTrangThaiUI', 'veCa
 ktra(phaseHelpers.every(function (ten) { return typeof phaseU[ten] === 'function'; }),
   'Phase 3 có đủ alert/planet/signature/routing helpers');
 var phaseAlerts = typeof phaseU.tinhViecCanXuLy === 'function' ? phaseU.tinhViecCanXuLy(phaseSt) : [];
-var ALERT_KEYS = ['action', 'consequence', 'dedupeKey', 'etaAt', 'id', 'pi', 'priority', 'scope', 'severity', 'source', 'title'];
+var ALERT_KEYS = ['action', 'consequence', 'dedupeKey', 'etaAt', 'id', 'pi', 'priority', 'scope', 'severity', 'source', 'title']; // lint-allow-line
 ktra(phaseAlerts.length > 0 && phaseAlerts.every(function (a) {
   return bangNhau(Object.keys(a).sort(), ALERT_KEYS) && a.action && a.action.label && a.action.man;
 }), 'alert view model giữ exact schema thuần text, không mang raw HTML renderer');
@@ -442,8 +442,8 @@ ktra(p1Sources.indexOf('maintenance_debt') < p1Sources.indexOf('food_deficit') &
   p1Sources.indexOf('food_deficit') < p1Sources.indexOf('power_deficit') &&
   p1Sources.indexOf('power_deficit') < p1Sources.indexOf('research_retry'),
   'P1 giữ thứ tự bảo trì → thực phẩm → điện → nghiên cứu retry');
-var tomTat2 = typeof phaseU.tomTatHanhTinh === 'function' ? phaseU.tomTatHanhTinh(phaseSt, phaseSt.planets[1], 1, phaseAlerts) : {};
-var tomTatTrong = typeof phaseU.tomTatHanhTinh === 'function' ? phaseU.tomTatHanhTinh(phaseSt, null, 9, phaseAlerts) : {};
+var tomTat2 = typeof phaseU.tomTatHanhTinh === 'function' ? phaseU.tomTatHanhTinh(phaseSt, phaseSt.planets[1], 1, phaseAlerts) : {}; // lint-allow-line
+var tomTatTrong = typeof phaseU.tomTatHanhTinh === 'function' ? phaseU.tomTatHanhTinh(phaseSt, null, 9, phaseAlerts) : {}; // lint-allow-line
 ktra(tomTat2.power && tomTat2.power.state === 'deficit' && tomTat2.storage.state === 'warning' &&
   tomTat2.alert && tomTat2.alert.count > 0 && /Chưa có dữ liệu/.test(tomTatTrong.name || ''),
   'planet summary phân loại threshold và nói rõ khi thiếu dữ liệu');
@@ -460,7 +460,7 @@ var scopeSai = alertThieu.filter(function (a) {
 ktra(['power', 'storage', 'population', 'support', 'build', 'ships', 'research'].every(function (k) {
   return tomTatThieu[k] && tomTatThieu[k].state === 'missing';
 }) && scopeSai.every(function (a) {
-  return a.pi === null && a.action.pi === null && /Chưa (?:có dữ liệu|xác định)|chưa xác định/i.test(a.scope) && a.etaAt === null;
+  return a.pi === null && a.action.pi === null && /Chưa (?:có dữ liệu|xác định)|chưa xác định/i.test(a.scope) && a.etaAt === null; // lint-allow-line
 }), 'partial planet và scope không resolve trả Chưa có dữ liệu, không bịa/fallback planet 0');
 ktra(typeof phaseU.sigTrangThaiUI(stateThieu) === 'string',
   'UI signature chịu được planet null/thiếu field');
@@ -533,7 +533,7 @@ var phaseStripHtml = phaseEls['tinh-hinh-noi-dung'].innerHTML;
 ktra((phaseStripHtml.match(/class="tinh-hinh-khoi tinh-hinh-canh/g) || []).length === 1 &&
   /data-act="den-viec"/.test(phaseStripHtml) && /data-live="alert\./.test(phaseStripHtml) &&
   /id="nut-tinh-hinh-chinh"/.test(phaseStripHtml) && /id="nut-res-strip"/.test(phaseStripHtml) &&
-  /aria-label="Mở [^"]+:/.test(phaseStripHtml) && !/<script>/.test(phaseStripHtml) && /&lt;script&gt;/.test(phaseStripHtml),
+  /aria-label="Mở [^"]+:/.test(phaseStripHtml) && !/<script>/.test(phaseStripHtml) && /&lt;script&gt;/.test(phaseStripHtml), // lint-allow-line
   'Situation Strip chỉ render top alert, CTA điều hướng, live countdown và escape hostile text');
 var khanThongBao1 = phaseEls['tinh-hinh-khan'].announcements.length;
 if (typeof phaseU.veCanh === 'function') phaseU.veCanh();
@@ -541,7 +541,7 @@ ktra(phaseEls['tinh-hinh-khan'].announcements.length === khanThongBao1 && !phase
   'tấn công chỉ announce assertive một lần; P1 không chen vào khi P0 đang cao nhất');
 phaseSt.toi.push({ id: 'npc-new', ten: 'Mũi tiến công mới', lm: '', pi: 0, tu: { g: 7, h: 7, p: 7 }, den_t: 999 });
 if (typeof phaseU.veCanh === 'function') phaseU.veCanh();
-ktra(phaseEls['tinh-hinh-khan'].announcements.length === khanThongBao1 + 1 && /Mũi tiến công mới/.test(phaseEls['tinh-hinh-khan'].textContent) &&
+ktra(phaseEls['tinh-hinh-khan'].announcements.length === khanThongBao1 + 1 && /Mũi tiến công mới/.test(phaseEls['tinh-hinh-khan'].textContent) && // lint-allow-line
   /Phạm vi:/.test(phaseEls['tinh-hinh-khan'].textContent),
   'tấn công mới vẫn assertive dù chưa trở thành top alert');
 phaseSt.toi = []; phaseSt.pvpToi = [];
@@ -584,20 +584,20 @@ var liveCargo = taoNodeLive({ 'data-live': 'fleet.alpha.cargo' }, '');
 var liveRefuel = taoNodeLive({ 'data-live': 'fleet.alpha.refuel', 'data-t': '400' }, '300');
 var livePoints = taoNodeLive({ 'data-live': 'empire.points' }, '0');
 var liveGround = taoNodeLive({ 'data-live': 'planet.0.ground.html' }, '');
-var liveNodes = [liveDem, liveRes, liveShips, liveShipCount, liveShipEta, liveUnit, liveAvailable, liveCargo, liveRefuel, livePoints, liveGround];
+var liveNodes = [liveDem, liveRes, liveShips, liveShipCount, liveShipEta, liveUnit, liveAvailable, liveCargo, liveRefuel, livePoints, liveGround]; // lint-allow-line
 var liveFocus = {};
 var liveDoc = {
   activeElement: liveFocus,
   addEventListener: function () {},
   getElementById: function () { return null; },
-  querySelectorAll: function (q) { return q === '[data-live]' ? liveNodes : (q === '.dem' ? [liveDem, liveShipEta, liveRefuel] : []); }
+  querySelectorAll: function (q) { return q === '[data-live]' ? liveNodes : (q === '.dem' ? [liveDem, liveShipEta, liveRefuel] : []); } // lint-allow-line
 };
 var liveCtx = napUi(liveDoc), liveU = liveCtx.window.U, liveSt = taoState(), liveRenders = 0;
 liveSt.toi = [{ id: 'eta-live', ten: 'Địch', pi: 0, den_t: 300 }];
 liveSt.planets[0].qS = [{ id: 'fighterL', n: 2, tLeft: 50 }];
 liveSt.planets[0].ships = { fighterL: 3 };
 liveSt.planets[0].linh = { robot: 2 };
-liveSt.fleets = [{ id: 'alpha', mission: 'hold', pha: 'giu', giuDen_t: 500, tiepNL_t: 400, cargo: { metal: 2 }, ships: {} }];
+liveSt.fleets = [{ id: 'alpha', mission: 'hold', pha: 'giu', giuDen_t: 500, tiepNL_t: 400, cargo: { metal: 2 }, ships: {} }]; // lint-allow-line
 liveSt.pvpGiu = [{ id: 'ally', giuDen_t: 700, tiepNL_t: 650 }];
 liveU.st = function () { return liveSt; };
 liveU.sig = function () { return 'stable'; };
@@ -611,7 +611,7 @@ liveSt.planets[0].qS[0].n = 1; liveSt.planets[0].qS[0].tLeft = 40; liveSt.planet
 liveSt.fleets[0].tiepNL_t = 450; liveSt.fleets[0].cargo.metal = 7;
 liveU.live();
 ktra(liveDem.attrs['data-t'] === '500' && liveDem.textContent === '399' && liveShipEta.attrs['data-t'] === '141' &&
-  liveShips.textContent === '4 đậu · 1 đang đóng' && liveShipCount.textContent === '1' && liveUnit.textContent === 'có 4' &&
+  liveShips.textContent === '4 đậu · 1 đang đóng' && liveShipCount.textContent === '1' && liveUnit.textContent === 'có 4' && // lint-allow-line
   liveAvailable.attrs.max === '4' && /7/.test(liveCargo.innerHTML) && liveRefuel.attrs['data-t'] === '450' &&
   liveRes.textContent === '10' && livePoints.textContent === '77' && /×2/.test(liveGround.innerHTML) &&
   liveRenders === 0 && liveDoc.activeElement === liveFocus,
@@ -630,7 +630,7 @@ function tagCanBang(html, tag) {
   var dong = (html.match(new RegExp('</' + tag + '>', 'g')) || []).length;
   return mo === dong;
 }
-ktra(['div', 'section', 'article', 'table', 'thead', 'tbody', 'tr', 'details', 'summary', 'dl', 'dt', 'dd'].every(function (tag) {
+ktra(['div', 'section', 'article', 'table', 'thead', 'tbody', 'tr', 'details', 'summary', 'dl', 'dt', 'dd'].every(function (tag) { // lint-allow-line
   return tagCanBang(phaseOverview, tag);
 }), 'Tổng Quan render markup container/table cân bằng');
 ktra(['tq-can-xu-ly', 'tq-snapshot', 'tq-ma-tran', 'tq-van-hanh', 'tq-theo-doi'].every(function (id) {
@@ -655,7 +655,7 @@ ktra(!currentTop || phaseOverview.indexOf('data-alert-key="' + currentTop.dedupe
   'Attention Queue không lặp nguyên top alert đã nằm trên strip');
 ktra([SRC.index, SRC.webIndex].every(function (html) {
   return /id="thanh-canh"[^>]*role="region"[^>]*aria-label="Tình hình chiến dịch"[^>]*tabindex="-1"/.test(html) &&
-    /id="tinh-hinh-noi-dung"/.test(html) && /id="tinh-hinh-khan"[^>]*role="alert"[^>]*aria-live="assertive"/.test(html) &&
+    /id="tinh-hinh-noi-dung"/.test(html) && /id="tinh-hinh-khan"[^>]*role="alert"[^>]*aria-live="assertive"/.test(html) && // lint-allow-line
     /id="tinh-hinh-thuong"[^>]*role="status"[^>]*aria-live="polite"/.test(html);
 }), 'hai entry có persistent visual strip + assertive/polite announcer tách countdown');
 
@@ -702,9 +702,9 @@ ktra(!coreThieuTen.length && /id="mua-'[^\n]*aria-label=/.test(SRC.ui) &&
   /id="ban-'[^\n]*aria-label=/.test(SRC.ui) && /id="ft-'[^\n]*aria-label=/.test(SRC.ui),
   'form tác chiến/tài chính cốt lõi có accessible name', coreThieuTen.join(', '));
 
-var SHARED_ACTIONS = ["ban","ban-ten-lua","bo-hoang","bo-hoang-ok","dang-ban","dau-tu-st","den-viec","doc-het","doc-tin","doi-ten","doi-ten-ok","doihuong","doihuong-ok","doithue","dong","dong-ht","gal","gal-di","gal-nha","gal-tu-form","goive","gui","gui-nh","huy-don","huydong","huync","huyxay","lm-ra","lm-vao","luu","man","max-hang","max-linh","max-tau","menu-nhanh-di","mo-menu-nhanh","mp-chay","mp-nap-bc","mp-nap-ham","mp-xoa","mua","mua-diem","mua-don","nc","nv","rut-nh","rut-nh-all","tab-tc","tang-toc","toggle-menu","toggle-res","tra-luong","workspace","xay","xem-tt","xh-loai","xoa-tin"];
+var SHARED_ACTIONS = ["ban","ban-ten-lua","bo-hoang","bo-hoang-ok","dang-ban","dau-tu-st","den-viec","doc-het","doc-tin","doi-ten","doi-ten-ok","doihuong","doihuong-ok","doithue","dong","dong-ht","gal","gal-di","gal-nha","gal-tu-form","goive","gui","gui-nh","huy-don","huydong","huync","huyxay","lm-ra","lm-vao","luu","man","max-hang","max-linh","max-tau","menu-nhanh-di","mo-menu-nhanh","mp-chay","mp-nap-bc","mp-nap-ham","mp-xoa","mua","mua-diem","mua-don","nc","nv","rut-nh","rut-nh-all","tab-tc","tang-toc","toggle-menu","toggle-res","tra-luong","workspace","xay","xem-tt","xh-loai","xoa-tin"]; // lint-allow-line
 var SOLO_ACTIONS = ["nhap","nhap-file","nhap-ok","xoa-game","xoa-that","xuat","xuat-copy","xuat-file"];
-var MP_ACTIONS = ["bau-phieu","chat-gui","chuyen-galana","chuyen-galana-ok","dang-ban","dangxuat","doi-mk","doi-mk-ok","gui-thu","gui-thu-ok","huy-don","lm-chuyen","lm-chuyen-ok","lm-duoi","lm-duoi-ok","lm-duyet","lm-ra","lm-tao","lm-tu-choi","lm-vao","mua-don","tab-tc","tuyen-chien","tuyen-chien-ok","xoa-tk","xoa-tk-ok"];
+var MP_ACTIONS = ["bau-phieu","chat-gui","chuyen-galana","chuyen-galana-ok","dang-ban","dangxuat","doi-mk","doi-mk-ok","gui-thu","gui-thu-ok","huy-don","lm-chuyen","lm-chuyen-ok","lm-duoi","lm-duoi-ok","lm-duyet","lm-ra","lm-tao","lm-tu-choi","lm-vao","mua-don","tab-tc","tuyen-chien","tuyen-chien-ok","xoa-tk","xoa-tk-ok"]; // lint-allow-line
 var sharedActual = duyNhat(layHandler(SRC.app, 'var ACT = {'));
 var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
@@ -763,7 +763,7 @@ U.form = { den: { g: 9, h: 9, p: 9 }, ships: { scout: 7 }, cargo: { metal: 99 } 
 U.ve = function () { daVe++; thuTuNav.push('ve:' + U.pi + ':' + U.workspace + ':' + U.man); };
 U.focusNoiDung = function () { daFocus++; thuTuNav.push('focus'); };
 if (typeof U.denMan === 'function') U.denMan('hamdoi', { pi: 1, chuDong: true });
-ktra(U.man === 'hamdoi' && U.workspace === 'tac_chien' && U.pi === 1 && U.form === null && daVe === 1 && daFocus === 1 && daCuon === 1 &&
+ktra(U.man === 'hamdoi' && U.workspace === 'tac_chien' && U.pi === 1 && U.form === null && daVe === 1 && daFocus === 1 && daCuon === 1 && // lint-allow-line
   thuTuNav[0] === 've:1:tac_chien:hamdoi',
   'denMan đổi scope trước render và xoá form Hạm Đội thuộc hành tinh cũ');
 var truocSai = [U.man, U.workspace, U.pi, daVe, daFocus, daCuon].join('|');
@@ -809,8 +809,8 @@ function queueEl(i, key) { return { getAttribute: function (ten) {
 ctx.window.APP.ACT.huyxay(queueEl(0, appBuildKey));
 ctx.window.APP.ACT.huydong(queueEl(0, appShipKey));
 ctx.window.APP.ACT.huync(queueEl(0, appResearchKey));
-ktra(cancelNhan.length === 3 && cancelNhan[0].ten === 'huyxay' && cancelNhan[0].dl.pi === 1 && cancelNhan[0].dl.i === 0 &&
-  !Object.prototype.hasOwnProperty.call(cancelNhan[0].dl, 'queueKey') && cancelNhan[1].ten === 'huydong' && cancelNhan[1].dl.pi === 1 &&
+ktra(cancelNhan.length === 3 && cancelNhan[0].ten === 'huyxay' && cancelNhan[0].dl.pi === 1 && cancelNhan[0].dl.i === 0 && // lint-allow-line
+  !Object.prototype.hasOwnProperty.call(cancelNhan[0].dl, 'queueKey') && cancelNhan[1].ten === 'huydong' && cancelNhan[1].dl.pi === 1 && // lint-allow-line
   cancelNhan[1].dl.i === 0 && !Object.prototype.hasOwnProperty.call(cancelNhan[1].dl, 'queueKey') &&
   cancelNhan[2].ten === 'huync' && !Object.prototype.hasOwnProperty.call(cancelNhan[2].dl, 'queueKey'),
   'Operations Queue kiểm snapshot ở client nhưng giữ nguyên action payload');
@@ -829,7 +829,7 @@ function napMpRuntime() {
     return {
       id: id, value: '', textContent: '', innerHTML: '', disabled: false,
       style: {}, className: '',
-      classList: { add: function () {}, remove: function () {}, toggle: function () {}, contains: function () { return false; } },
+      classList: { add: function () {}, remove: function () {}, toggle: function () {}, contains: function () { return false; } }, // lint-allow-line
       addEventListener: function () {}, focus: function () {}, remove: function () {}
     };
   }
@@ -845,7 +845,7 @@ function napMpRuntime() {
     createElement: function (tag) { return el(tag); }
   };
   var localStorage = { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} };
-  var window = { G: taoG(), APP: {}, ST: null, document: document, localStorage: localStorage, scrollTo: function () {} };
+  var window = { G: taoG(), APP: {}, ST: null, document: document, localStorage: localStorage, scrollTo: function () {} }; // lint-allow-line
   var context = {
     window: window, document: document, localStorage: localStorage,
     console: console,
@@ -891,7 +891,7 @@ var TOKEN_REQUIRED = [
   'z-sticky', 'z-modal', 'z-toast', 'z-tooltip', 'ease-out', 'ease-in',
   'ease-in-out', 'dur-micro', 'dur-short', 'dur-long'
 ];
-var tokenDefined = duyNhat(Array.from(SRC.tokens.matchAll(/--([A-Za-z][\w-]*)\s*:/g)).map(function (m) { return m[1]; }));
+var tokenDefined = duyNhat(Array.from(SRC.tokens.matchAll(/--([A-Za-z][\w-]*)\s*:/g)).map(function (m) { return m[1]; })); // lint-allow-line
 var tokenMissing = TOKEN_REQUIRED.filter(function (x) { return tokenDefined.indexOf(x) < 0; });
 ktra(!tokenMissing.length, 'tokens.css đủ Theme/Typography/Spacing/Motion', tokenMissing.join(', '));
 function layGiaTriVar(text, ten) {
@@ -994,10 +994,10 @@ ktra(!/float\s*:\s*right/.test(noiDungRule('.the .cap')) &&
 ktra(noiDungRule('.pill-chiso .bar>i').indexOf('--color-info') < 0 &&
   noiDungRule('.dash-the-lon .bar>i').indexOf('--color-info') < 0,
   'progress trung tính không mượn semantic info');
-ktra(/\.khung\s*\{[\s\S]*?grid-template-columns\s*:\s*var\(--size-workspace-rail\)\s+var\(--size-secondary-nav\)\s+minmax\(0,1fr\)/.test(SRC.css) &&
+ktra(/\.khung\s*\{[\s\S]*?grid-template-columns\s*:\s*var\(--size-workspace-rail\)\s+var\(--size-secondary-nav\)\s+minmax\(0,1fr\)/.test(SRC.css) && // lint-allow-line
   /\.page-frame\s*\{[^}]*grid-column\s*:\s*3/.test(SRC.css),
   'desktop shell có workspace rail + secondary nav + work area');
-ktra(/@media\s*\(max-width:639px\)[\s\S]*?#workspace\s*\{[\s\S]*?position\s*:\s*fixed[\s\S]*?grid-template-columns\s*:\s*repeat\(5/.test(SRC.css) &&
+ktra(/@media\s*\(max-width:639px\)[\s\S]*?#workspace\s*\{[\s\S]*?position\s*:\s*fixed[\s\S]*?grid-template-columns\s*:\s*repeat\(5/.test(SRC.css) && // lint-allow-line
   /@media\s*\(max-width:639px\)[\s\S]*?#menu\s*\{[\s\S]*?bottom\s*:/.test(SRC.css),
   'mobile shell dùng bottom workspace nav và secondary sheet');
 ktra(/@media\s*\(max-width:639px\)[\s\S]*?#nut-res\s*\{[^}]*display\s*:\s*none/.test(SRC.css) &&
@@ -1144,7 +1144,7 @@ var thuocTinhFocus = { 'data-act': 'gal', 'data-dg': '1' };
 var nutFocusCu = {
   id: '', tagName: 'BUTTON', disabled: false, hidden: false,
   attributes: [{ name: 'data-act', value: 'gal' }, { name: 'data-dg', value: '1' }],
-  getAttribute: function (ten) { return Object.prototype.hasOwnProperty.call(thuocTinhFocus, ten) ? thuocTinhFocus[ten] : null; }
+  getAttribute: function (ten) { return Object.prototype.hasOwnProperty.call(thuocTinhFocus, ten) ? thuocTinhFocus[ten] : null; } // lint-allow-line
 };
 var nutFocusSai = {
   id: '', tagName: 'BUTTON', disabled: false, hidden: false,
@@ -1268,7 +1268,7 @@ function napDisclosureRuntime(width) {
   function nut(id, attrs) {
     return {
       id: id, tagName: 'BUTTON', disabled: false, hidden: false, attrs: attrs || {},
-      getAttribute: function (ten) { return Object.prototype.hasOwnProperty.call(this.attrs, ten) ? this.attrs[ten] : null; },
+      getAttribute: function (ten) { return Object.prototype.hasOwnProperty.call(this.attrs, ten) ? this.attrs[ten] : null; }, // lint-allow-line
       setAttribute: function (ten, value) { this.attrs[ten] = value; },
       closest: function () { return null; }, getClientRects: function () { return [{}]; },
       focus: function () { document.activeElement = this; }

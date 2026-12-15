@@ -490,7 +490,8 @@ function taoUngDung(options) {
         "Cache-Control": laHtml ? "no-cache" : "public, max-age=3600",
         ETag: etag,
         "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' " +
+          "https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'",
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "no-referrer"
       };

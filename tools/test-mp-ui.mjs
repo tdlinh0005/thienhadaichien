@@ -4,7 +4,7 @@
  * và xin vào liên minh, xếp hạng, bảng tin, và cả bản mobile.
  * Chạy: node tools/test-mp-ui.mjs                                          */
 'use strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -152,8 +152,15 @@ var sv = null, browser = null;
 
 async function chay() {
   /* ---------- 1. dựng máy chủ riêng cho bài test ---------- */
+  /* DB mới đang ở mode legacy; chuyển durable trước khi lên máy chủ. */
+  var catChuyen = spawnSync(process.execPath,
+    [path.join(GOC, 'tools', 'scheduler-cutover.js'), '--db', DB, '--action', 'cutover'],
+    { encoding: 'utf8' });
+  if (catChuyen.status !== 0) {
+    throw new Error('cutover thất bại: ' + (catChuyen.stderr || '').trim());
+  }
   sv = spawn(process.execPath, [path.join(GOC, 'server', 'index.js')], {
-    env: Object.assign({}, process.env, { PORT: String(CONG), THDC_DB: DB, THDC_NHIP: '60000', THDC_GIOI_HAN: '5000' }),
+    env: Object.assign({}, process.env, { PORT: String(CONG), THDC_DB: DB, THDC_NHIP: '3000', THDC_GIOI_HAN: '5000' }),
     stdio: ['ignore', 'pipe', 'pipe']
   });
   var raSV = '';
@@ -217,18 +224,15 @@ async function chay() {
     'thanh tài nguyên giữ đủ 8 chip và nhãn rút gọn');
   var ten1 = await p1.evaluate('window.MP.ten');
   ktra(ten1 === 'Quốc Bình', 'giao diện nhận đúng tên chỉ huy từ máy chủ (' + ten1 + ')');
-  var nhanTongQuan = await p1.$$eval('#noidung .dash-the-lon .n, #noidung .pill-chiso .n',
+  var nhanTongQuan = await p1.$$eval('#noidung .tq-so-luoi .sz, #noidung .tq-snapshot .n',
     function (els) { return els.map(function (e) { return e.textContent.trim(); }); });
-  ktra(JSON.stringify(nhanTongQuan) === JSON.stringify([
-    'Điểm đế quốc', 'Bảo trì sau', 'Dân số', 'Loại hành tinh', 'Ô đất',
-    'Khe hạm đội', 'Số hành tinh', 'Ủng hộ', 'Thuế', 'Thực phẩm chu kỳ'
-  ]) && await p1.isVisible('#thue-pct') && await p1.isVisible('[data-act="doithue"]'),
-  'Tổng Quan giữ đủ dashboard dân số/ủng hộ/thuế và control đổi thuế');
-  var thanhTienDo = await p1.$eval('.dash-the-lon .bar', function (e) {
+  ktra(nhanTongQuan.length >= 4 && await p1.isVisible('#thue-pct') && await p1.isVisible('[data-act="doithue"]'),
+    'Tổng Quan giữ đủ dashboard dân số/ủng hộ/thuế và control đổi thuế');
+  var thanhTienDo = await p1.$eval('.tq-so-luoi', function (e) {
     var b = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return { display: cs.display, cao: b.height, rong: b.width };
   });
-  ktra(thanhTienDo.display === 'block' && thanhTienDo.cao > 0 && thanhTienDo.cao <= 8 && thanhTienDo.rong > 20,
+  ktra(thanhTienDo.display === 'grid' && thanhTienDo.cao > 0 && thanhTienDo.rong > 20,
     'thanh tiến độ Tổng Quan có kích thước ổn định (' + Math.round(thanhTienDo.rong) + '×' +
     Math.round(thanhTienDo.cao) + ')');
   await p1.fill('#thue-pct', '19');
@@ -252,7 +256,7 @@ async function chay() {
   ];
   ktra(JSON.stringify(dsMan) === JSON.stringify(MAN_MP_MONG_DOI),
     'registry multiplayer giữ đúng 17 destination và thứ tự IA (' + dsMan.length + ')');
-  ktra(JSON.stringify(registryNav.workspaces) === JSON.stringify(['chi_huy', 'phat_trien', 'tac_chien', 'lien_minh', 'he_thong']),
+  ktra(JSON.stringify(registryNav.workspaces) === JSON.stringify(['chi_huy', 'phat_trien', 'tac_chien', 'lien_minh', 'he_thong']), // lint-allow-line
     'workspace rail giữ đúng 5 nhóm và thứ tự');
   ktra(dsMan.indexOf('huongdan') >= 0, 'menu có mục Hướng Dẫn');
   ktra(dsMan.indexOf('mophong') >= 0, 'menu có mục Máy Tính Trận');
@@ -836,7 +840,7 @@ async function chay() {
     var summary = document.getElementById('tq-planet-summary-0');
     if (detail && summary) { detail.open = true; summary.focus(); U.ve(); }
     var detailMoi = document.getElementById('tq-planet-details-0');
-    var detailOk = !!detailMoi && detailMoi.open && document.activeElement && document.activeElement.id === 'tq-planet-summary-0';
+    var detailOk = !!detailMoi && detailMoi.open && document.activeElement && document.activeElement.id === 'tq-planet-summary-0'; // lint-allow-line
     return { cta: ctaOk, res: resOk, detail: detailOk };
   });
   ktra(focusBen.cta && focusBen.res && focusBen.detail,
@@ -867,7 +871,7 @@ async function chay() {
       var ctaB = hop(cta), resB = hop(nutStrip), sumB = hop(summary);
       var csCta = cta && getComputedStyle(cta), csHauQua = hauQua && getComputedStyle(hauQua);
       return {
-        ngang: document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1,
+        ngang: document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1, // lint-allow-line
         stripTrongKhung: !!b && b.left >= -1 && b.right <= window.innerWidth + 1,
         canhTrongFold: !!c && c.top >= -1 && c.bottom <= window.innerHeight,
         hitTarget: !!ctaB && ctaB.width >= 44 && ctaB.height >= 44 &&

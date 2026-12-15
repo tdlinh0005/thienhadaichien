@@ -148,7 +148,8 @@
         '<p class="mo">Sao chép toàn bộ đoạn dưới đây và lưu lại. ' +
         'Dán vào ô "Nạp bàn chơi" ở bất kỳ máy nào để chơi tiếp. ' +
         (COFILE ? 'Nút "Tải về file" cũng dùng được.' : '') + '</p>' +
-        '<label for="xuat-js">Nội dung bàn chơi</label><textarea id="xuat-js" style="width:100%;height:180px" readonly></textarea>' +
+        '<label for="xuat-js">Nội dung bàn chơi</label>' +
+        '<textarea id="xuat-js" style="width:100%;height:180px" readonly></textarea>' +
         '<div class="cach-tren-xs"><button class="nut oke" data-act="xuat-copy">Sao chép</button>' +
         (COFILE ? ' <button class="nut" data-act="xuat-file">Tải về file</button>' : '') + '</div>');
       document.getElementById('xuat-js').value = js;
@@ -181,7 +182,8 @@
     nhap: function () {
       U.hop('Nạp bàn chơi',
         '<p class="mo">Dán nội dung bàn chơi đã xuất vào đây rồi bấm Nạp. Bàn hiện tại sẽ bị ghi đè.</p>' +
-        '<label for="nhap-js">Nội dung bàn chơi</label><textarea id="nhap-js" style="width:100%;height:180px" placeholder=\'{"v":6,...}\'></textarea>' +
+        '<label for="nhap-js">Nội dung bàn chơi</label>' +
+        '<textarea id="nhap-js" style="width:100%;height:180px" placeholder=\'{"v":6,...}\'></textarea>' +
         '<div class="cach-tren-xs"><button class="nut oke" data-act="nhap-ok">Nạp</button>' +
         (COFILE ? ' <button class="nut" data-act="nhap-file">Chọn file...</button>' : '') + '</div>');
     },

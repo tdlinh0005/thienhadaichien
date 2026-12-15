@@ -47,7 +47,13 @@ G.moiGame = function (ten, seedStr, home, nowOverride) {
     soChuKy: 0, noBaoTri: 0,
     lm: null,
     stats: { thang: 0, thua: 0, cuop: 0, tauMat: 0, tauDietDich: 0, chuyenBay: 0 },
-    fleetIdSeq: 1
+    fleetIdSeq: 1,
+    /* v7 kinh tế thật: mặc định cho state mới (state cũ đi qua migration v7). */
+    nganHang: { soDu: 0, laiLuc: 0 },
+    dauTuST: { von: 0, ketThucAt: 0 },
+    uranium: 0,
+    luongGD: { muc: 0, traLuc: 0, phanBoi: false },
+    choDon: []
   };
   var htMe = G.htMoi(st, home, 'Hành Tinh Mẹ', true);
   /* Hành tinh mẹ luôn là Ôn Hoà — nơi loài người khởi đầu được */

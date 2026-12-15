@@ -530,7 +530,9 @@ G.hamToiDich = function (st, f) {
       if (!n.linh) n.linh = { robot: Math.round(n.diem * (n.bo ? 0.6 : 3)), tank: Math.round(n.diem * (n.bo ?
         0.08 : 0.4)) };
       var thuDat0 = G.thuMatDat(n.def);
-      doBo = G.doBoXuong(st, f, { ten: n.ten, tech: n.tech, linh: n.linh, def: thuDat0, thuDat: Lmuc.thuDat, loaiHT: Lmuc.id });
+      doBo = G.doBoXuong(st, f, {
+        ten: n.ten, tech: n.tech, linh: n.linh, def: thuDat0, thuDat: Lmuc.thuDat, loaiHT: Lmuc.id
+      });
       G.gopThuMatDat(n.def, thuDat0);
       if (doBo.thang) {
         /* vét thêm phần kho mà đánh từ quỹ đạo không với tới — CỘNG THÊM vào
@@ -1756,11 +1758,15 @@ G.doBoXuong = function (st, f, ben) {
    * còn hệ số địa hình áp qua D (công sự + bộ binh phòng thủ). */
   var kq = G.danhTran(
     { ten: st.ten + ' (quân đổ bộ)', tech: st.tech, bo: f.linh, doBo: true },
-    { ten: ben.ten, tech: ben.tech || {}, bo: ben.linh || {}, def: ben.def || {}, thuDat: ben.thuDat || 1, loaiHT: ben.loaiHT },
+    { ten: ben.ten, tech: ben.tech || {}, bo: ben.linh || {}, def: ben.def || {},
+      thuDat: ben.thuDat || 1, loaiHT: ben.loaiHT },
     G.hash('dobo' + f.id + ':' + st.now));
   f.linh = kq.conBoA;
   if (ben.linh) { for (var k in ben.linh) delete ben.linh[k]; G.cong(ben.linh, kq.conBoD); }
-  if (ben.def) { for (var k2 in ben.def) delete ben.def[k2]; G.cong(ben.def, kq.conDefD); }
+  if (ben.def) {
+    for (var k2 in ben.def) delete ben.def[k2];
+    G.cong(ben.def, kq.conDefD);
+  }
   var thang = kq.kq === 'thang';
   var phaCT = null;
   if (thang && ben.p) phaCT = G.phaCongTrinh(st, ben.p, G.sucPhaCT(f.linh));

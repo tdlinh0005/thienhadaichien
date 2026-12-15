@@ -24,8 +24,8 @@ pc.qS = [{ id: 'fighterL', n: 7, tEach: 11, tLeft: 9, cost1: { metal: 3000, crys
 var costCu = JSON.stringify(pc.qB.map(function (x) { return x.cost; }));
 var qSCu = JSON.stringify(pc.qS);
 G.nangCapState(cu, cu.now);
-ktra(cu.v === G.STATE_VERSION && cu.moHinhKT === G.KINH_TE_V1.marker && cu.moHinhCT === 'so-luong-v1' && cu.moHinhNhip === 'bao-tri-dan-su-v1' &&
-  cu.moHinhQuyDao === 'giu-quy-dao-v1',
+ktra(cu.v === G.STATE_VERSION && cu.moHinhKT === G.KINH_TE_V1.marker && cu.moHinhCT === 'so-luong-v1' &&
+  cu.moHinhNhip === 'bao-tri-dan-su-v1' && cu.moHinhQuyDao === 'giu-quy-dao-v1',
   'dispatcher nâng tuần tự v3 -> v7 và gắn đủ model marker');
 ktra(pc.b.metalMine === G.slTuCap(G.B('metalMine'), 4) && pc.b.shipyard === 3,
   'level cũ đổi thành số lượng theo tổng vốn lũy kế');

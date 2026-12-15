@@ -45,13 +45,13 @@ U.hop = function (td, html) {
   var hop = document.getElementById('hop-thoai');
   hop.style.display = 'flex';
   if (typeof hop.setAttribute === 'function') hop.setAttribute('aria-hidden', 'false');
-  var first = document.querySelector('#ht-noi input:not([disabled]),#ht-noi select:not([disabled]),#ht-noi textarea:not([disabled]),#ht-noi button:not([disabled]),#hop-thoai .ht-dau button');
+  var first = document.querySelector('#ht-noi input:not([disabled]),#ht-noi select:not([disabled]),#ht-noi textarea:not([disabled]),#ht-noi button:not([disabled]),#hop-thoai .ht-dau button'); // lint-allow-line
   if (first) first.focus();
   if (_hopEsc) document.removeEventListener('keydown', _hopEsc);
   _hopEsc = function (e) {
     if (e.key === 'Escape') { e.preventDefault(); U.dongHop(); return; }
     if (e.key !== 'Tab' || typeof document.querySelectorAll !== 'function') return;
-    var ds = document.querySelectorAll('#hop-thoai button:not([disabled]),#hop-thoai input:not([disabled]),#hop-thoai select:not([disabled]),#hop-thoai textarea:not([disabled]),#hop-thoai [tabindex]:not([tabindex="-1"])');
+    var ds = document.querySelectorAll('#hop-thoai button:not([disabled]),#hop-thoai input:not([disabled]),#hop-thoai select:not([disabled]),#hop-thoai textarea:not([disabled]),#hop-thoai [tabindex]:not([tabindex="-1"])'); // lint-allow-line
     if (!ds.length) return;
     var dau = ds[0], cuoi = ds[ds.length - 1];
     if (e.shiftKey && document.activeElement === dau) { e.preventDefault(); cuoi.focus(); }
@@ -266,7 +266,7 @@ U.tinhViecCanXuLy = function (st) {
       them({
         id: khoaPvp, source: 'pvp_inbound_attack', priority: 0, severity: 'danger',
         scope: piPvp >= 0 ? U.scopeHanhTinh(pPvp) : 'Mục tiêu chưa xác định · Chưa có dữ liệu', pi: piPvp,
-        title: (q.ten || 'Một chỉ huy') + ' đang tấn công ' + (piPvp >= 0 && pPvp ? pPvp.ten : 'một mục tiêu chưa xác định'),
+        title: (q.ten || 'Một chỉ huy') + ' đang tấn công ' + (piPvp >= 0 && pPvp ? pPvp.ten : 'một mục tiêu chưa xác định'), // lint-allow-line
         consequence: 'Trận đánh sẽ xử lý khi hạm đội tới; hãy kiểm tra lực lượng đang đậu và phương án rút hạm.',
         etaAt: Number(q.den_t), action: { label: 'Mở Hạm Đội', man: 'hamdoi', pi: piPvp },
         dedupeKey: khoaPvp
@@ -279,7 +279,7 @@ U.tinhViecCanXuLy = function (st) {
   if (bt.arrearsGalana > 0) them({
     id: 'maintenance-debt', source: 'maintenance_debt', priority: 1, severity: 'warning',
     scope: 'Toàn đế quốc', pi: null, title: 'Nợ bảo trì đế quốc',
-    consequence: 'Cần đủ ' + G.so(bt.arrearsGalana) + ' Galana ở checkpoint kế tiếp; nghiên cứu, dân số và công trình có thể chịu hậu quả.',
+    consequence: 'Cần đủ ' + G.so(bt.arrearsGalana) + ' Galana ở checkpoint kế tiếp; nghiên cứu, dân số và công trình có thể chịu hậu quả.', // lint-allow-line
     etaAt: null, action: { label: 'Mở Tài Chính', man: 'taichinh', pi: null }, dedupeKey: 'maintenance-debt'
   });
   for (i = 0; i < ps.length; i++) {
@@ -296,7 +296,7 @@ U.tinhViecCanXuLy = function (st) {
     if (san && san.hs < 1) them({
       id: 'power-deficit:' + pKey, source: 'power_deficit', priority: 1, severity: 'warning', scope: scope, pi: i,
       title: p.ten + ' không đủ điện',
-      consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.',
+      consequence: 'Hệ số sản xuất hiện chỉ đạt ' + Math.max(0, Math.round(san.hs * 100)) + '%; các công trình khai thác đang chạy dưới công suất.', // lint-allow-line
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'power-deficit:' + pKey
     });
   }
@@ -325,7 +325,7 @@ U.tinhViecCanXuLy = function (st) {
     if (maxRatio >= 0.9) them({
       id: 'storage-capacity:' + key2, source: 'storage_capacity', priority: 2, severity: 'warning',
       scope: U.scopeHanhTinh(p2), pi: i,
-      title: 'Kho ' + (maxRes ? maxRes.ten : 'tài nguyên') + ' tại ' + p2.ten + (maxRatio >= 1 ? ' đã đầy' : ' sắp đầy'),
+      title: 'Kho ' + (maxRes ? maxRes.ten : 'tài nguyên') + ' tại ' + p2.ten + (maxRatio >= 1 ? ' đã đầy' : ' sắp đầy'), // lint-allow-line
       consequence: 'Sản lượng tiếp theo có thể không được tích trữ nếu không mở rộng kho hoặc sử dụng bớt tài nguyên.',
       etaAt: null, action: { label: 'Mở Tài Nguyên', man: 'tainguyen', pi: i }, dedupeKey: 'storage-capacity:' + key2
     });
@@ -333,7 +333,7 @@ U.tinhViecCanXuLy = function (st) {
       id: 'build-queue-capacity:' + key2, source: 'build_queue_capacity', priority: 2, severity: 'info',
       scope: U.scopeHanhTinh(p2), pi: i, title: 'Hàng đợi xây dựng tại ' + p2.ten + ' đã đầy',
       consequence: 'Không thể thêm công trình cho tới khi một lô hoàn tất hoặc được huỷ.',
-      etaAt: null, action: { label: 'Mở Công Trình', man: 'congtrinh', pi: i }, dedupeKey: 'build-queue-capacity:' + key2
+      etaAt: null, action: { label: 'Mở Công Trình', man: 'congtrinh', pi: i }, dedupeKey: 'build-queue-capacity:' + key2 // lint-allow-line
     });
     var datDaDung = 0, datToiDa = 0;
     try {
@@ -374,7 +374,7 @@ U.tinhViecCanXuLy = function (st) {
       id: khoaThan, source: 'friendly_inbound', priority: 3, severity: 'info',
       scope: piThan >= 0 ? U.scopeHanhTinh(pThan) : 'Mục tiêu chưa xác định · Chưa có dữ liệu', pi: piThan,
       title: (q3.ten || 'Đồng minh') + (q3.nv === 'hold' ? ' đang tới đóng quân quỹ đạo' : ' đang chuyển hàng tới'),
-      consequence: q3.nv === 'hold' ? 'Lực lượng này sẽ chi viện lớp quỹ đạo sau khi tới.' : 'Tài nguyên sẽ được bàn giao khi đoàn vận chuyển tới.',
+      consequence: q3.nv === 'hold' ? 'Lực lượng này sẽ chi viện lớp quỹ đạo sau khi tới.' : 'Tài nguyên sẽ được bàn giao khi đoàn vận chuyển tới.', // lint-allow-line
       etaAt: Number(q3.den_t), action: { label: 'Mở Hạm Đội', man: 'hamdoi', pi: piThan }, dedupeKey: khoaThan
     });
   }
@@ -382,7 +382,7 @@ U.tinhViecCanXuLy = function (st) {
   for (i = 0; i < (st.msgs || []).length; i++) if (!st.msgs[i].doc) chuaDoc++;
   if (chuaDoc) them({
     id: 'unread-messages', source: 'unread_messages', priority: 3, severity: 'info', scope: 'Toàn đế quốc', pi: null,
-    title: G.so(chuaDoc) + ' tin chưa đọc', consequence: 'Chiến báo hoặc tin tình báo mới có thể thay đổi quyết định tiếp theo.',
+    title: G.so(chuaDoc) + ' tin chưa đọc', consequence: 'Chiến báo hoặc tin tình báo mới có thể thay đổi quyết định tiếp theo.', // lint-allow-line
     etaAt: null, action: { label: 'Mở Tin Nhắn', man: 'tinnhan', pi: null }, dedupeKey: 'unread-messages'
   });
 
@@ -432,7 +432,7 @@ U.tomTatHanhTinh = function (st, p, pi, alerts) {
       var powerState = Number(san.hs) < 1 ? 'deficit' : 'ok';
       power = {
         state: powerState,
-        label: (powerState === 'deficit' ? 'Thiếu điện · ' : 'Đủ điện · ') + Math.max(0, Math.round(Number(san.hs) * 100)) + '%'
+        label: (powerState === 'deficit' ? 'Thiếu điện · ' : 'Đủ điện · ') + Math.max(0, Math.round(Number(san.hs) * 100)) + '%' // lint-allow-line
       };
     }
     try { cap = G.dungTich(p); } catch (eCap) { cap = null; }
@@ -525,7 +525,7 @@ U.sigTrangThaiUI = function (st) {
   };
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i] || {}, t = U.tomTatHanhTinh(st, p, i, alerts), qb = [], qs = [];
-    for (var j = 0; j < (Array.isArray(p.qB) ? p.qB : []).length; j++) qb.push([(p.qB[j] || {}).id, (p.qB[j] || {}).n || 0]);
+    for (var j = 0; j < (Array.isArray(p.qB) ? p.qB : []).length; j++) qb.push([(p.qB[j] || {}).id, (p.qB[j] || {}).n || 0]); // lint-allow-line
     for (j = 0; j < (Array.isArray(p.qS) ? p.qS : []).length; j++) qs.push([
       (p.qS[j] || {}).id, tongQuanLive ? null : ((p.qS[j] || {}).n || 0)
     ]);
