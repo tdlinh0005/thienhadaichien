@@ -377,11 +377,43 @@ thay đổi trong ngày, hai mức tăng bằng 0. Khi nâng cấp, liên minh �
 quỹ rỗng nếu chưa có quỹ, không đặt lại số dư cũ.
 
 **`lm_so`** — mỗi lần góp ghi số dương, mỗi lần hỗ trợ ghi số âm. Khoá `(quy, phien)`;
+`loai='quy'` là giao dịch tự nguyện, kể cả các dòng từ trước nâng cấp. `thue` ghi
+thuế chuyển tiền và `xay` ghi chi phí khởi công. Chỉ `quy` tính vào các mốc đóng góp;
 ghi tên người thực hiện và người nhận tại thời điểm giao dịch. Chỉ thành viên hiện
 tại xem được 30 dòng mới nhất. Tiến độ tuần tổng hợp các hàng dương từ 00:00 thứ Hai
 giờ Việt Nam, đếm người góp theo tài khoản và ngày theo UTC+7, không dựa trên 30 dòng
 hiển thị. Xoá liên minh xoá luôn quỹ và sổ. Chủ cuối cùng phải gửi đúng `quy` và
-`phien` khi gọi `lmra` nếu còn tiền. Khi xoá tài khoản cuối cùng, quỹ cũng mất.
+`phien` khi gọi `lmra` nếu còn tiền hoặc đã dùng kho. Khi xoá tài khoản cuối cùng,
+quỹ và kho cũng mất. `thue` (0–10%) và `duTru` (0–500 GL) mặc định bằng 0. Chỉ được
+hỗ trợ từ `khaDung = soDu - duTru`. Khởi công trừ đồng thời số dư và dự trù. `nganSach`
+trong phản hồi quỹ thống kê thuế, hỗ trợ và chi xây dựng của tuần hiện tại.
+
+**`lm_kho`** — [TÁI DỰNG] lưu lượng bốn loại tài nguyên, cấp Kho nén và mốc tuần
+nhận thưởng gần nhất. Chỉ tạo khi có giao dịch hàng đầu tiên. Kho và quỹ dùng chung
+`lm_quy.id` và `phien` nhưng không dùng chung số dư. Các lệnh ghi qua scheduler,
+kiểm tra lại quyền, số dư và sức chứa trong giao dịch SQLite với hành tinh, nhật ký
+và phiên bản. Lệnh bị từ chối không được tự gửi lại theo phiên mới.
+
+**`lm_kho_tuan`** — một dòng mỗi cặp mã quỹ/tài khoản, chỉ tính tuần từ 00:00 thứ
+Hai UTC+7. Hàng nhận trừ vào phần người nhận, không trừ vào người cấp. Tổng ròng
+giữ cả giao dịch của người đã rời hoặc xoá tài khoản để không xoá phần âm. Chỉ
+thành viên hiện tại được tính vào mốc số người. Nhận thưởng kiểm tra cả hai mốc,
+tuần yêu cầu, sức chứa và dấu đã nhận. Không ghi thưởng hay nghiên cứu vào tiến độ.
+Vật liệu xây trạm tính vào góp ròng nhưng không vào kho. `kho.hang` xếp thành viên
+có số ròng khác 0 hoặc có góp GL theo hàng ròng giảm dần, sau đó GL tự nguyện giảm
+dần rồi mã tài khoản tăng dần. Bảng tuần không tính thuế và không lấy từ 30 dòng sổ.
+
+**`lm_cong_nghe`** — [TÁI DỰNG] lưu hai nhánh sau Kho nén cấp 1, thời điểm khởi
+công và hai lượng vật liệu xây trạm, gắn với `lm_quy.id` và xoá theo quỹ. Mỗi nhánh
+tiêu tốn 200 Kim Loại và 100 Thạch Anh trong kho. `tinhLuyen` hạ mốc tiếp tế còn 900,
+`dieuPhoi` cho khởi công một lần với 500 GL dự trù. Trạm đủ 1.000 Kim Loại và 500
+Thạch Anh tăng sức chứa mỗi loại thêm 5.000. `kho.huyHieu` và `kho.capLM` tính từ
+các mốc bền vững (Kho nén cấp 1/3, từng nhận thưởng, học cả hai nhánh, xây xong trạm).
+
+**`lm_vai_tro`** — mỗi thành viên tối đa một vai trò uỷ quyền. Khi `dq.lm` thay
+đổi, SQLite xoá vai trò cũ; xoá tài khoản cũng xoá quyền qua khoá ngoại. Đổi chủ
+thu hồi mọi uỷ quyền kể cả khi bầu chủ hoặc chuyển giao do chủ cũ xoá tài khoản.
+Giải tán xoá cả ba bảng con theo mã quỹ, không theo tên liên minh.
 
 **`hop_dong`** — đề nghị bán riêng theo tài khoản, kho được định danh bằng tọa độ
 thay vì vị trí trong danh sách hành tinh. Đề nghị không khoá vốn hoặc hàng. Máy chủ
@@ -508,14 +540,16 @@ Token gửi qua header **`x-thdc-token`**. Lỗi luôn có dạng `{ "loi": "...
 | `/api/xephang` | GET | **có** | query `?loai=tong\|kt\|ct\|nc\|ham\|thu` | `{loai,ds:[{hang,ten,lm,diem,tong,ct,nc,ham,thu,ht,ta}]}` — tối đa 200 người |
 | `/api/xephang` | GET | **có** | `?loai=lm` | `{loai,ds:[{hang,ten,diem,sl,tangDiem,tangTV,ta}]}` — 200 liên minh theo tổng điểm giảm dần, cùng điểm xếp theo tên |
 | `/api/xephang` | GET | **có** | `?loai=cho` | `{loai,ds:[{hang,ten,thu,luot,ta}]}` — 200 người có thu đủ điều kiện cao nhất; đồng hạng xếp theo mã tài khoản, không theo số lượt |
-| `/api/lm` | GET | **có** | — | `{ds,tv,xin,don,laChu,quy,hoSo,chien:{di,den,cho}}`; `quy` và `hoSo` là `null` nếu chưa có liên minh. Hồ sơ có `ten,uoc,nhatKy,thanhTich`. |
+| `/api/lm` | GET | **có** | — | `{ds,tv,xin,don,laChu,quy,kho,hoSo,chien:{di,den,cho}}`; `quy`, `kho` và `hoSo` là `null` nếu chưa có liên minh. Hồ sơ có `ten,uoc,nhatKy,thanhTich`. |
+| `/api/lmkho` | POST | **có** | `{quy,phien,loai,...}` từ `quy.id` và `quy.phien`. `gop`: `res,so,kho` (tọa độ); `cap`: `res,so,nhan` (id khác); `phanQuyen`: `tk,vai` (`thuKho`, `nghienCuu` hoặc `thanhVien`); `nghienCuu`: không kèm giá; `thuong`: `tuan` từ `kho.nhiemVu.tuan`. | `{st,lm,sv}` với `lm` giống GET. Máy chủ tính chi phí và thưởng. Lỗi nghiệp vụ trả 400, đọc lại liên minh trước khi xác nhận. |
 | `/api/hiepuoc` | POST | **có** | `{loai,ben,nhan}` khi `gui`; `{loai,ben,id}` khi `ky`, `tuChoi`, `huy`. `ben` và `nhan` là `maLM` từ `ds`. | Chỉ chủ được xử lý; trả `{ok:true,nhacHopTac}`, đọc lại `/api/lm` sau thay đổi. |
 | `/api/hopdong` | GET | **có** | — | `{ds,lichSu,doiTac}` tối đa 20 đề nghị còn hạn, 30 kết quả gần nhất và 20 đối tác của tài khoản hiện tại. |
 | `/api/hopdong` | POST | **có** | `{loai:'gui',mua,kho,res,so,resDoi,soDoi}` | Đổi hai loại khác nhau; `soDoi` là tổng lượng nhận. Ký hoặc huỷ như hợp đồng bằng GL. |
 | `/api/hopdong` | POST | **có** | `{loai:'gui',mua,kho,res,so,gia}`, `{loai:'ky',id,kho}`, `{loai:'huy'\|'tuChoi',id}` hoặc `{loai:'luuDoiTac'\|'boDoiTac',doiTac}` | `kho` là chuỗi `g:h:p` của bên gửi lệnh, `doiTac` là mã tài khoản. Ký trả trạng thái, các thao tác khác trả `{ok:true,nhacHopTac}`. |
-| `/api/lmquy` | POST | **có** | `{loai:'gop'\|'chi',quy,phien,so,nhan?}` | `{st,quy,sv}`; `quy` là mã quỹ, `phien` phải khớp phiên bản vừa đọc, `so` nguyên 1…10¹². Chỉ chủ được chi cho thành viên khác qua `nhan` (id). Lệnh cũ trả 400, đọc lại quỹ trước khi xác nhận mới. |
+| `/api/lmquy` | POST | **có** | `{loai:'gop'\|'chi',quy,phien,so,nhan?}` | `{st,quy,lm,sv}`; `quy` là mã quỹ, `phien` phải khớp phiên bản vừa đọc, `so` nguyên 1…10¹². Chỉ chủ được chi cho thành viên khác qua `nhan` (id). Lệnh cũ trả 400, đọc lại quỹ trước khi xác nhận mới. |
+| `/api/lmkho` (phát triển) | POST | **có** | `{quy,phien,loai,...}`. Chủ đặt `nganSach` với `thue,duTru` hoặc `khoiCong`; chủ và trưởng nghiên cứu mở `nhanh` với `id` là `tinhLuyen` hoặc `dieuPhoi`; thành viên `xay` với `kho,res,so`. | `{st,lm,sv}`. Vật liệu lấy từ tọa độ `kho`, không cho vượt lượng còn thiếu. |
 | `/api/tuyenchien` | POST | **có** | `{tk}` — id tài khoản mục tiêu | `{ok:true,chien}`; nếu đang ở liên minh chỉ chủ được đặt lệnh cho liên minh; 400 khi mục tiêu sai/cùng phe/lệnh trùng |
-| `/api/chuyengalana` | POST | **có** | `{tk,so}` — id người nhận và số nguyên 1…1.000.000.000.000 | `{ok:true,st,sv}`; chỉ cùng liên minh, kiểm tra lại membership sau khi tua cả hai đế quốc và ghi hai số dư trong một transaction |
+| `/api/chuyengalana` | POST | **có** | `{tk,so,quy,phien}` — id người nhận, số nguyên 1…1.000.000.000.000 và phiên quỹ vừa xem. Chỉ khi thuế bằng 0 mới chấp nhận client cũ không gửi cả hai trường quỹ. | `{ok:true,st,quy,sv}`; ghi ví, thuế và sổ cùng giao dịch. |
 | `/api/lmtao` | POST | **có** | `{ten, tag}` | `{loi, st, sv}` — lập liên minh rồi tự gia nhập · 400 tên/thẻ sai, hoặc tên/thẻ đã tồn tại |
 | `/api/lmxin` | POST | **có** | `{ten}` | gửi đơn xin; không đổi membership ngay, chặn đơn trùng |
 | `/api/lmduyet` | POST | **có** | `{tk}` | chủ duyệt ứng viên và server cập nhật state của người đó |
@@ -735,7 +769,9 @@ Galana được cùng nguồn định nghĩa là tiền tệ. `/api/chuyengalana
 khác với đoàn Vận Chuyển: tiền đi thẳng giữa hai state đế quốc, không cần tàu và
 không có thời gian bay.
 
-`TheGioi.chuyenGalana(tkA,tkD,so)` kiểm tra id/số nguyên/trần, không cho tự chuyển,
+**[TÁI DỰNG]** `TheGioi.chuyenGalana(tkA,tkD,so,xacNhan)` kiểm tra phiên quỹ,
+trích `floor(so × thue / 100)` vào quỹ và chỉ cộng phần còn lại cho người nhận.
+Máy chủ kiểm tra id/số nguyên/trần, không cho tự chuyển,
 yêu cầu cùng liên minh và đủ số dư. Server tua cả A lẫn D tới cùng `now`, rồi
 **kiểm tra lại membership ngay trước khi ghi**. Hai số dư và dòng bảng tin được
 ghi trong cùng `Kho.giaoDich`; nếu bất kỳ lệnh ghi nào lỗi, toàn bộ transaction

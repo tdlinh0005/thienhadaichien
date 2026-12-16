@@ -102,7 +102,7 @@
   --font-so: var(--font-display);
 }
 </style>
-<style data-source="css/style.css" data-sha256="d2e54b5b86ec94632744a87d1f07855f0e0099bcc205b14ab5b4645b8b52e547">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+<style data-source="css/style.css" data-sha256="4f5944ba502e5b5c415794f4d0eddd4c27f36bb9e9833a4939a43a7d9989c15b">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
 /* Hallmark · macrostructure: Command Workbench · genre: atmospheric · tone: technical, commanding, cinematic-restrained · anchor: amber 55° · nav: N3 rail + N13 command palette · footer: Ft2 · contrast: computed core text/key-control pass · chrome/tokens/icons/honesty: pass · slop: static-pass, viewport-pending */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Command Workbench foundation
@@ -534,6 +534,26 @@ td.c,th.c{text-align:center}
 .quy-form label,.quy-form select,.quy-form input{display:block;width:100%;min-width:0;margin-top:var(--space-xs)}
 .quy-form input,.quy-form select,.quy-lenh button{min-height:44px}
 .quy-form,.hang-lm{overflow-wrap:anywhere}
+#kho-lm,.lm-dieu-hanh{overflow-wrap:anywhere}
+.kho-ngan,.lm-dieu-hanh{list-style:none;margin:0;padding:0}
+.kho-ngan li,.lm-dieu-hanh li{display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap;
+  padding-block:var(--space-xs);border-block-start:1px solid var(--color-rule)}
+.kho-ngan li>div,.lm-dieu-hanh li>div{flex:1 1 12rem;min-width:0}
+.kho-ngan b{float:right;margin-left:var(--space-2xs);color:var(--color-ink)}
+.kho-ngan meter{display:block;clear:both;width:100%;height:var(--space-md);background:none}
+.kho-ngan meter::-webkit-meter-bar{background:var(--color-surface-active);border:0}
+.kho-ngan meter::-webkit-meter-optimum-value{background:var(--color-info)}
+.kho-ngan meter::-moz-meter-bar{background:var(--color-info)}
+.kho-ngan .nut,.lm-dieu-hanh .nut{min-width:var(--size-control);min-height:var(--size-control)}
+#kho-lm h3{margin-top:var(--space-lg)}
+.lm-nhanh{padding:0;list-style:none;margin:var(--space-sm) 0}
+.lm-nhanh li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs);padding:var(--space-xs) 0;
+  border-inline-start:2px solid var(--color-rule-strong)}
+.lm-nhanh li::before{content:"";width:var(--space-md);border-top:2px solid var(--color-rule-strong)}
+.lm-nhanh li>div{flex:1 1 10rem;min-width:0}
+.lm-nhanh .nut{margin-inline-start:var(--space-lg)}
+#gop-lm .hang-lm{max-height:24rem;overflow:auto}
+#tram-tien-do progress{clear:both}
 .hang-lm{padding:0;margin:0;list-style:none}
 .hang-lm li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm);
   border-top:1px solid var(--color-rule);padding:var(--space-sm) 0;align-items:baseline}

@@ -215,6 +215,39 @@ var SCHEMA_NANG_CAP = [
      PRIMARY KEY (quy,phien)
    )`,
   'CREATE INDEX IF NOT EXISTS lm_so_tuan ON lm_so(quy,khi) WHERE so>0',
+  `CREATE TABLE IF NOT EXISTS lm_kho (
+     quy INTEGER PRIMARY KEY REFERENCES lm_quy(id) ON DELETE CASCADE,
+     metal INTEGER NOT NULL CHECK(metal>=0), crystal INTEGER NOT NULL CHECK(crystal>=0),
+     deut INTEGER NOT NULL CHECK(deut>=0), food INTEGER NOT NULL CHECK(food>=0),
+     cap INTEGER NOT NULL CHECK(cap BETWEEN 0 AND 3), tuanNhan INTEGER
+   )`,
+  `CREATE TABLE IF NOT EXISTS lm_kho_tuan (
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     tk INTEGER NOT NULL,
+     tuan INTEGER NOT NULL, rong INTEGER NOT NULL, PRIMARY KEY (quy,tk)
+   )`,
+  `CREATE TABLE IF NOT EXISTS lm_cong_nghe (
+     quy INTEGER PRIMARY KEY REFERENCES lm_quy(id) ON DELETE CASCADE,
+     tinhLuyen INTEGER NOT NULL DEFAULT 0 CHECK(tinhLuyen IN (0,1)),
+     dieuPhoi INTEGER NOT NULL DEFAULT 0 CHECK(dieuPhoi IN (0,1)),
+     khoiCong INTEGER, metal INTEGER NOT NULL DEFAULT 0 CHECK(metal>=0),
+     crystal INTEGER NOT NULL DEFAULT 0 CHECK(crystal>=0)
+   )`,
+  `CREATE TABLE IF NOT EXISTS lm_vai_tro (
+     tk INTEGER PRIMARY KEY REFERENCES dq(tk) ON DELETE CASCADE,
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     vai TEXT NOT NULL CHECK(vai IN ('thuKho','nghienCuu'))
+   )`,
+  'CREATE INDEX IF NOT EXISTS lm_vai_tro_quy ON lm_vai_tro(quy)',
+  `CREATE TRIGGER IF NOT EXISTS lm_roi AFTER UPDATE OF lm ON dq
+   WHEN OLD.lm IS NOT NULL AND OLD.lm IS NOT NEW.lm BEGIN
+     DELETE FROM lm_vai_tro WHERE tk=OLD.tk;
+     UPDATE lm_quy SET phien=phien+1 WHERE lm=OLD.lm;
+   END`,
+  `CREATE TRIGGER IF NOT EXISTS lm_thay_chu AFTER UPDATE OF chu ON lm WHEN OLD.chu IS NOT NEW.chu BEGIN
+     DELETE FROM lm_vai_tro WHERE quy=(SELECT id FROM lm_quy WHERE lm=OLD.ten);
+     UPDATE lm_quy SET phien=phien+1 WHERE lm=OLD.ten;
+   END`,
   `CREATE TABLE IF NOT EXISTS hop_dong (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      ban INTEGER NOT NULL REFERENCES tk(id) ON DELETE CASCADE,
@@ -266,6 +299,12 @@ function moDB(duong) {
   var db = new sqlite.DatabaseSync(duong);
   SCHEMA.forEach(function (s) { db.exec(s); });
   SCHEMA_NANG_CAP.forEach(function (s) { db.exec(s); });
+  if (!cotCo(db, 'lm_quy', 'thue'))
+    db.exec('ALTER TABLE lm_quy ADD COLUMN thue INTEGER NOT NULL DEFAULT 0 CHECK(thue BETWEEN 0 AND 10)');
+  if (!cotCo(db, 'lm_quy', 'duTru'))
+    db.exec('ALTER TABLE lm_quy ADD COLUMN duTru INTEGER NOT NULL DEFAULT 0 CHECK(duTru BETWEEN 0 AND soDu)');
+  if (!cotCo(db, 'lm_so', 'loai'))
+    db.exec("ALTER TABLE lm_so ADD COLUMN loai TEXT NOT NULL DEFAULT 'quy'");
   for (var cho of ['cho', 'cho_mua']) {
     if (!cotCo(db, cho, 'han')) db.exec('ALTER TABLE ' + cho + ' ADD COLUMN han INTEGER');
     db.exec('CREATE INDEX IF NOT EXISTS ' + cho + '_han ON ' + cho + '(tk,han) WHERE han IS NOT NULL');
@@ -463,15 +502,49 @@ function Kho(duong, options) {
     lmThanhTich: d.prepare(`SELECT COUNT(DISTINCT CASE WHEN so>0 THEN tk END) nguoi,
                             COALESCE(SUM(CASE WHEN so>0 THEN so ELSE 0 END),0) gop,
                             COALESCE(SUM(CASE WHEN so<0 THEN -so ELSE 0 END),0) hoTro
-                            FROM lm_so WHERE quy=?`),
-    quyGet: d.prepare('SELECT id,lm,soDu,phien FROM lm_quy WHERE lm=?'),
+                            FROM lm_so WHERE quy=? AND loai='quy'`),
+    quyGet: d.prepare('SELECT id,lm,soDu,phien,thue,duTru FROM lm_quy WHERE lm=?'),
     quyTheoId: d.prepare('SELECT id,lm FROM lm_quy WHERE id=?'),
     quyGhi: d.prepare('UPDATE lm_quy SET soDu=soDu+?,phien=phien+1 WHERE id=? AND phien=?'),
-    quyThem: d.prepare('INSERT INTO lm_so(quy,phien,khi,tk,ten,nhan,so) VALUES(?,?,?,?,?,?,?)'),
-    quySo: d.prepare('SELECT khi,ten,nhan,so FROM lm_so WHERE quy=? ORDER BY phien DESC LIMIT 30'),
+    quyDat: d.prepare('UPDATE lm_quy SET thue=?,duTru=?,phien=phien+1 WHERE id=? AND phien=?'),
+    quyXay: d.prepare(`UPDATE lm_quy SET soDu=soDu-?,duTru=duTru-?,phien=phien+1
+                       WHERE id=? AND phien=? AND duTru>=?`),
+    quyThongKe: d.prepare(`SELECT COALESCE(SUM(so) FILTER(WHERE loai='thue'),0) thue,
+                           COALESCE(SUM(-so) FILTER(WHERE loai='xay'),0) xay,
+                           COALESCE(SUM(-so) FILTER(WHERE loai='quy' AND so<0),0) chi
+                           FROM lm_so WHERE quy=? AND khi>=? AND khi<?`),
+    khoHang: d.prepare(`WITH gop AS (
+                          SELECT tk,SUM(so) gl FROM lm_so WHERE quy=? AND loai='quy' AND so>0
+                          AND khi>=? AND khi<? GROUP BY tk
+                        ) SELECT dq.tk,tk.hienthi ten,COALESCE(gt.rong,0) rong,COALESCE(gop.gl,0) gl
+                          FROM dq JOIN tk ON tk.id=dq.tk LEFT JOIN gop ON gop.tk=dq.tk
+                          LEFT JOIN lm_kho_tuan gt ON gt.quy=? AND gt.tuan=? AND gt.tk=dq.tk
+                          WHERE dq.lm=? AND (gt.rong<>0 OR gop.gl>0) ORDER BY rong DESC,gl DESC,dq.tk`),
+    lmCongNghe: d.prepare('SELECT tinhLuyen,dieuPhoi,khoiCong,metal,crystal FROM lm_cong_nghe WHERE quy=?'),
+    lmLuuCN: d.prepare(`INSERT INTO lm_cong_nghe(quy,tinhLuyen,dieuPhoi,khoiCong,metal,crystal)
+                        VALUES(?,?,?,?,?,?) ON CONFLICT(quy) DO UPDATE SET tinhLuyen=excluded.tinhLuyen,
+                        dieuPhoi=excluded.dieuPhoi,khoiCong=excluded.khoiCong,metal=excluded.metal,
+                        crystal=excluded.crystal`),
+    khoLM: d.prepare('SELECT metal,crystal,deut,food,cap,tuanNhan FROM lm_kho WHERE quy=?'),
+    khoLuu: d.prepare(`INSERT INTO lm_kho(quy,metal,crystal,deut,food,cap,tuanNhan) VALUES(?,?,?,?,?,?,?)
+                       ON CONFLICT(quy) DO UPDATE SET metal=excluded.metal,crystal=excluded.crystal,
+                       deut=excluded.deut,food=excluded.food,cap=excluded.cap,
+                       tuanNhan=COALESCE(excluded.tuanNhan,tuanNhan)`),
+    khoGop: d.prepare(`INSERT INTO lm_kho_tuan(quy,tk,tuan,rong) VALUES(?,?,?,?)
+                       ON CONFLICT(quy,tk) DO UPDATE SET tuan=excluded.tuan,
+                       rong=excluded.rong+CASE WHEN tuan=excluded.tuan THEN rong ELSE 0 END`),
+    khoTuan: d.prepare(`SELECT COUNT(*) FILTER(WHERE gt.rong>=? AND dq.lm=?) nguoi, COALESCE(SUM(gt.rong),0) tong,
+                         COALESCE(MAX(gt.rong) FILTER(WHERE gt.tk=?),0) cuaTa
+                         FROM lm_kho_tuan gt LEFT JOIN dq ON dq.tk=gt.tk WHERE gt.quy=? AND gt.tuan=?`),
+    vaiTroLM: d.prepare('SELECT tk,vai FROM lm_vai_tro WHERE quy=?'),
+    vaiGiao: d.prepare(`INSERT INTO lm_vai_tro(quy,tk,vai) VALUES(?,?,?)
+                        ON CONFLICT(tk) DO UPDATE SET vai=excluded.vai,quy=excluded.quy`),
+    vaiBo: d.prepare('DELETE FROM lm_vai_tro WHERE quy=? AND tk=?'),
+    quyThem: d.prepare('INSERT INTO lm_so(quy,phien,khi,tk,ten,nhan,so,loai) VALUES(?,?,?,?,?,?,?,?)'),
+    quySo: d.prepare('SELECT khi,ten,nhan,so,loai FROM lm_so WHERE quy=? ORDER BY phien DESC LIMIT 30'),
     quyTuan: d.prepare(`SELECT COALESCE(SUM(so),0) so, COUNT(DISTINCT tk) nguoi,
                         COUNT(DISTINCT ((khi+25200)/86400)) ngay FROM lm_so
-                        WHERE quy=? AND so>0 AND khi>=? AND khi<?`),
+                        WHERE quy=? AND loai='quy' AND so>0 AND khi>=? AND khi<?`),
     lmDiemCu: d.prepare('SELECT lm,diem FROM dq WHERE tk=?'),
     lmGhiMoc: d.prepare(`UPDATE lm_quy SET ngay=?, (diemDau,slDau)=(
                          SELECT COALESCE(SUM(diem),0),COUNT(*) FROM dq WHERE dq.lm=lm_quy.lm)

@@ -8,6 +8,7 @@
 'use strict';
 var G = require('./rules.js').G;
 var dinhChien = require('./hop-tac.js').dinhChien;
+var khoLM = require('./kho-lien-minh.js');
 var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var schedulerEvents = require('./scheduler/events.js');
@@ -1866,8 +1867,7 @@ TheGioi.prototype.chienCua = function (tk) {
 /* Nguồn 2006 xác nhận chỉ thành viên cùng liên minh mới được chuyển tiền cho
    nhau. Galana nằm ở cấp đế quốc nên giao dịch được ghi atomically vào hai
    state JSON sau khi cả hai đã được tua tới cùng một thời điểm. */
-TheGioi.prototype.chuyenGalana = function (tkA, tkD, so) {
-  tkD = Math.floor(+tkD); so = Math.floor(+so);
+TheGioi.prototype.chuyenGalana = function (tkA, tkD, so, xacNhan) {
   if (!Number.isSafeInteger(tkD) || tkD < 1 || tkD === tkA) return 'Người nhận không hợp lệ.';
   if (!Number.isSafeInteger(so) || so < 1 || so > 1000000000000)
     return 'Số Galana phải từ 1 tới 1.000.000.000.000.';
@@ -1879,22 +1879,33 @@ TheGioi.prototype.chuyenGalana = function (tkA, tkD, so) {
   if (!this.laDongMinh(tkA, tkD)) return 'Quan hệ liên minh đã thay đổi; giao dịch bị hủy.';
   var a = this.nap(tkA), d = this.nap(tkD);
   if (!a || !d) return 'Không nạp được một trong hai đế quốc.';
+  var db = this.kho.q, quy = db.quyGet.get(a.st.lm.ten);
+  if ((quy?.thue || xacNhan?.quy !== undefined || xacNhan?.phien !== undefined) &&
+      (!quy || xacNhan?.quy !== quy.id || xacNhan?.phien !== quy.phien))
+    return 'Quỹ hoặc thuế đã thay đổi. Kiểm tra lại trước khi chuyển.';
+  var thue = Math.floor(so * (quy?.thue || 0) / 100), nhan = so - thue;
   if ((a.st.galana || 0) < so) return 'Không đủ Galana để chuyển.';
+  if (!Number.isSafeInteger(Math.floor(d.st.galana || 0) + nhan) ||
+      (thue && !Number.isSafeInteger(quy.soDu + thue))) return 'Giao dịch vượt giới hạn số dư.';
   var tenA = this.kho.q.tkTheoId.get(tkA), tenD = this.kho.q.tkTheoId.get(tkD);
-  a.st.galana -= so; d.st.galana = (d.st.galana || 0) + so;
+  if (thue) {
+    if (db.quyGhi.run(thue, quy.id, quy.phien).changes !== 1) throw new Error('QUY_CONFLICT');
+    db.quyThem.run(quy.id, quy.phien + 1, now, tkA, tenA.hienthi, null, thue, 'thue');
+  }
+  a.st.galana -= so; d.st.galana = (d.st.galana || 0) + nhan;
   G.ghiSo(a.st, 'chuyen', -so, 0, now);
-  G.ghiSo(d.st, 'nhan', so, 0, now);
+  G.ghiSo(d.st, 'nhan', nhan, 0, now);
   G.tin(a.st, 'lm', 'Đã chuyển Galana cho ' + (tenD ? tenD.hienthi : 'đồng minh'),
-    'Đã chuyển ' + G.so(so) + ' Galana trong nội bộ liên minh.');
+    'Đã chuyển ' + G.so(so) + ' Galana.' + (thue ? ' Trong đó ' + G.so(thue) + ' GL vào quỹ liên minh.' : ''));
   G.tin(d.st, 'lm', 'Nhận Galana từ ' + (tenA ? tenA.hienthi : 'đồng minh'),
-    'Đã nhận ' + G.so(so) + ' Galana trong nội bộ liên minh.');
+    'Đã nhận ' + G.so(nhan) + ' Galana trong nội bộ liên minh.');
   var opened = !this.ctx, complete = false;
   if (opened) this.batDau();
   try {
     this.luu(tkA, a.st, mutation ? {mutation: mutation} : undefined);
     this.luu(tkD, d.st, mutation ? {mutation: mutation} : undefined);
     this.ghiBangTin(now, 'tiepte', (tenA ? tenA.hienthi : 'Một chỉ huy') + ' chuyển ' +
-      G.so(so) + ' Galana cho ' + (tenD ? tenD.hienthi : 'một đồng minh') + '.');
+      G.so(nhan) + ' Galana cho ' + (tenD ? tenD.hienthi : 'một đồng minh') + '.');
     complete = true;
   } finally {
     if (opened) this.ketThuc(complete);
@@ -1907,10 +1918,11 @@ TheGioi.prototype.quyLM = function (tk) {
   var ten = this.kho.q.lmDiemCu.get(tk)?.lm;
   var quy = ten && this.kho.q.quyGet.get(ten);
   if (!quy) return null;
-  var ngay = G.ngayVN(this.mocHoacGio());
-  var thuHai = (ngay - (ngay + 3) % 7) * 86400 - 25200;
+  var thuHai = khoLM.dauTuan(this.mocHoacGio());
   quy.tuan = this.kho.q.quyTuan.get(quy.id, thuHai, thuHai + 604800);
   quy.tuan.hetHan = thuHai + 604800;
+  quy.nganSach = this.kho.q.quyThongKe.get(quy.id, thuHai, thuHai + 604800);
+  quy.khaDung = quy.soDu - quy.duTru;
   quy.so = this.kho.q.quySo.all(quy.id);
   return quy;
 };
@@ -1931,7 +1943,7 @@ TheGioi.prototype.giaoDichQuy = function (tk, dl) {
     if (kho.q.lmGet.get(ten).chu !== tk) return 'Chỉ chủ liên minh được chi quỹ.';
     if (!Number.isSafeInteger(chuVi) || chuVi === tk || kho.q.lmDiemCu.get(chuVi)?.lm !== ten)
       return 'Chọn một thành viên khác trong liên minh.';
-    if (quy.soDu < dl.so) return 'Quỹ không đủ Galana.';
+    if (quy.soDu - quy.duTru < dl.so) return 'Quỹ không đủ Galana ngoài ngân sách xây dựng.';
     this.tick(chuVi, now);
   }
   var st = this.layStateNoiBo(chuVi);
@@ -1942,7 +1954,7 @@ TheGioi.prototype.giaoDichQuy = function (tk, dl) {
     return 'Giao dịch vượt giới hạn số dư.';
   var nguoi = kho.q.tkTheoId.get(tk).hienthi;
   if (kho.q.quyGhi.run(so, quy.id, quy.phien).changes !== 1) throw new Error('QUY_CONFLICT');
-  kho.q.quyThem.run(quy.id, quy.phien + 1, now, tk, nguoi, chi ? st.ten : null, so);
+  kho.q.quyThem.run(quy.id, quy.phien + 1, now, tk, nguoi, chi ? st.ten : null, so, 'quy');
   kho.q.lmNhatKy.run(now, nguoi + (chi ? ' hỗ trợ ' + st.ten + ' ' : ' góp quỹ ') + G.so(dl.so) + ' GL.', ten);
   st.galana -= so;
   G.ghiSo(st, chi ? 'nhanQuy' : 'gopQuy', -so, 0, now);
@@ -2097,8 +2109,8 @@ TheGioi.prototype.lmRa = function (tk, dl) {
   }
   var cuoi = lm && !this.kho.q.lmKeNhi.get(lm.ten, tk);
   var quy = cuoi && this.kho.q.quyGet.get(lm.ten);
-  if (quy && quy.soDu > 0 && (dl?.quy !== quy.id || dl?.phien !== quy.phien)) {
-    return { loi: 'Xem lại quỹ trước khi giải tán liên minh.', st: this.layStateNoiBo(tk) };
+  if (quy && (quy.soDu > 0 || this.kho.q.khoLM.get(quy.id)) && (dl?.quy !== quy.id || dl?.phien !== quy.phien)) {
+    return { loi: 'Xem lại quỹ và kho trước khi giải tán liên minh.', st: this.layStateNoiBo(tk) };
   }
   var kq = this.hanhDong(tk, 'lmra', {});
   if (kq.st && !kq.loi) {

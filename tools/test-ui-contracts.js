@@ -777,6 +777,7 @@ var sharedActual = duyNhat(layHandler(SRC.app, 'var ACT = {'));
 var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
 MP_ACTIONS.push('quy-mo', 'quy-xac-nhan');
+MP_ACTIONS.push('kho-mo', 'kho-gui');
 MP_ACTIONS.push('dat-mua', 'xac-nhan-mua', 'huy-mua');
 MP_ACTIONS.push('gia-mo', 'gia-luu', 'gia-bo');
 MP_ACTIONS.push('hd-mo', 'hd-gui', 'hd-tra-loi', 'hd-ky', 'hd-doi-tac', 'uoc-mo', 'uoc-xac-nhan');

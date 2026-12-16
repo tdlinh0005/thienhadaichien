@@ -89,7 +89,41 @@ phiên bản phát hành.
 - **Liên Minh → Ngân quỹ** (nhiều người): thành viên góp Galana, chủ liên minh cấp
   hỗ trợ cho thành viên khác. Sổ quỹ hiển thị 30 lần thu chi gần nhất. Khoản góp không
   tự hoàn lại khi rời nhóm. Giải tán liên minh sẽ xoá số dư và sổ quỹ.
-- **Liên Minh → Nhiệm vụ tuần**: cả nhóm góp 1.000 GL, có ít nhất hai người góp,
+- **Đặt ngân sách** **[TÁI DỰNG]**: chủ liên minh đặt thuế chuyển tiền trực tiếp
+  từ 0 đến 10% (mặc định 0%). Thuế nằm trong số chuyển, làm tròn xuống. Ví dụ,
+  gửi 123 GL với thuế 5% thì người nhận được 117 GL, quỹ nhận 6 GL. Không thu thuế
+  trên góp quỹ hoặc hỗ trợ. Chủ có thể dành tối đa 500 GL trong quỹ để xây trạm,
+  giảm hoặc bỏ khoản này trước khi khởi công. Chỉ số dư còn lại dùng để hỗ trợ.
+- **Liên Minh → Kho tài nguyên** (nhiều người, **[TÁI DỰNG]**): góp Kim Loại, Thạch Anh,
+  Nhiên Liệu hoặc Thực Phẩm từ hành tinh đang chọn. Chủ liên minh và thủ kho có thể
+  cấp hàng ngay cho hành tinh mẹ của thành viên khác nếu còn đủ chỗ. Xem các lần
+  chuyển trong *Nhật ký hoạt động*. Rời nhóm không hoàn hàng; giải tán xoá kho chung.
+- **Bộ Chỉ Huy → Phân quyền**: chủ chọn một vai trò cho từng người: *Thủ kho* để
+  cấp hàng hoặc *Trưởng nghiên cứu* để nâng cấp. Chọn *Thành viên* để thu hồi quyền.
+  Quyền tự hết khi rời nhóm hoặc đổi chủ. Không vai trò nào được chi Galana thay chủ.
+- **Kho nén**: chủ hoặc trưởng nghiên cứu dùng 500 Kim Loại và 250 Thạch Anh trong
+  kho chung để lên cấp 1. Mỗi cấp sau tốn gấp đôi cấp trước, tối đa cấp 3. Sức chứa
+  mỗi loại tăng ngay từ 10.000 ban đầu thêm 10.000 mỗi cấp, tối đa 40.000 trước khi xây trạm.
+- **Cây công nghệ** **[TÁI DỰNG]**: sau Kho nén cấp 1, chủ hoặc trưởng nghiên cứu
+  có thể học hai nhánh theo thứ tự bất kỳ. Mỗi nhánh dùng 200 Kim Loại và 100 Thạch Anh
+  trong kho chung. *Tinh luyện* hạ mốc tiếp tế tuần xuống 900 đơn vị. *Điều phối*
+  cho phép xây Trạm trung chuyển.
+- **Trạm trung chuyển** **[TÁI DỰNG]**: chủ dành đủ 500 GL ở *Đặt ngân sách*,
+  rồi bấm *Khởi công trạm* để chi khoản này một lần. Các thành viên góp trực tiếp
+  từ hành tinh đang chọn. Khi đủ 1.000 Kim Loại và 500 Thạch Anh, trạm tự hoàn thành,
+  tăng sức chứa mỗi loại thêm 5.000. Vật liệu xây trạm không nhập kho và không hoàn lại.
+- **Đóng góp tuần**: xếp thành viên hiện tại theo lượng góp ròng, kể cả vật liệu xây
+  trạm. Nếu bằng nhau, ưu tiên người góp nhiều GL tự nguyện hơn, rồi đến mã tài khoản
+  nhỏ hơn. Thuế không tính vào xếp hạng, thành tích đóng góp hoặc nhiệm vụ ngân quỹ.
+- **Cấp liên minh**: bắt đầu ở cấp 1. Mỗi huy hiệu tăng một cấp: Kho nén cấp 1,
+  nhận thưởng tiếp tế lần đầu, mở cả hai nhánh, hoàn thành trạm và Kho nén cấp 3.
+  Thành tích không đặt lại khi sang tuần hoặc đổi chủ.
+- **Tiếp tế tuần**: góp ròng 1.000 đơn vị, trong đó ít nhất hai thành viên hiện tại
+  mỗi người góp ròng từ 250. Góp ròng là tổng hàng góp trừ hàng nhận, cộng cả bốn
+  loại, không trừ chi phí nghiên cứu. Bất kỳ thành viên nào cũng có thể nhận **một
+  lần cho cả nhóm**: 100 Kim Loại và 100 Thạch Anh vào kho chung. Thưởng không tính
+  vào tiến độ. Tuần mới bắt đầu lúc 00:00 thứ Hai (UTC+7), không tự nhận thưởng cũ.
+- **Liên Minh → Ngân quỹ → Nhiệm vụ tuần**: cả nhóm góp 1.000 GL, có ít nhất hai người góp,
   và góp vào ba ngày khác nhau. Mỗi mốc tính riêng, không phát thêm Galana. Tuần mới
   bắt đầu lúc 00:00 thứ Hai (UTC+7), giữ nguyên tiền quỹ. Chi hỗ trợ không xoá tiến độ.
 - **Xếp Hạng → Liên minh** (nhiều người): xem tổng điểm, số thành viên và thay đổi
@@ -343,6 +377,7 @@ server/               MÁY CHỦ NHIỀU NGƯỜI (Node thuần, không gói ngo
   index.js            HTTP, phục vụ file tĩnh, scheduler, tắt máy êm
   api.js              các đường dẫn /api/*, xác thực scrypt, giới hạn tần suất
   world.js            thế giới dùng chung: nạp/lưu đế quốc, tua thời gian, PvP, liên minh
+  kho-lien-minh.js    kho, phân quyền, tiếp tế, công nghệ, trạm, ngân sách và cấp liên minh
   db.js               schema SQLite + câu truy vấn
   rules.js            nạp js/*.js vào tiến trình Node
 

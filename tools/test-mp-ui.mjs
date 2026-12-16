@@ -150,6 +150,120 @@ function soHang(page) {
  * ======================================================================== */
 var sv = null, browser = null;
 
+async function kiemTraKhoLM(chu, ban) {
+  const gui = async page => {
+    const res = await nhan(page, '#ht-noi [data-act="kho-gui"]', '/api/lmkho');
+    if (!res.ok()) throw new Error('Kho liên minh: ' + (await res.json()).loi);
+    await page.waitForSelector('#hop-thoai', { state: 'hidden' });
+  };
+  const dongBo = async (page, nguon) => {
+    const phien = await nguon.evaluate(() => MP.lm.quy.phien);
+    await page.evaluate(() => APP.hienLai());
+    await page.waitForFunction(moc => MP.lm.quy.phien >= moc, phien);
+  };
+  const giao = async vai => {
+    await chu.click('[data-act="kho-mo"][data-loai="phanQuyen"]');
+    await chu.selectOption('#kho-vai', vai);
+    await gui(chu);
+    await dongBo(ban, chu);
+  };
+  const cap = '#kho-lm [data-loai="cap"][data-res="metal"]';
+  const nc = '#kho-lm [data-loai="nghienCuu"]';
+  const thuong = '#kho-lm [data-loai="thuong"]';
+  await chu.click('#kho-lm [data-loai="gop"][data-res="metal"]');
+  await chu.fill('#kho-so', '750');
+  await chu.evaluate(() => U.ve());
+  ktra(await chu.inputValue('#kho-so') === '750', 'Vẽ lại không xoá số lượng đang nhập');
+  await gui(chu);
+  await dongBo(ban, chu);
+  ktra(await ban.innerText('#ton-metal') === '750' && await ban.isHidden(cap) && await ban.isHidden(nc) &&
+    await chu.isDisabled(nc), 'Thành viên thấy kho chung, không có quyền cấp hàng, thiếu thạch anh chưa nâng cấp');
+  await ban.click('#kho-lm [data-loai="gop"][data-res="crystal"]');
+  await ban.fill('#kho-so', '300');
+  await gui(ban);
+  await dongBo(chu, ban);
+  ktra(await chu.isVisible(thuong) && await ban.isVisible(thuong), 'Hai người góp đủ mở nút thưởng chung');
+  await giao('thuKho');
+  ktra(await ban.isVisible(cap) && await ban.isHidden(nc), 'Thủ kho chỉ thấy quyền cấp hàng');
+  await ban.click(cap);
+  await ban.selectOption('#kho-nhan', { label: 'Quốc Bình' });
+  await ban.fill('#kho-so', '50');
+  await gui(ban);
+  await dongBo(chu, ban);
+  ktra(await chu.innerText('#ton-metal') === '700' &&
+    await chu.evaluate(() => MP.lm.kho.nhiemVu.tong === 1000 && ST.msgs.some(row => row.nd.includes('50 Kim Loại'))),
+  'Cấp hàng về hành tinh mẹ và trừ tiến độ ròng');
+  await giao('nghienCuu');
+  ktra(await ban.isHidden(cap) && await ban.isEnabled(nc), 'Chuyển quyền nghiên cứu bỏ nút cấp hàng');
+  await ban.click(nc);
+  await gui(ban);
+  ktra(await ban.innerText('#ton-metal') === '200' && await ban.innerText('#ton-crystal') === '50' &&
+    (await ban.innerText('#kho-lm')).includes('20.000'), 'Kho nén tăng sức chứa sau khi chi đúng hai loại hàng');
+  await ban.click(thuong);
+  await gui(ban);
+  await dongBo(chu, ban);
+  ktra(await chu.isHidden(thuong) && await ban.isHidden(thuong) && await chu.innerText('#ton-metal') === '300' &&
+    await chu.innerText('#ton-crystal') === '150' && (await chu.innerText('#kho-lm')).includes('Đã nhận vào kho'),
+  'Nhận thưởng đồng bộ hai người, ẩn nút nhận lại');
+  await giao('thanhVien');
+  ktra(await ban.isHidden(nc) && await ban.isHidden(cap), 'Thu hồi quyền qua Bộ Chỉ Huy');
+  const ns = '[data-loai="nganSach"]', khoiCong = '[data-loai="khoiCong"]';
+  await chu.click('#gop-lm summary');
+  await chu.click('#huy-hieu-lm summary');
+  ktra((await chu.innerText('#gop-lm li:first-child')).includes('Quốc Bình') &&
+    (await chu.innerText('#gop-lm li:last-child')).includes('1.000 GL') &&
+    await chu.locator('#huy-hieu-lm .dat').count() === 2, 'Bảng đóng góp ròng và hai huy hiệu đã mở');
+  ktra(await ban.isHidden(ns) && await ban.isHidden(khoiCong) && await chu.isDisabled(khoiCong),
+    'Chỉ chủ đặt ngân sách, dự án khóa khi thiếu điều kiện');
+  await chu.click(ns);
+  await chu.fill('#lm-thue', '5');
+  await chu.fill('#lm-du-tru', '500');
+  await gui(chu);
+  await dongBo(ban, chu);
+  ktra((await ban.innerText('#quy-phan-bo')).includes('400 GL') && await chu.isDisabled(khoiCong),
+    'Dự trù 500 GL còn 400 GL khả dụng, chưa được khởi công');
+  await ban.click('[data-act="chuyen-galana"]');
+  await ban.fill('#galana-so', '123');
+  ktra((await ban.innerText('#galana-thuc-nhan')).includes('6 GL · Thực nhận 117 GL'),
+    'Hiển thị thuế và thực nhận trước khi chuyển');
+  await nhan(ban, '#ht-noi [data-act="chuyen-galana-ok"]', '/api/chuyengalana');
+  await dongBo(chu, ban);
+  ktra(await chu.innerText('#quy-du') === '906 GL' && (await chu.innerText('#quy-so')).includes('Thuế · Lê Vũ'),
+    'Tiền thuế và sổ quỹ đồng bộ cho chủ');
+  await chu.click('[data-loai="nhanh"][data-id="dieuPhoi"]');
+  await gui(chu);
+  await chu.click(khoiCong);
+  await gui(chu);
+  await dongBo(ban, chu);
+  ktra(await ban.innerText('#quy-du') === '406 GL' && await ban.isVisible('#tram-tien-do'),
+    'Điều phối mở trạm, khởi công trừ ngân sách');
+  await ban.click('[data-loai="xay"][data-res="metal"]');
+  await ban.fill('#kho-so', '1000');
+  await gui(ban);
+  await dongBo(chu, ban);
+  ktra((await chu.innerText('#tram-tien-do')).includes('Đã đủ') && await chu.innerText('#ton-metal') === '100',
+    'Vật liệu của thành viên vào thẳng công trình');
+  await chu.click('[data-loai="xay"][data-res="crystal"]');
+  await chu.fill('#kho-so', '500');
+  await gui(chu);
+  await dongBo(ban, chu);
+  ktra(await ban.isVisible('#tram-xong') && (await ban.innerText('#kho-lm')).includes('25.000') &&
+    (await ban.innerText('#huy-hieu-lm summary')).includes('cấp 4'), 'Trạm hoàn thành tăng sức chứa và cấp');
+  await chu.click(ns);
+  ktra(await chu.isDisabled('#lm-du-tru'), 'Không khóa thêm ngân sách khi đã xây trạm');
+  await chu.fill('#lm-thue', '0');
+  await gui(chu);
+  await dongBo(ban, chu);
+  for (const width of [320, 375, 414, 768, 960, 1280, 1440]) {
+    await chu.setViewportSize({ width, height: 900 });
+    ktra(await chu.locator('#kho-lm,.lm-dieu-hanh').evaluateAll(ds => ds.length === 2 && ds.every(el =>
+      el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1)),
+    'Kho và phân quyền vừa màn hình ' + width);
+    if (width === 320 || width === 1440)
+      await chu.locator('#kho-lm').screenshot({ path: path.join(ANH, 'thdc-kho-' + width + HAU) });
+  }
+}
+
 async function chay() {
   /* ---------- 1. dựng máy chủ riêng cho bài test ---------- */
   /* DB mới đang ở mode legacy; chuyển durable trước khi lên máy chủ. */
@@ -584,6 +698,7 @@ async function chay() {
   await p1.click('#quy-so > summary');
   ktra(await p1.innerText('#quy-du') === '900 GL' && await p1.locator('#quy-so li').count() === 2 &&
     (await p1.innerText('#quy-so')).includes('Quốc Bình → Lê Vũ'), 'Chủ cấp hỗ trợ và xem sổ quỹ');
+  await kiemTraKhoLM(p1, p2);
   await p1.setViewportSize({ width: 320, height: 800 });
   ktra(await p1.locator('#quy-lm').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
     el.getBoundingClientRect().right <= innerWidth + 1), 'Quỹ liên minh vừa màn hình 320px');

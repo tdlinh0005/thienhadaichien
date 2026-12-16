@@ -5,6 +5,7 @@
 var crypto = require('crypto');
 var G = require('./rules.js').G;
 var hopTac = require('./hop-tac.js');
+var khoLM = require('./kho-lien-minh.js');
 var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var releaseVersion = require('../package.json').version;
@@ -423,22 +424,38 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     return json(res, 200, { loai: loai4, ds: self.tg.xepHangCho(r4 ? r4.st : null, loai4) });
   }
 
-  if (duong === '/api/lm') {
-    await self.markLastSeen(p);
+  function goiLienMinh() {
     var r5 = self.tg.nap(p.tk);
     var cua = r5 && r5.st.lm ? r5.st.lm.ten : null;
     var lmHienTai = cua ? self.kho.q.lmGet.get(cua) : null;
     var laChu = !!lmHienTai && lmHienTai.chu === p.tk;
-    return json(res, 200, {
+    var nganQuy = lmHienTai ? self.tg.quyLM(p.tk) : null;
+    return {
       ds: self.tg.lmDS(),
-      quy: lmHienTai ? self.tg.quyLM(p.tk) : null,
+      quy: nganQuy,
+      kho: nganQuy ? khoLM.thongTin(self.tg, p.tk, nganQuy) : null,
       hoSo: lmHienTai ? hopTac.hoSo(self.tg, cua) : null,
       tv: cua ? self.tg.lmThanhVien(cua, p.tk) : [],
       xin: self.kho.q.lmXinCua.all(p.tk),
       don: laChu ? self.kho.q.lmXinDS.all(cua) : [],
       laChu: laChu,
       chien: self.tg.chienCua(p.tk)
+    };
+  }
+
+  if (duong === '/api/lm') {
+    await self.markLastSeen(p);
+    return json(res, 200, goiLienMinh());
+  }
+
+  if (duong === '/api/lmkho' && req.method === 'POST') {
+    var lenhKho = await docBodyDaXacThuc();
+    var ketQuaKho = await self.commandFor(p, 'alliance-warehouse', function () {
+      var loiKho = khoLM.giaoDich(self.tg, p.tk, lenhKho);
+      if (loiKho) return { loi: loiKho };
+      return { st: self.goiState(p).st, lm: goiLienMinh(), sv: self.thongTin() };
     });
+    return json(res, ketQuaKho.loi ? 400 : 200, ketQuaKho);
   }
 
   if (duong === '/api/lmquy' && req.method === 'POST') {
@@ -446,7 +463,8 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     var quy = await self.commandFor(p, 'alliance-fund', function () {
       var loiQuy = self.tg.giaoDichQuy(p.tk, lenhQuy);
       if (loiQuy) return { loi: loiQuy };
-      return { st: self.goiState(p).st, quy: self.tg.quyLM(p.tk), sv: self.thongTin() };
+      var lmCapNhat = goiLienMinh();
+      return { st: self.goiState(p).st, quy: lmCapNhat.quy, lm: lmCapNhat, sv: self.thongTin() };
     });
     return json(res, quy.loi ? 400 : 200, quy);
   }
@@ -465,13 +483,13 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     await self.markLastSeen(p);
     var bGalana = await docBodyDaXacThuc();
     var transfer = await self.commandFor(p, 'transfer-galana', function () {
-      var loiGalana = self.tg.chuyenGalana(p.tk, bGalana.tk, bGalana.so);
+      var loiGalana = self.tg.chuyenGalana(p.tk, bGalana.tk, bGalana.so, bGalana);
       if (loiGalana) return {loi: loiGalana, game: null};
-      return {loi: null, game: self.goiState(p)};
+      return {loi: null, game: self.goiState(p), quy: self.tg.quyLM(p.tk)};
     });
     if (transfer.loi) return json(res, 400, { loi: transfer.loi });
     var gGalana = transfer.game;
-    return json(res, 200, { ok: true, st: gGalana && gGalana.st, sv: self.thongTin() });
+    return json(res, 200, { ok: true, st: gGalana && gGalana.st, quy: transfer.quy, sv: self.thongTin() });
   }
 
   if (duong === '/api/lmtao' && req.method === 'POST') {

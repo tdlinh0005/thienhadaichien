@@ -9,6 +9,7 @@ var PassThrough = require('node:stream').PassThrough;
 var taoUngDung = require('../server/app.js').taoUngDung;
 var Kho = require('../server/db.js').Kho;
 var hopTac = require('../server/hop-tac.js');
+var khoLM = require('../server/kho-lien-minh.js');
 var runMaintenanceCutover = require('../server/scheduler/cutover.js').runMaintenanceCutover;
 
 var kiemTra = 0;
@@ -90,6 +91,217 @@ function taoAppDurable(dbPath, clock, records) {
 
 function stateCua(app, accountId) {
   return JSON.parse(app.kho.q.dqGet.get(accountId).state);
+}
+
+async function kiemTraKhoLM(app) {
+  const tao = async ten => {
+    const res = await post(app, '/api/dangky', { ten, hienthi: ten, mk: 'test-demo' });
+    ktra(res.status === 200, 'Đăng ký ' + ten);
+    return { id: app.kho.q.tkTheoTen.get(ten).id, token: res.body.token,
+      kho: require('../server/rules.js').G.tdKey(res.body.nha) };
+  };
+  const chu = await tao('chukho'), ban = await tao('thukho');
+  const tenLM = { ten: 'Hậu cần', tag: 'HC' };
+  const xem = async ai => (await get(app, '/api/lm', ai.token)).body;
+  const gui = (ai, dl) => post(app, '/api/lmkho', dl, ai.token);
+  await post(app, '/api/lmtao', tenLM, chu.token);
+  let lm = await xem(chu);
+  const lenh = dl => ({ quy: lm.quy.id, phien: lm.quy.phien, ...dl });
+  const lam = async (ai, dl) => {
+    const res = await gui(ai, lenh(dl));
+    ktra(res.status === 200, dl.loai + ': ' + res.body.loi);
+    lm = res.body.lm;
+    return res.body.st;
+  };
+  const gop = { loai: 'gop', res: 'metal', so: 750, kho: chu.kho };
+  const cap = { loai: 'cap', res: 'metal', so: 100, nhan: chu.id };
+  const giao = { loai: 'phanQuyen', tk: ban.id, vai: 'thuKho' };
+  const nc = { loai: 'nghienCuu' };
+  const thuong = { loai: 'thuong', tuan: lm.kho.nhiemVu.tuan };
+  ktra((await xem(ban)).kho === null && (await gui(ban, lenh(gop))).status === 400 &&
+    (await gui(chu, lenh(giao))).status === 400, 'Người ngoài không xem, đóng góp hay được giao quyền');
+  const vao = async () => {
+    await post(app, '/api/lmxin', { ten: lm.quy.lm }, ban.token);
+    await post(app, '/api/lmduyet', { tk: ban.id }, chu.token);
+    lm = await xem(ban);
+    ktra(lm.kho && !lm.kho.duocCap && !lm.kho.duocNghienCuu, 'Vào nhóm không có quyền quản lý');
+  };
+  await vao();
+  for (const sai of [{ so: 1.5 }, { so: '2' }, { so: 0 }, { so: 2000 }, { so: 10001 },
+    { res: 'galana' }, { kho: ban.kho }]) {
+    ktra((await gui(chu, lenh({ ...gop, ...sai }))).status === 400, 'Chặn góp sai ' + JSON.stringify(sai));
+  }
+  ktra((await gui(chu, lenh(nc))).status === 400 && (await gui(ban, lenh(giao))).status === 400 &&
+    (await gui(chu, lenh({ ...giao, vai: 'chu' }))).status === 400, 'Không nghiên cứu thiếu hàng hay tự cấp quyền');
+  const cu = lenh(gop);
+  const daGop = await lam(chu, gop);
+  ktra(daGop.planets[0].res.metal === 750 && lm.kho.ton.metal === 750 && (await gui(chu, cu)).status === 400,
+    'Góp một lần vào đúng kho, không lặp lệnh cũ');
+  await lam(ban, { ...gop, res: 'crystal', so: 250, kho: ban.kho });
+  ktra(lm.kho.nhiemVu.du && (await gui(ban, lenh(cap))).status === 400 &&
+    (await gui(chu, lenh(cap))).status === 400, 'Đủ hai chỉ huy, cấm cấp cho mình hoặc cấp trái quyền');
+  await lam(chu, giao);
+  ktra((await gui(ban, lenh(nc))).status === 400 && (await gui(ban, lenh({ ...cap, so: 751 }))).status === 400 &&
+    (await gui(ban, lenh({ ...cap, nhan: -1 }))).status === 400, 'Thủ kho không nghiên cứu, cấp quá số hay sai người');
+  const loi = await app.scheduler.runCommand({ name: 'test-rollback-kho', accountId: ban.id, run() {
+    const err = khoLM.giaoDich(app.tg, ban.id, lenh(cap));
+    throw new Error(err || 'ROLLBACK_KHO');
+  } }).catch(err => err.message);
+  const sau = await xem(chu);
+  ktra(loi === 'ROLLBACK_KHO' && sau.quy.phien === lm.quy.phien && sau.kho.ton.metal === 750 &&
+    sau.kho.nhiemVu.tong === 1000 && stateCua(app, chu.id).planets[0].res.metal === 750 &&
+    sau.hoSo.nhatKy.length === lm.hoSo.nhatKy.length, 'Hoàn tác đồng thời kho, hành tinh, nhiệm vụ và nhật ký');
+  await lam(ban, cap);
+  const nhan = stateCua(app, chu.id);
+  ktra(nhan.planets[0].res.metal === 850 && nhan.msgs[0].nd.includes('100 Kim Loại') &&
+    lm.kho.nhiemVu.tong === 900 && (await gui(chu, lenh(thuong))).status === 400,
+    'Hàng về hành tinh mẹ, có tin báo và trừ tiến độ trước khi nhận thưởng');
+  await lam(chu, { ...gop, so: 100 });
+  await lam(chu, { ...giao, vai: 'nghienCuu' });
+  ktra((await gui(ban, lenh(cap))).status === 400, 'Đổi vai trò thu hồi quyền cũ');
+  await lam(ban, nc);
+  ktra(lm.kho.cap === 1 && lm.kho.sucChua === 20000 && lm.kho.ton.metal === 250 && !lm.kho.ton.crystal &&
+    lm.kho.nhiemVu.du && lm.quy.soDu === 0, 'Nghiên cứu trừ đúng kho và không ảnh hưởng nhiệm vụ hay quỹ');
+  ktra((await gui(ban, lenh({ ...thuong, tuan: thuong.tuan - 604800 }))).status === 400,
+    'Không nhận thưởng bằng lệnh tuần trước');
+  const haiLenh = await Promise.all([chu, ban].map(ai => gui(ai, lenh(thuong))));
+  lm = await xem(ban);
+  ktra(haiLenh.map(row => row.status).sort().join() === '200,400' && lm.kho.ton.metal === 350 &&
+    lm.kho.ton.crystal === 100 && lm.kho.nhiemVu.tong === 1000 && (await gui(ban, lenh(thuong))).status === 400,
+    'Hai thành viên cùng nhận chỉ tăng kho một lần, thưởng không tính đóng góp');
+  return { chu, ban, tenLM, thuong, giao, gop, lm };
+}
+
+async function kiemTraMoLaiKho(app, { chu, ban, tenLM, thuong, giao, gop, lm }) {
+  const xem = async ai => (await get(app, '/api/lm', ai.token)).body;
+  const gui = (ai, dl) => post(app, '/api/lmkho', { quy: lm.quy.id, phien: lm.quy.phien, ...dl }, ai.token);
+  const moLai = await xem(ban);
+  ktra(moLai.kho.duocNghienCuu && moLai.kho.cap === 1 && moLai.kho.ton.metal === 350 &&
+    moLai.kho.nhiemVu.daNhan && (await gui(ban, thuong)).status === 400,
+    'Khởi động lại giữ quyền, công nghệ, kho và dấu nhận thưởng');
+  const gameNow = app.tg.gameNow;
+  try {
+    app.tg.gameNow = () => thuong.tuan + 604800;
+    const moi = khoLM.thongTin(app.tg, chu.id, lm.quy);
+    ktra(!moi.nhiemVu.tong && !moi.nhiemVu.nguoi && !moi.nhiemVu.daNhan && moi.ton.crystal === 100,
+      '00:00 thứ Hai giờ Việt Nam mở nhiệm vụ mới, không xoá kho');
+  } finally { app.tg.gameNow = gameNow; }
+  await post(app, '/api/lmchuyen', { tk: ban.id }, chu.token);
+  lm = await xem(chu);
+  ktra(!lm.kho.duocCap && !lm.kho.duocNghienCuu && !Object.keys(lm.kho.vai).length &&
+    (await gui(chu, giao)).status === 400, 'Đổi chủ bỏ toàn bộ uỷ quyền cũ');
+  const vai = { ...giao, tk: chu.id };
+  const bo = { ...vai, vai: 'thanhVien' };
+  lm = (await gui(ban, vai)).body.lm;
+  lm = (await gui(ban, bo)).body.lm;
+  ktra(!(await xem(chu)).kho.duocCap, 'Thu hồi vai trò có hiệu lực ngay');
+  for (const duoi of [false, true]) {
+    lm = (await gui(ban, vai)).body.lm;
+    if (duoi) await post(app, '/api/lmduoi', { tk: chu.id }, ban.token);
+    else await post(app, '/api/lam', { ten: 'lmra' }, chu.token);
+    ktra(!(await xem(chu)).kho && (await gui(chu, gop)).status === 400,
+      'Rời hoặc bị loại không còn xem hay dùng kho');
+    if (duoi) break;
+    await post(app, '/api/lmxin', { ten: lm.quy.lm }, chu.token);
+    await post(app, '/api/lmduyet', { tk: chu.id }, ban.token);
+    lm = await xem(chu);
+    ktra(!lm.kho.duocCap && lm.kho.nhiemVu.cuaTa === 750, 'Vào lại giữ đóng góp ròng nhưng không giữ quyền');
+  }
+  lm = await xem(ban);
+  ktra((await post(app, '/api/lam', { ten: 'lmra' }, ban.token)).body.loi && !lm.quy.soDu,
+    'Chỉ có tài nguyên, không có GL vẫn cần xác nhận giải tán');
+  await post(app, '/api/lam', { ten: 'lmra', dl: { quy: lm.quy.id, phien: lm.quy.phien } }, ban.token);
+  await post(app, '/api/lmtao', tenLM, ban.token);
+  const moi = await xem(ban);
+  ktra(moi.quy.id !== lm.quy.id && !app.kho.q.khoLM.get(lm.quy.id) && !moi.kho.cap && !moi.kho.ton.metal &&
+    !moi.kho.nhiemVu.daNhan && (await gui(ban, { ...gop, kho: ban.kho })).status === 400,
+    'Lập lại cùng tên không thừa kế tài nguyên, nghiên cứu, thưởng hay lệnh kho cũ');
+}
+
+async function kiemTraKinhTeLM(app, { ban: chu, chu: tv }) {
+  const xem = async () => (await get(app, '/api/lm', chu.token)).body;
+  let lm = await xem();
+  const lenh = dl => ({ quy: lm.quy.id, phien: lm.quy.phien, ...dl });
+  const gui = (ai, dl, path = 'lmkho') => post(app, '/api/' + path, lenh(dl), ai.token);
+  const lam = async (ai, dl, path) => {
+    const res = await gui(ai, dl, path);
+    ktra(res.status === 200, dl.loai + ': ' + res.body.loi);
+    lm = res.body.lm;
+  };
+  await post(app, '/api/lmxin', { ten: lm.quy.lm }, tv.token);
+  await post(app, '/api/lmduyet', { tk: tv.id }, chu.token);
+  lm = await xem();
+  ktra(!lm.quy.thue && !lm.quy.duTru && lm.kho.capLM === 1 && !lm.kho.hang.length,
+    'Liên minh mới không có thuế, xếp hạng hoặc thành tích cũ');
+  const ns = { loai: 'nganSach', thue: 5, duTru: 500 };
+  const chuyen = { tk: chu.id, so: 123 };
+  const xay = { loai: 'khoiCong' };
+  const nhanh = { loai: 'nhanh', id: 'dieuPhoi' };
+  const gop = (ai, res, so, loai = 'gop') => lam(ai, { loai, kho: ai.kho, res, so });
+  ktra((await gui(chu, ns)).status === 400 && (await gui(chu, nhanh)).status === 400,
+    'Không dành quá số dư hoặc nghiên cứu nhánh trước Kho nén');
+  await lam(tv, { loai: 'gop', so: 600 }, 'lmquy');
+  const cu = lenh(chuyen);
+  for (const sai of [{ thue: 11 }, { thue: -1 }, { thue: 0.5 }, { duTru: -1 }, { duTru: 501 }])
+    ktra((await gui(chu, { ...ns, ...sai })).status === 400, 'Từ chối ngân sách sai ' + JSON.stringify(sai));
+  ktra((await gui(tv, ns)).status === 400, 'Không được tự đổi thuế');
+  await lam(chu, ns);
+  ktra(lm.quy.khaDung === 100 && (await gui(chu, { loai: 'chi', so: 101, nhan: tv.id }, 'lmquy')).status === 400 &&
+    (await gui(chu, xay)).status === 400, 'Khóa ngân sách riêng, chưa có Điều phối không được khởi công');
+  const vi = ai => stateCua(app, ai.id).galana;
+  const truoc = [vi(tv), vi(chu)];
+  ktra((await post(app, '/api/chuyengalana', cu, tv.token)).status === 400 &&
+    (await post(app, '/api/chuyengalana', chuyen, tv.token)).status === 400, 'Không chuyển khi chưa xem thuế mới');
+  const loi = await app.scheduler.runCommand({ name: 'test-tax-rollback', accountId: tv.id, run() {
+    const err = app.tg.chuyenGalana(tv.id, chu.id, 123, lenh(chuyen));
+    throw new Error(err || 'ROLLBACK_TAX');
+  } }).catch(err => err.message);
+  ktra(loi === 'ROLLBACK_TAX' && (await xem()).quy.so.length === 1 && vi(tv) === truoc[0] && vi(chu) === truoc[1],
+    'Hoàn tác cả hai ví và thuế khi lỗi giữa giao dịch');
+  const cap = await Promise.all([1, 2].map(() => gui(tv, chuyen, 'chuyengalana')));
+  lm = await xem();
+  ktra(cap.map(row => row.status).sort().join() === '200,400' && vi(tv) === truoc[0] - 123 &&
+    vi(chu) === truoc[1] + 117 && lm.quy.soDu === 606 && lm.quy.nganSach.thue === 6 && lm.quy.so[0].loai === 'thue',
+    'Hai lệnh một phiên chỉ ghi một lần, 123 GL chia thành 117 GL và 6 GL thuế');
+  ktra(lm.quy.tuan.so === 600 && lm.kho.hang[0].gl === 600 && lm.hoSo.thanhTich.gop === 600,
+    'Thuế tách khỏi đóng góp và nhiệm vụ GL');
+  await gop(chu, 'metal', 500);
+  await gop(tv, 'crystal', 250);
+  ktra(lm.kho.hang[0].tk === chu.id && lm.kho.hang[1].gl === 600 && !lm.kho.nhiemVu.du,
+    'Xếp theo lượng góp ròng, tách GL');
+  await lam(chu, { loai: 'nghienCuu' });
+  await gop(chu, 'metal', 200);
+  await gop(tv, 'crystal', 100);
+  ktra((await gui(tv, nhanh)).status === 400 && (await gui(chu, { ...nhanh, id: 'sai' })).status === 400,
+    'Chặn sai quyền hoặc nhánh không có thật');
+  await lam(chu, nhanh);
+  ktra((await gui(chu, nhanh)).status === 400 && (await gui(tv, xay)).status === 400,
+    'Không nghiên cứu trùng, thành viên không được khởi công');
+  await lam(chu, xay);
+  ktra(lm.quy.soDu === 106 && !lm.quy.duTru && lm.quy.nganSach.xay === 500 && !lm.hoSo.thanhTich.hoTro &&
+    (await gui(chu, xay)).status === 400, 'Chi duy nhất từ ngân sách dự án, không tính vào hỗ trợ');
+  await gop(chu, 'metal', 200);
+  await gop(tv, 'crystal', 100);
+  await lam(chu, { ...nhanh, id: 'tinhLuyen' });
+  const truocTram = lm.kho.nhiemVu.tong;
+  ktra(lm.kho.nhiemVu.soLuong === 900 && lm.kho.capLM === 3 && !lm.kho.ton.metal && !lm.kho.ton.crystal,
+    'Hai nhánh trừ vật liệu đúng một lần, giảm mốc tiếp tế và mở huy hiệu');
+  const vatTu = { loai: 'xay', kho: tv.kho, res: 'metal', so: 600 };
+  ktra((await gui(tv, { ...vatTu, res: 'food' })).status === 400 &&
+    (await gui(tv, { ...vatTu, so: 1001 })).status === 400, 'Không nhận sai loại hoặc quá số lượng cần xây');
+  await lam(tv, vatTu);
+  await gop(chu, 'metal', 400, 'xay');
+  await gop(chu, 'crystal', 400, 'xay');
+  const truocXay = [chu, tv].map(ai => stateCua(app, ai.id).planets[0].res.crystal);
+  const cuoi = await Promise.all([chu, tv].map(ai => gui(ai, { ...vatTu, kho: ai.kho, res: 'crystal', so: 100 })));
+  lm = await xem();
+  ktra(cuoi.map(row => row.status).sort().join() === '200,400' && lm.kho.tram.xong && lm.kho.sucChua === 25000 &&
+    lm.kho.capLM === 4 && lm.kho.nhiemVu.tong === truocTram + 1500 && !lm.kho.ton.crystal &&
+    [chu, tv].every((ai, index) => stateCua(app, ai.id).planets[0].res.crystal === truocXay[index] -
+      (cuoi[index].status === 200 ? 100 : 0)), 'Chỉ trừ lượt hoàn tất, cộng sức chứa, huy hiệu và tiến độ');
+  ktra((await gui(tv, vatTu)).status === 400 && (await gui(chu, ns)).status === 400,
+    'Không góp thêm hay khóa tiền cho trạm đã xong');
+  return { chu, tv, lm };
 }
 
 async function kiemTraHopTac(app, token, ben, betaToken) {
@@ -791,6 +1003,22 @@ async function main() {
       (await post(reopened, '/api/cho/mua', { choId: hen.ma, so: 1 }, hen.khach)).status === 400 &&
       stateCua(reopened, giu.id).galana === het.galana, 'Không khớp hay hoàn lần hai ở biên hết hạn');
     await kiemTraHangCho(reopened, hen);
+    var lienMinh = await kiemTraKhoLM(reopened);
+    await reopened.stop();
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    await kiemTraMoLaiKho(reopened, lienMinh);
+    await reopened.stop();
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    var kinhTe = await kiemTraKinhTeLM(reopened, lienMinh);
+    await reopened.stop();
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    var luuLM = (await get(reopened, '/api/lm', kinhTe.tv.token)).body;
+    ktra(luuLM.kho.tram.xong && luuLM.kho.capLM === 4 && luuLM.kho.sucChua === 25000 &&
+      luuLM.quy.thue === 5 && luuLM.quy.soDu === 106 && luuLM.kho.hang.length === 2,
+      'Mở lại SQLite giữ ngân sách, công nghệ, công trình, xếp hạng và cấp độ');
   } finally {
     if (reopened) await reopened.stop().catch(function () {});
     if (app) await app.stop().catch(function () {});

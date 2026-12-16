@@ -854,11 +854,11 @@ SchedulerWriter.prototype.withWriterMutationDefaults = function (mutation, fn) {
     preflight(Number(tkD), Math.floor(mutation.effectiveNowMs / 1000));
     return realTuyenChien.call(world, tkA, tkD);
   };
-  world.chuyenGalana = function (tkA, tkD, so) {
+  world.chuyenGalana = function (tkA, tkD, so, xacNhan) {
     var targetS = Math.floor(mutation.effectiveNowMs / 1000);
     preflight(Number(tkA), targetS);
     preflight(Number(tkD), targetS);
-    return realChuyenGalana.call(world, tkA, tkD, so);
+    return realChuyenGalana.call(world, tkA, tkD, so, xacNhan);
   };
   try { return fn(); }
   finally {
