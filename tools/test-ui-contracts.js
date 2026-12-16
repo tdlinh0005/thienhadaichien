@@ -134,6 +134,9 @@ function taoG() {
   ];
   return {
     VERSION: 'test',
+    nhiemVuNgay: [],
+    soNgay: function () { return { ngay: 1, tienDo: {}, daNhan: {} }; },
+    diemDanhNgay: function () { return { chuoi: 1, thuong: 20 }; },
     C: { TOC_DO_SERVER: 1, CHU_KY_BAO_TRI: 21600 },
     RES: res,
     RES_HANH_TINH: ['metal', 'crystal', 'deut', 'food'],
@@ -201,6 +204,27 @@ var WORKSPACE_BY_ID = {
 };
 var registryCtx = napUi({ addEventListener: function () {}, getElementById: function () { return null; } });
 var registryU = registryCtx.window.U;
+ktra(registryU.mocXay([{ xong: 180 }, { tg: 45 }, { tg: 60 }], 2) === 285, 'Cộng ETA lô đang chờ');
+ktra(registryU.mocXay([{ xong: 180 }, {}], 1) === null, 'Không bịa giờ khi thiếu thời lượng');
+var mocDai = { planets: [{ b: { solar: 60 } }, { b: { metalMine: 40 } }, { b: {} }],
+  tech: { astro: 4, mining: 21 }, nganHang: { soDu: 100000 } };
+var truocMoc = JSON.stringify(mocDai);
+ktra(registryU.mucTieuDaiHan(mocDai).includes('4/4') && JSON.stringify(mocDai) === truocMoc,
+  'Tổng hợp mục tiêu toàn đế quốc không thay đổi tài sản');
+mocDai.nganHang.soDu--;
+ktra(registryU.mucTieuDaiHan(mocDai).includes('3/4'), 'Mục tiêu phản ánh số dư hiện tại sau khi rút');
+var dsKhop = [
+  { ngay: 100, loai: 'tudo', res: 'metal', so: 4, triGia: 11, luot: 2 },
+  { ngay: 71, loai: 'tudo', res: 'metal', so: 1, triGia: 3, luot: 1 },
+  { ngay: 70, loai: 'tudo', res: 'metal', so: 1, triGia: 9, luot: 1 },
+  { ngay: 100, loai: 'sieuthi', res: 'crystal', so: 7, triGia: 14, luot: 1 }
+];
+var bangKhop = registryU.bangGia(dsKhop, 100, 'tudo');
+ktra((bangKhop.match(/<rect /g) || []).length === 2 && bangKhop.includes('2,75 GL · 4 đơn vị') &&
+  bangKhop.includes('x="2"') && bangKhop.includes('x="292"'), 'Giá bình quân và hai biên 30 ngày đúng chợ');
+var tinKhop = registryU.banTinGia(dsKhop, 100);
+ktra(tinKhop.includes('3 lượt khớp · 25 Galana') && tinKhop.includes('Tinh Thể · 7 đơn vị'),
+  'Bản tin tính hai chợ trong ngày và xếp theo khối lượng');
 var duBaoCtx = napUi({ addEventListener: function () {}, getElementById: function () { return null; } });
 var duBaoU = duBaoCtx.window.U, duBaoG = duBaoCtx.window.G, duBaoSt = taoState();
 duBaoSt.baoTri.nextAt = duBaoSt.now + 3600;
@@ -726,10 +750,12 @@ var MP_ACTIONS = ["bau-phieu","chat-gui","chuyen-galana","chuyen-galana-ok","dan
 var sharedActual = duyNhat(layHandler(SRC.app, 'var ACT = {'));
 var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
-SHARED_ACTIONS.push('nhan-tan-thu', 'dong-tom-tat', 'loc-tin');
+MP_ACTIONS.push('quy-mo', 'quy-xac-nhan');
+MP_ACTIONS.push('hd-mo', 'hd-gui', 'hd-tra-loi', 'hd-ky', 'uoc-mo', 'uoc-xac-nhan');
+SHARED_ACTIONS.push('nhan-tan-thu', 'dong-tom-tat', 'loc-tin', 'diem-danh', 'nhan-ngay');
 ktra(bangNhau(sharedActual, SHARED_ACTIONS.sort()), 'exact shared action ownership');
 ktra(bangNhau(soloActual, SOLO_ACTIONS), 'exact solo action registrations');
-ktra(bangNhau(mpActual, MP_ACTIONS), 'exact multiplayer action registrations');
+ktra(bangNhau(mpActual, MP_ACTIONS.sort()), 'exact multiplayer action registrations');
 ktra(handler.indexOf('mo-cauhinh') < 0 && !/data-act="mo-cauhinh"/.test(SRC.mp),
   'UI không expose cấu hình server khi endpoint admin chưa có authorization contract');
 ktra(!/api\('\/api\/admin\/tocdo'/.test(SRC.mp),

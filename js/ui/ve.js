@@ -156,15 +156,35 @@ U.traChiTietMo = function (root, ids) {
 
 U.sig = function () { return U.sigTrangThaiUI(U.st()); };
 
+U.locXay = function () {
+  var loc = document.getElementById('loc-xay');
+  if (!loc) return;
+  var dem = 0;
+  document.querySelectorAll('#tq-van-hanh article').forEach(function (row) {
+    row.hidden = loc.value !== 'all' && (row.dataset.loai !== 'build' ||
+      (loc.value !== 'build' && loc.value !== row.dataset.pi));
+    if (!row.hidden) dem++;
+  });
+  document.getElementById('dem-xay').textContent = dem ? dem + ' mục' : 'Không có lô phù hợp';
+};
+
 U.ve = function () {
   var st = U.st();
   if (!st) return;
   var root = document.getElementById('noidung');
   var nguCanh = U.nguCanhVe();
   var cungNguCanh = U._nguCanhDaVe === nguCanh;
+  var locCu = cungNguCanh && document.getElementById('loc-xay');
   var truong = cungNguCanh ? U.nhoTruongDangNhap(root) : null;
   var dieuKhien = cungNguCanh && !truong ? U.nhoDieuKhienFocus() : null;
   var chiTietMo = cungNguCanh ? U.nhoChiTietMo(root) : [];
+  var viTriChat = {};
+  if (cungNguCanh && U.man === 'chat') {
+    root.querySelectorAll('.chat-ds[id]').forEach(function (kenh) {
+      var satDay = kenh.scrollHeight - kenh.scrollTop - kenh.clientHeight < 48;
+      viTriChat[kenh.id] = satDay ? null : kenh.scrollTop;
+    });
+  }
   document.getElementById('tt-res').innerHTML = U.thanhRes();
   U.veWorkspace(); U.veMenu(); U.veCanh(); U.veChonHT();
   var dauMan = document.getElementById('dau-man'), dauHtml = U.veDauMan();
@@ -180,6 +200,16 @@ U.ve = function () {
   U._nguCanhDaVe = nguCanh;
   U.traChiTietMo(root, chiTietMo);
   U.traTruongDangNhap(root, truong);
+  Object.keys(viTriChat).forEach(function (id) {
+    var kenh = document.getElementById(id);
+    if (kenh) kenh.scrollTop = viTriChat[id] ?? kenh.scrollHeight;
+  });
+  var locMoi = document.getElementById('loc-xay');
+  if (locMoi) {
+    if (locCu) locMoi.value = locCu.value;
+    if (!locMoi.value) locMoi.value = 'all';
+    U.locXay();
+  }
   if (!truong) U.traDieuKhienFocus(dieuKhien);
 };
 
@@ -229,7 +259,8 @@ U.giaTriLive = function (st, key, cache) {
     q = m[1] === 'build' ? (p.qB || [])[idx] : (p.qS || [])[idx];
     if (!q) return null;
     if (m[4] === 'count') return ketQua('text', G.so(Math.max(0, Number(q.n) || 0)));
-    return ketQua('time', m[1] === 'build' ? U.mocThoiGian(q.xong) : U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0))); // lint-allow-line
+    return ketQua('time', m[1] === 'build' ? U.mocXay(p.qB, idx) :
+      U.mocThoiGian(st.now + Math.max(0, Number(q.tLeft) || 0)));
   }
   if ((m = /^planet\.(\d+)\.(power|population|support|ships)$/.exec(key))) {
     p = hanhTinh(+m[1]); if (!p) return null;

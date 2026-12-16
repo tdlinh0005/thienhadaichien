@@ -160,6 +160,7 @@
       if (U.sig() !== U.sigCu) U.ve(); else U.live();
       if (U.man === 'chat') taiChat(false).catch(function () { });
       if (U.man === 'lienminh') taiLienMinh(false).catch(function () { });
+      if (U.man === 'taichinh' && U.tabTC === 'hopdong') taiHopDong();
     }, function (e) {
       if (e && e.message === 'Phiên đã thay đổi.') return;
       if (++demLoiDongBo >= 2) {
@@ -188,6 +189,7 @@
     chinhThe: function () { return (MP.lm && MP.lm.chinhThe) || 'docTai'; },
     duocBau: function () { return !!(MP.lm && MP.lm.duocBau); },
     phieuDS: function () { return (MP.lm && MP.lm.phieu) || []; },
+    lichSuGia: function (loai) { return MP.cho && MP.cho.loai === loai ? MP.cho.lichSuGia || [] : null; },
     choDonNgoai: function (loai) {
       if (!MP.cho || MP.cho.loai !== loai) return [];
       var ds = (MP.cho && MP.cho.don) || [];
@@ -205,6 +207,8 @@
 
   function taiLienMinh(veToan) {
     return api('/api/lm').then(function (r) {
+      var quyCu = MP.lm && MP.lm.quy;
+      if (quyCu && r.quy && quyCu.id === r.quy.id && quyCu.phien > r.quy.phien) return r;
       var thayDoi = JSON.stringify(MP.lm) !== JSON.stringify(r);
       MP.lm = r;
       if (U.man === 'lienminh' && (veToan || thayDoi)) U.ve();
@@ -220,7 +224,8 @@
 
   U.m_bangtin = function () {
     var bt = (MP.bt && MP.bt.bt) || [], tr = (MP.bt && MP.bt.tran) || [];
-    var h = '<div class="panel"><h2>Chuyện đang xảy ra trong vũ trụ</h2><div class="noi">';
+    var h = MP.bt ? U.banTinGia(MP.bt.lichSuGia, G.ngayVN(U.st().now)) : '';
+    h += '<div class="panel"><h2>Chuyện đang xảy ra trong vũ trụ</h2><div class="noi">';
     if (!bt.length) h += '<span class="mo">Chưa có gì. Vũ trụ đang yên.</span>';
     else for (var i = 0; i < bt.length; i++)
       h += '<div><span class="hu sz">' + G.gio(bt[i].khi * 1000) + '</span> ' + U.esc(bt[i].noi) + '</div>';
@@ -359,6 +364,7 @@
       'chu kỳ bảo trì vẫn trừ tiền, và người chơi khác vẫn đánh được vào hành tinh của ta.</p></div></div>';
     h += '</div>';
 
+    h += U.tuyChinh();
     h += '<div class="panel"><h2>Nhật ký</h2><div class="noi">';
     if (!st.nk.length) h += '<span class="mo">Chưa có gì.</span>';
     else for (var i = 0; i < st.nk.length; i++)
@@ -369,15 +375,119 @@
 
   U.nguon.thanhVien = function () { return (MP.lm && MP.lm.tv) || []; };
 
+  function taiHopDong() {
+    var lan = MP.lanHD = (MP.lanHD || 0) + 1;
+    return api('/api/hopdong').then(function (r) {
+      if (lan !== MP.lanHD || JSON.stringify(r.ds) === JSON.stringify(MP.hopDong)) return;
+      MP.hopDong = r.ds;
+      if (U.man === 'taichinh' && U.tabTC === 'hopdong') U.ve();
+    }, function (err) {
+      if (lan === MP.lanHD) U.toast(err.message, 'loi');
+    });
+  }
+
+  function nutDeNghi(act, loai, id, ten, chinh) {
+    return '<button class="nut nho' + (chinh ? ' oke' : '') + '" data-act="' + act + '" data-loai="' + loai +
+      '" data-id="' + id + '">' + ten + '</button>';
+  }
+
+  U.hopDong = function () {
+    var h = '<h3 class="cach-tren-md">Hợp đồng riêng</h3><p>Chọn Chào bán bên cạnh một chỉ huy trên ' +
+      '<button class="nut nho" data-act="man" data-man="thienha">Bản đồ Thiên Hà</button>.</p>' +
+      '<p class="mo">Đề nghị có hạn 24 giờ, không giữ hàng. Khi ký, mua trọn lô, bên bán chịu thuế 5%. ' +
+      'Hàng về sau 6 giờ. Kho nhận: <b>' + U.esc(U.ht().ten) + '</b> ' + G.tdStr(U.ht().c) + '.</p>';
+    if (!MP.hopDong) return h + '<p>Đang tải hợp đồng…</p>';
+    if (!MP.hopDong.length) return h + '<p>Không có đề nghị đang chờ.</p>';
+    return h + '<ul class="de-nghi" id="hop-dong">' + MP.hopDong.map(function (hd) {
+      var ban = hd.ban === MP.tk;
+      var nut = ban ? nutDeNghi('hd-tra-loi', 'huy', hd.id, 'Rút đề nghị') :
+        nutDeNghi('hd-tra-loi', 'ky', hd.id, 'Mua ' + G.so(hd.so * hd.gia) + ' GL', true) +
+        nutDeNghi('hd-tra-loi', 'tuChoi', hd.id, 'Từ chối');
+      return '<li><div><small>#' + hd.id + ' · ' + (ban ? 'Gửi tới ' : 'Nhận từ ') +
+        U.esc(ban ? hd.tenMua : hd.tenBan) + ' · Còn ' + U.dem(hd.han) + '</small><b>' + G.so(hd.so) + ' ' +
+        G.byId(G.RES, hd.res).ten + ' × ' + G.so(hd.gia) + ' GL</b><small>Kho bán [' + U.esc(hd.kho) +
+        '] · Tổng ' + G.so(hd.so * hd.gia) + ' GL</small></div><div class="quy-lenh">' + nut + '</div></li>';
+    }).join('') + '</ul>';
+  };
+
+  function bangQuy(quy) {
+    var tuan = quy.tuan;
+    var viec = [
+      ['Góp đủ ngân sách', tuan.so, 1000, 'GL'],
+      ['Cùng góp sức', tuan.nguoi, 2, 'chỉ huy'],
+      ['Duy trì tiếp tế', tuan.ngay, 3, 'ngày có đóng góp']
+    ];
+    var dat = viec.filter(function (item) { return item[1] >= item[2]; }).length;
+    var chi = MP.lm.laChu && MP.lm.tv.length > 1 && quy.soDu > 0;
+    return '<section id="quy-lm" class="panel"><h2>Ngân quỹ liên minh</h2><div class="noi">' +
+      '<div class="quy-lenh"><b class="sz" id="quy-du">' + G.so(quy.soDu) + ' GL</b>' +
+      '<button class="nut oke" data-act="quy-mo" data-loai="gop">Góp quỹ</button>' +
+      (chi ? '<button class="nut" data-act="quy-mo" data-loai="chi">Cấp hỗ trợ</button>' : '') +
+      '</div><p class="mo">Chủ liên minh có thể cấp tiền cho thành viên khác. Quỹ mất khi giải tán.</p>' +
+      '<h3>Nhiệm vụ tuần · ' + dat + '/3</h3><div class="luoi muc-tieu">' + viec.map(function (item) {
+        return '<div><b>' + item[0] + '</b><progress aria-label="' + item[0] + '" max="' + item[2] +
+          '" value="' + Math.min(item[1], item[2]) + '"></progress><small>' + G.so(item[1]) + ' / ' +
+          G.so(item[2]) + ' ' + item[3] + (item[1] >= item[2] ? ' · Đã đạt' : '') + '</small></div>';
+      }).join('') + '</div><p class="mo">Tuần mới lúc 00:00 thứ Hai (giờ Việt Nam) · Còn ' +
+      U.dem(tuan.hetHan) + '. Tính tổng đóng góp, không trừ hỗ trợ và không phát thưởng.</p>' +
+      '<details class="so-de-quoc" id="quy-so"><summary>Sổ quỹ · ' + quy.so.length + ' lần gần nhất</summary>' +
+      (quy.so.length ? '<ol class="giao-dich">' + quy.so.map(function (dong) {
+        return '<li><b>' + U.esc(dong.ten) + (dong.nhan ? ' → ' + U.esc(dong.nhan) : '') + '</b>' +
+          '<span class="sz ' + (dong.so < 0 ? 'do' : 'luc') + '">' + (dong.so > 0 ? '+' : '') + G.so(dong.so) +
+          ' GL</span><small>' + G.gio(dong.khi * 1000) + '</small></li>';
+      }).join('') + '</ol>' : '<p>Chưa có giao dịch. Chọn Góp quỹ để bắt đầu.</p>') +
+      '</details></div></section>';
+  }
+
+  function ngoaiGiao(lm) {
+    var hoSo = lm.hoSo, tt = hoSo.thanhTich;
+    var h = '<section class="panel" id="ngoai-giao"><h2>Ngoại giao · Đình chiến</h2><div class="noi">' +
+      '<p>Hai chủ liên minh cùng ký để đình chiến 7 ngày. Lệnh chiến tranh cũ tạm dừng, không bị xoá. ' +
+      'Không thể rút sau khi ký. Đề nghị hết hạn sau 24 giờ.</p>';
+    if (lm.laChu) {
+      var ds = lm.ds.filter(function (row) {
+        return row.maLM !== lm.quy.id && !hoSo.uoc.some(function (item) {
+          return row.maLM === item.gui || row.maLM === item.nhan;
+        });
+      });
+      if (ds.length) h += '<div class="quy-lenh"><select id="uoc-ben" aria-label="Liên minh đối tác">' +
+        '<option value="">Chọn liên minh</option>' + ds.map(function (row) {
+          return '<option value="' + row.maLM + '">' + U.esc(row.ten) + '</option>';
+        }).join('') + '</select>' + nutDeNghi('uoc-mo', 'gui', 0, 'Đề nghị đình chiến', true) + '</div>';
+    }
+    if (!hoSo.uoc.length) h += '<p class="mo">Chưa có đề nghị hoặc hiệp ước nào.</p>';
+    h += '<ul class="de-nghi">' + hoSo.uoc.map(function (item) {
+      var gui = item.gui === lm.quy.id, ky = item.ky !== null, nut = '';
+      if (lm.laChu && !ky) nut = gui ? nutDeNghi('uoc-mo', 'huy', item.id, 'Rút đề nghị') :
+        nutDeNghi('uoc-mo', 'ky', item.id, 'Ký hiệp ước', true) + nutDeNghi('uoc-mo', 'tuChoi', item.id, 'Từ chối');
+      return '<li><div><b>' + U.esc(gui ? item.benNhan : item.benGui) + '</b><small>' +
+        (ky ? 'Đang đình chiến' : gui ? 'Đã gửi' : 'Chờ trả lời') + ' · Còn ' + U.dem(item.han) +
+        '</small></div><div class="quy-lenh">' + nut + '</div></li>';
+    }).join('') + '</ul></div></section>';
+    return h + '<section class="panel" id="thanh-tich-lm"><h2>Thành tích liên minh</h2><div class="noi">' +
+      '<p><b>' + G.so(tt.nguoi) + ' chỉ huy</b> đã góp <b>' + G.so(tt.gop) + ' GL</b> · Đã hỗ trợ ' +
+      G.so(tt.hoTro) + ' GL · ' + tt.hiepUoc + ' hiệp ước có hiệu lực.</p>' +
+      '<details class="so-de-quoc" id="nhat-ky-lm"><summary>Nhật ký hoạt động · ' + hoSo.nhatKy.length +
+      ' mục gần nhất</summary><ol class="lich-su-ht">' + hoSo.nhatKy.map(function (row) {
+        return '<li><small>' + G.gio(row.khi * 1000) + '</small> · ' + U.esc(row.noi) + '</li>';
+      }).join('') + '</ol></details></div></section>';
+  }
+
   /* thêm phần lập liên minh vào màn liên minh */
   var lmGoc = U.m_lienminh;
   U.m_lienminh = function () {
     var st = U.st();
     var h = lmGoc();
+    if (st.lm && MP.lm?.quy?.lm === st.lm.ten) h += bangQuy(MP.lm.quy);
+    if (st.lm && MP.lm?.hoSo?.ten === st.lm.ten) h += ngoaiGiao(MP.lm);
     if (!st.lm) {
+      var theCu = document.getElementById('lm-tag');
+      var tenCu = document.getElementById('lm-ten');
       h += '<div class="panel"><h2>Lập liên minh mới</h2><div class="noi">' +
-        '<div class="gal-dh"><label for="lm-tag">Thẻ</label><input id="lm-tag" maxlength="6" style="width:80px" placeholder="THDC">' + // lint-allow-line
-        '<label for="lm-ten">Tên</label><input id="lm-ten" maxlength="32" style="width:220px" placeholder="Thiên Hà Đại Chiến">' + // lint-allow-line
+        '<div class="gal-dh"><label for="lm-tag">Thẻ</label><input id="lm-tag" maxlength="6" style="width:80px"' +
+        ' placeholder="THDC" value="' + U.esc(theCu ? theCu.value : '') + '">' +
+        '<label for="lm-ten">Tên</label><input id="lm-ten" maxlength="32" style="width:220px"' +
+        ' placeholder="Thiên Hà Đại Chiến" value="' + U.esc(tenCu ? tenCu.value : '') + '">' +
         '<button class="nut oke" data-act="lm-tao">Lập</button></div>' +
         '<p class="mo">Thẻ 2–6 chữ/số, hiện trước tên trên bảng xếp hạng. Người lập là chủ liên minh.</p>' +
         '</div></div>';
@@ -432,6 +542,7 @@
         for (var cd = 0; cd < chien.di.length; cd++) {
           var wd = chien.di[cd];
           var tt = wd.trang === 'hieuluc' ? '<span class="do">Được phép giao chiến</span>' :
+            wd.trang === 'dinhchien' ? 'Đình chiến · ' + U.dem(wd.hieuLuc) :
             (wd.trang === 'dongminh' ? '<span class="luc">Đồng minh — đình chỉ</span>' :
               '<span class="vang">Chờ ' + U.dem(wd.hieuLuc) + '</span>');
           h += '<tr><td><b>' + U.esc(wd.tenD) + '</b></td><td class="tag-lm">' + U.esc(wd.lmD || '') +
@@ -446,6 +557,7 @@
         for (var ct = 0; ct < chien.den.length; ct++) {
           var wi = chien.den[ct];
           var ti = wi.trang === 'dongminh' ? '<span class="luc">Đồng minh — đình chỉ</span>' :
+            wi.trang === 'dinhchien' ? 'Đình chiến · ' + U.dem(wi.hieuLuc) :
             (wi.trang === 'dinhchi' ? '<span class="mo">Bên tuyên đã vào liên minh — đình chỉ</span>' :
               (wi.duoc ? '<span class="do">Đã có hiệu lực</span>' :
                 '<span class="vang">Còn ' + U.dem(wi.hieuLuc) + '</span>'));
@@ -462,6 +574,24 @@
   /* -------------------------------------------------- hành động riêng -- */
   function soO2(e) { return e ? Math.max(0, Math.floor(+e.value || 0)) : 0; }
   var tabTCCu = APP.ACT['tab-tc'];
+  function xuLyHD(el, dl) {
+    el.disabled = true;
+    api('/api/hopdong', dl).then(function (r) {
+      if (r.st) apDung(r);
+      if (el.isConnected) U.dongHop();
+      MP.hopDong = null;
+      U.tabTC = 'hopdong';
+      U.denMan('taichinh');
+      U.toast({ gui: 'Đã gửi hợp đồng.', ky: 'Đã ký. Hàng về sau 6 giờ.', huy: 'Đã rút đề nghị.',
+        tuChoi: 'Đã từ chối.' }[dl.loai], 'ok');
+    }, function (err) {
+      el.disabled = false;
+      if (err.message === 'Phiên đã thay đổi.') return;
+      U.toast(err.message, 'loi');
+      if (token && dl.loai !== 'gui') taiHopDong();
+    });
+  }
+
   function taiCho(loai, lamMoi) {
     if (loai !== 'sieuthi' && loai !== 'tudo') return null;
     if (!lamMoi && MP._choDangTai === loai && MP._choPromise) return MP._choPromise;
@@ -492,6 +622,7 @@
     } else if (meta.preload === 'lienminh') {
       taiLienMinh(true).catch(function () { });
     } else if (meta.preload === 'taichinh') {
+      if (U.tabTC === 'hopdong') return taiHopDong();
       var loaiCho = U.tabTC;
       if (loaiCho !== 'sieuthi' && loaiCho !== 'tudo') return;
       taiCho(loaiCho);
@@ -507,9 +638,41 @@
   /* [v7] MP: ba thao tác chợ phải đi qua /api/cho* để server ghi bảng chung;
      gọi lam('dangBan'…) sẽ chỉ chạy luật trên state local, đơn vô hình với người khác. */
   APP.themACT({
+    'hd-mo': function (el) {
+      var kho = U.ht();
+      U.hop('Chào bán cho ' + el.dataset.ten,
+        '<div class="quy-form"><b>' + U.esc(kho.ten) + ' ' + G.tdStr(kho.c) + '</b>' +
+        '<label>Tài nguyên<select id="hd-res">' + G.RES_HANH_TINH.map(function (res) {
+          return '<option value="' + res + '">' + G.byId(G.RES, res).ten + ' · Có ' + G.so(kho.res[res]) + '</option>';
+        }).join('') + '</select></label>' +
+        '<label>Số lượng<input id="hd-so" type="number" min="1" step="1" required></label>' +
+        '<label>GL mỗi đơn vị<input id="hd-gia" type="number" min="1" max="1000000" step="1" required></label>' +
+        '<p>Đề nghị có hiệu lực 24 giờ. Chỉ trừ hàng khi bên mua ký. Thuế 5%, giao sau 6 giờ.</p>' +
+        '<button class="nut oke" data-act="hd-gui" data-tk="' + el.dataset.tk + '" data-kho="' +
+        G.tdKey(kho.c) + '">Gửi hợp đồng</button></div>');
+    },
+    'hd-gui': function (el) {
+      var so = document.getElementById('hd-so'), gia = document.getElementById('hd-gia');
+      if (!so.reportValidity() || !gia.reportValidity()) return;
+      xuLyHD(el, { loai: 'gui', mua: +el.dataset.tk, kho: el.dataset.kho,
+        res: document.getElementById('hd-res').value, so: so.valueAsNumber, gia: gia.valueAsNumber });
+    },
+    'hd-tra-loi': function (el) {
+      var id = +el.dataset.id, hd = MP.hopDong.find(function (row) { return row.id === id; });
+      if (!hd) return;
+      if (el.dataset.loai !== 'ky') return xuLyHD(el, { loai: el.dataset.loai, id: id });
+      U.hop('Ký hợp đồng #' + id, '<p>Trả <b>' + G.so(hd.so * hd.gia) + ' GL</b> cho ' + U.esc(hd.tenBan) +
+        ' để nhận ' + G.so(hd.so) + ' ' + G.byId(G.RES, hd.res).ten + ' tại ' + U.esc(U.ht().ten) + ' ' +
+        G.tdStr(U.ht().c) + ' sau 6 giờ.</p><button class="nut oke" data-act="hd-ky" data-id="' + id +
+        '" data-kho="' + G.tdKey(U.ht().c) + '">Xác nhận mua</button>');
+    },
+    'hd-ky': function (el) {
+      xuLyHD(el, { id: +el.dataset.id, loai: 'ky', kho: el.dataset.kho });
+    },
     'tab-tc': function (el) {
       var loai = el.getAttribute('data-tab');
       tabTCCu(el);
+      if (loai === 'hopdong') return taiHopDong();
       if (loai === 'nganhang') {
         MP._phienCho = (MP._phienCho || 0) + 1; MP._choDangTai = null; MP._choPromise = null;
         return;
@@ -559,8 +722,78 @@
         .then(function () { return taiLienMinh(true); },
           function (e) { U.toast(e.message, 'loi'); });
     },
-    'lm-ra': function () {
-      APP.lam('lmra', {}, function (err) {
+    'uoc-mo': function (el) {
+      var loai = el.dataset.loai, id = +el.dataset.id, ben = MP.lm.quy.id;
+      var chon = document.getElementById('uoc-ben');
+      var item = MP.lm.hoSo.uoc.find(function (row) { return row.id === id; });
+      if (!id && !chon?.value) return U.toast('Chọn đối tác trước.', 'loi');
+      if (id && !item) return U.toast('Đề nghị không còn hiệu lực.', 'loi');
+      var ten = item ? (item.gui === ben ? item.benNhan : item.benGui) : chon.selectedOptions[0].textContent;
+      U.hop(el.textContent, '<p>Đối tác: <b>' + U.esc(ten) + '</b></p>' +
+        (loai === 'ky' ? '<p>Đình chiến ngay khi ký, không thể rút trong 7 ngày.</p>' : '') +
+        '<button class="nut oke" data-act="uoc-xac-nhan" data-ben="' + ben + '" data-id="' + id +
+        '" data-nhan="' + (item ? 0 : +chon.value) + '" data-loai="' + loai + '">Xác nhận</button>');
+    },
+    'uoc-xac-nhan': function (el) {
+      el.disabled = true;
+      api('/api/hiepuoc', { loai: el.dataset.loai, id: +el.dataset.id, nhan: +el.dataset.nhan,
+        ben: +el.dataset.ben }).then(function () {
+        if (el.isConnected) U.dongHop();
+        MP.he = null;
+        U.toast('Đã cập nhật ngoại giao.', 'ok');
+        taiLienMinh(true).catch(function () {});
+      }, function (err) {
+        if (el.isConnected) U.dongHop();
+        if (err.message !== 'Phiên đã thay đổi.') U.toast(err.message, 'loi');
+      });
+    },
+    'quy-mo': function (el) {
+      var quy = MP.lm.quy, chi = el.dataset.loai === 'chi';
+      var tv = MP.lm.tv.filter(function (row) { return !row.ta; });
+      var ds = chi ? '<label>Người nhận<select id="quy-nhan"><option value="">Chọn thành viên</option>' +
+        tv.map(function (row) { return '<option value="' + row.tk + '">' + U.esc(row.ten) + '</option>'; }).join('') +
+        '</select></label>' : '';
+      var max = Math.min(1000000000000, Math.floor(chi ? quy.soDu : U.st().galana));
+      U.hop(chi ? 'Cấp hỗ trợ từ quỹ' : 'Góp quỹ liên minh',
+        '<div class="quy-form"><b>' + U.esc(quy.lm) + '</b><p>' + (chi ? 'Quỹ' : 'Ví') +
+        ' có thể chi ' + G.so(max) + ' GL.</p>' + ds + '<label>Số Galana<input type="number" min="1" max="' +
+        max + '" step="1" id="quy-so-tien"></label><p class="mo">' +
+        (chi ? 'Tiền chuyển thẳng vào ví người nhận.' : 'Khoản góp không được hoàn trả khi rời liên minh.') +
+        '</p><button class="nut oke" data-act="quy-xac-nhan" data-quy="' + quy.id + '" data-phien="' +
+        quy.phien + '">' + (chi ? 'Xác nhận cấp hỗ trợ' : 'Xác nhận góp quỹ') + '</button></div>');
+    },
+    'quy-xac-nhan': function (el) {
+      var nhan = document.getElementById('quy-nhan'), so = document.getElementById('quy-so-tien');
+      if (nhan && !nhan.value) return U.toast('Chọn thành viên nhận hỗ trợ.', 'loi');
+      if (!Number.isSafeInteger(so.valueAsNumber) || !so.checkValidity())
+        return U.toast('Nhập số Galana nguyên dương không vượt số dư.', 'loi');
+      var dl = { quy: +el.dataset.quy, phien: +el.dataset.phien, so: so.valueAsNumber,
+        loai: nhan ? 'chi' : 'gop', nhan: nhan ? +nhan.value : null };
+      el.disabled = true;
+      api('/api/lmquy', dl).then(function (r) {
+        apDung(r);
+        if (MP.lm?.quy?.id === r.quy.id && MP.lm.quy.phien <= r.quy.phien) MP.lm.quy = r.quy;
+        if (el.isConnected) U.dongHop();
+        U.ve(); U.toast((nhan ? 'Đã hỗ trợ ' : 'Đã góp ') + G.so(dl.so) + ' GL.', 'ok');
+      }, function (err) {
+        if (err.message === 'Phiên đã thay đổi.') return;
+        if (el.isConnected) U.dongHop();
+        U.toast(err.message, 'loi');
+        if (token) taiLienMinh(true).catch(function () {});
+      });
+    },
+    'lm-ra': function (el) {
+      var quy = MP.lm?.quy;
+      if (quy && MP.lm.laChu && MP.lm.tv.length === 1 && quy.soDu && !el.dataset.quy) {
+        U.hop('Giải tán liên minh?', '<p>Chỉ còn một thành viên. Rời liên minh sẽ xoá sổ quỹ và ' +
+          '<b>' + G.so(quy.soDu) + ' GL</b> của ' + U.esc(quy.lm) + '. Không thể hoàn tác.</p>' +
+          '<button class="nut xoa" data-act="lm-ra" data-quy="' + quy.id + '" data-phien="' +
+          quy.phien + '">Xác nhận giải tán</button>');
+        return;
+      }
+      var dl = el.dataset.quy ? { quy: +el.dataset.quy, phien: +el.dataset.phien } : {};
+      if (dl.quy) U.dongHop();
+      APP.lam('lmra', dl, function (err) {
         if (err) return U.toast(err, 'loi');
         api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã rời liên minh.', 'ok'); },
           function () { U.ve(); });
@@ -687,7 +920,7 @@
     'xoa-tk': function () {
       U.hop('Xoá tài khoản',
         '<p>Toàn bộ đế quốc sẽ bị xoá khỏi máy chủ và các hành tinh của ta trở về trạng thái trống ' +
-        'cho người khác chiếm. <b>Không lấy lại được.</b></p>' +
+        'cho người khác chiếm. Nếu ta là thành viên cuối, quỹ liên minh cũng bị xoá. <b>Không lấy lại được.</b></p>' +
         '<div class="kd-form"><label for="xtk-mk">Mật khẩu</label><input id="xtk-mk" type="password">' +
         '<label for="xtk-xn">Gõ chữ <b>XOA</b> để xác nhận</label><input id="xtk-xn" maxlength="10">' +
         '<button class="nut lon xoa" data-act="xoa-tk-ok">XOÁ VĨNH VIỄN</button></div>');
@@ -720,7 +953,9 @@
     MP.he = null; MP._heDangTai = null; MP._hePromise = null; MP._phienHe = (MP._phienHe || 0) + 1;
     MP.xh = null; MP.xhLoai = null; MP._xhDangTai = null; MP._xhPromise = null; MP._phienXh = (MP._phienXh || 0) + 1;
     MP.cho = null; MP._choDangTai = null; MP._choPromise = null; MP._phienCho = (MP._phienCho || 0) + 1;
-    MP.tk = null; MP.lm = null; MP.bt = null; MP.chat = null;
+    MP.tk = null; MP.lm = null; MP.bt = null; MP.chat = null; MP.hopDong = null;
+    MP.lanHD = (MP.lanHD || 0) + 1;
+    U.apGiaoDien('cam', false);
     MP.ten = null; U.man = 'tongquan'; U.workspace = 'chi_huy'; U.pi = 0; U.gal = null; U.form = null;
     U.tabTC = 'nganhang'; U.xhLoai = 'tong';
     U.moTin = {}; U.cho = {}; U.mp = null; U.sigCu = ''; U._nguCanhDaVe = '';
@@ -748,6 +983,7 @@
   }
   function vaoGame(goi) {
     apDung(goi);
+    U.napGiaoDien('mp:' + MP.tk);
     loi(null);
     document.getElementById('man-khoidong').style.display = 'none';
     document.getElementById('game').style.display = '';

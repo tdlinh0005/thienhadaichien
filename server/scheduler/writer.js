@@ -1447,7 +1447,7 @@ SchedulerWriter.prototype.armWakeTimer = function () {
   this.wakeTimer = setTimer(this.timers, function () {
     self.wakeTimer = null;
     return self.drainNow().catch(function () {});
-  }, Math.max(0, Number(nextAt) - nowMs));
+  }, Math.min(2147483647, Math.max(0, Number(nextAt) - nowMs)));
 };
 
 SchedulerWriter.prototype.armContinuation = function () {

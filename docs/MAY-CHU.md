@@ -169,7 +169,7 @@ tk ──1:1── dq            (đế quốc: state JSON của riêng từng n
 lm ──1:n── chien          (bên tuyên lmA nếu là lệnh của liên minh)
 
 riêng từng người : tk  dq  phien
-dùng chung       : ht  hamdang  hamgiu  npc  pl  lm  lm_xin  chien  chat  bangtin  tran
+dùng chung       : ht  hamdang  hamgiu  npc  pl  lm  lm_xin  lm_quy  lm_so  chien  chat  bangtin  tran  cho  gia_ngay
 ```
 
 ### Bảng riêng từng người
@@ -369,6 +369,42 @@ minh tái lập cùng tên/thẻ không đọc được bí mật của nhóm c�
 nguyên hoặc chuyển Galana cho đồng minh).
 Chỉ mục `bangtin_khi(khi DESC)`.
 
+**`lm_quy`** — mỗi liên minh có một mã quỹ tự tăng, `soDu`, `phien` giao dịch và
+mốc điểm/số thành viên trước thay đổi đầu tiên trong ngày (UTC+7). Mốc được ghi
+trước khi cập nhật `dq`, tính cả thành viên vào/ra hoặc xoá tài khoản. Nếu không có
+thay đổi trong ngày, hai mức tăng bằng 0. Khi nâng cấp, liên minh đã có được tạo
+quỹ rỗng nếu chưa có quỹ, không đặt lại số dư cũ.
+
+**`lm_so`** — mỗi lần góp ghi số dương, mỗi lần hỗ trợ ghi số âm. Khoá `(quy, phien)`;
+ghi tên người thực hiện và người nhận tại thời điểm giao dịch. Chỉ thành viên hiện
+tại xem được 30 dòng mới nhất. Tiến độ tuần tổng hợp các hàng dương từ 00:00 thứ Hai
+giờ Việt Nam, đếm người góp theo tài khoản và ngày theo UTC+7, không dựa trên 30 dòng
+hiển thị. Xoá liên minh xoá luôn quỹ và sổ. Chủ cuối cùng phải gửi đúng `quy` và
+`phien` khi gọi `lmra` nếu còn tiền. Khi xoá tài khoản cuối cùng, quỹ cũng mất.
+
+**`hop_dong`** — đề nghị bán riêng theo tài khoản, kho được định danh bằng tọa độ
+thay vì vị trí trong danh sách hành tinh. Đề nghị không khoá vốn hoặc hàng. Máy chủ
+kiểm tra người mua, kho, lượng hàng và số dư trong lệnh ký, dùng giá và số lượng
+đã lưu. Trừ hàng, thanh toán, lên lịch giao và xoá đề nghị cùng giao dịch SQLite.
+Hợp đồng hết hạn không thể ký và được dọn khi gửi đề nghị mới. Hai bên thấy giao
+dịch trong sổ cá nhân; không gộp số liệu riêng vào `gia_ngay`.
+
+**`lm_uoc` và `lm_nhat_ky`** — gắn với mã quỹ riêng của mỗi liên minh; giải tán sẽ
+xoá quan hệ qua khoá ngoại. Mỗi cặp chỉ có một đề nghị hoặc hiệp ước còn hiệu lực.
+Đề nghị chưa ký hết hạn sau 24 giờ. Khi ký, hiệu lực là `[ky, ky + 604800)` theo giây
+máy chủ. Hiệp ước đình chỉ quyền tấn công và tuyên chiến giữa thành viên hiện tại của
+hai bên; kiểm tra cả lúc ra lệnh và khi xử lý sự kiện đến đích. Không thay đổi luật
+đóng quân hoặc tiếp tế. Nhật ký mới ghi sự kiện thành viên, quỹ và ngoại giao;
+thống kê đóng góp tính từ toàn bộ `lm_so`, không chỉ 30 dòng mới nhất.
+
+**`gia_ngay`** — mỗi dòng tổng hợp một ngày Việt Nam (`ngay` = phần nguyên dưới của
+`(giây Unix + 25.200) / 86.400`), một chợ `loai` và một tài nguyên `res`. Ba cột này
+là khoá chính. `luot` đếm lần khớp, `so` là tổng số đơn vị, `triGia` là tổng Galana
+trước thuế. Giá bình quân = `triGia / so`. Không lưu tài khoản hay mã đơn. Cập nhật
+cùng giao dịch SQLite với đơn và hai đế quốc, dọn dữ liệu quá 30 ngày khi khớp.
+API luôn giới hạn từ hôm nay trừ 29 ngày đến hết hôm nay, kể cả khi chợ ngừng giao dịch.
+Không suy giá từ đơn mở hoặc dựng lại dữ liệu trước khi nâng cấp.
+
 **`tran`** — sổ ghi trận PvP để tra cứu về sau.
 
 | Cột | Ý nghĩa |
@@ -410,8 +446,13 @@ Token gửi qua header **`x-thdc-token`**. Lỗi luôn có dạng `{ "loi": "...
 | `/api/lam` | POST | **có** | `{ten, dl}` | `{loi, st, sv}` — hành động luật game, trả cùng projection PvP mới nhất; multiplayer chặn gọi thẳng `lmvao` để không lách duyệt đơn |
 | `/api/he` | GET | **có** | query `?g=&h=` | `{g, h, o:[…16 dòng…]}`; 15 hành tinh có `loai` = `toi` / `nguoi` / `npc` / `trong`, dòng ô 16 có `loai:'sau'`, kèm `key`, `c`, `debris` khi phù hợp |
 | `/api/guithu` | POST | **có** | `{den, noi}` — `den` là tên chỉ huy hoặc id tài khoản | `{ok:true}` — thư rơi thẳng vào hộp tin người nhận (`loai:'thu'`); tối đa 1.200 ký tự, 1 thư / 10 giây |
-| `/api/xephang` | GET | **có** | query `?loai=tong\|ct\|nc\|ham\|thu` | `{loai,ds:[{hang,ten,lm,diem,tong,ct,nc,ham,thu,ht,ta}]}` — tối đa 200 người |
-| `/api/lm` | GET | **có** | — | `{ds,tv,xin,don,laChu,chien:{di,den,cho}}`; `chien.di` là lệnh bên mình, `chien.den` là lệnh nhắm vào mình, `cho=86400` |
+| `/api/xephang` | GET | **có** | query `?loai=tong\|kt\|ct\|nc\|ham\|thu` | `{loai,ds:[{hang,ten,lm,diem,tong,ct,nc,ham,thu,ht,ta}]}` — tối đa 200 người |
+| `/api/xephang` | GET | **có** | `?loai=lm` | `{loai,ds:[{hang,ten,diem,sl,tangDiem,tangTV,ta}]}` — 200 liên minh theo tổng điểm giảm dần, cùng điểm xếp theo tên |
+| `/api/lm` | GET | **có** | — | `{ds,tv,xin,don,laChu,quy,hoSo,chien:{di,den,cho}}`; `quy` và `hoSo` là `null` nếu chưa có liên minh. Hồ sơ có `ten,uoc,nhatKy,thanhTich`. |
+| `/api/hiepuoc` | POST | **có** | `{loai,ben,nhan}` khi `gui`; `{loai,ben,id}` khi `ky`, `tuChoi`, `huy`. `ben` và `nhan` là `maLM` từ `ds`. | Chỉ chủ được xử lý; trả `{ok:true}`, đọc lại `/api/lm` sau thay đổi. |
+| `/api/hopdong` | GET | **có** | — | `{ds}` tối đa 20 đề nghị còn hạn liên quan tài khoản hiện tại. |
+| `/api/hopdong` | POST | **có** | `{loai:'gui',mua,kho,res,so,gia}`, `{loai:'ky',id,kho}` hoặc `{loai:'huy'\|'tuChoi',id}` | `kho` là chuỗi `g:h:p` của bên gửi lệnh. Ký trả trạng thái, các thao tác khác trả `{ok:true}`. |
+| `/api/lmquy` | POST | **có** | `{loai:'gop'\|'chi',quy,phien,so,nhan?}` | `{st,quy,sv}`; `quy` là mã quỹ, `phien` phải khớp phiên bản vừa đọc, `so` nguyên 1…10¹². Chỉ chủ được chi cho thành viên khác qua `nhan` (id). Lệnh cũ trả 400, đọc lại quỹ trước khi xác nhận mới. |
 | `/api/tuyenchien` | POST | **có** | `{tk}` — id tài khoản mục tiêu | `{ok:true,chien}`; nếu đang ở liên minh chỉ chủ được đặt lệnh cho liên minh; 400 khi mục tiêu sai/cùng phe/lệnh trùng |
 | `/api/chuyengalana` | POST | **có** | `{tk,so}` — id người nhận và số nguyên 1…1.000.000.000.000 | `{ok:true,st,sv}`; chỉ cùng liên minh, kiểm tra lại membership sau khi tua cả hai đế quốc và ghi hai số dư trong một transaction |
 | `/api/lmtao` | POST | **có** | `{ten, tag}` | `{loi, st, sv}` — lập liên minh rồi tự gia nhập · 400 tên/thẻ sai, hoặc tên/thẻ đã tồn tại |
@@ -422,9 +463,9 @@ Token gửi qua header **`x-thdc-token`**. Lỗi luôn có dạng `{ "loi": "...
 | `/api/lmchuyen` | POST | **có** | `{tk}` | chuyển quyền chủ cho một thành viên hiện tại |
 | `/api/chat` | GET | **có** | — | tối đa 60 tin chung + 60 tin của liên minh hiện tại |
 | `/api/chat` | POST | **có** | `{kenh, noi}` | gửi tối đa 300 ký tự; tối đa 3 tin / 10 giây; kênh riêng đòi membership |
-| `/api/bangtin` | GET | **có** | — | `{bt:[…40 tin…], tran:[…20 trận…]}` |
+| `/api/bangtin` | GET | **có** | — | `{bt:[…40 tin…], tran:[…20 trận…], lichSuGia:[…cả hai chợ…]}` |
 | `/api/lmphieu` | POST | **có** | mở phiếu: `{loai, doiTuong}` · bỏ phiếu: `{phieuId, giaTri}` | `{ok:true, id?}` — [v7] phiếu chính thể; chỉ thành viên/đại biểu (top 5) được bầu |
-| `/api/cho` | GET/POST | **có** | GET `?loai=sieuthi\|tudo` · POST `{pi, loai, res, so, gia}` | danh sách 60 đơn mới nhất / đăng bán — [v7] siêu thị ép giá gốc, tự do tự định giá |
+| `/api/cho` | GET/POST | **có** | GET `?loai=sieuthi\|tudo` · POST `{pi, loai, res, so, gia}` | GET `{loai, don:[…60 đơn mới nhất…], lichSuGia:[…chợ đã chọn…]}` / đăng bán — siêu thị ép giá gốc, tự do tự định giá |
 | `/api/cho/mua` | POST | **có** | `{choId, so}` | mua đơn người khác; siêu thị giao ngay, tự do hàng về sau 6 giờ |
 | `/api/cho/huy` | POST | **có** | `{choId}` | huỷ đơn của ta, hoàn hàng còn lại về kho |
 | `/api/xoatk` | POST | **có** | `{mk, xacnhan:"XOA"}` | `{ok:true}` — xoá tài khoản, đế quốc, hành tinh và phiên; giữ lại lịch sử `tran` |

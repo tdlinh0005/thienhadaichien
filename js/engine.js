@@ -430,7 +430,10 @@ G.duTien = function (st, p, cost) {
 };
 G.truTien = function (st, p, cost) {
   for (var k in cost) {
-    if (k === 'galana') st.galana -= cost[k];
+    if (k === 'galana') {
+      st.galana -= cost[k];
+      G.ghiThuChi(st, 'chiPhi', -cost[k]);
+    }
     else if (k === 'tech') st.techPts -= cost[k];
     else p.res[k] = (p.res[k] || 0) - cost[k];
   }
@@ -438,7 +441,10 @@ G.truTien = function (st, p, cost) {
 G.hoanTien = function (st, p, cost, tyLe) {
   tyLe = (tyLe === undefined) ? 1 : tyLe;
   for (var k in cost) {
-    if (k === 'galana') st.galana += cost[k] * tyLe;
+    if (k === 'galana') {
+      st.galana += cost[k] * tyLe;
+      G.ghiThuChi(st, 'hoan', cost[k] * tyLe);
+    }
     else if (k === 'tech') st.techPts += cost[k] * tyLe;
     else p.res[k] = (p.res[k] || 0) + cost[k] * tyLe;
   }
@@ -597,6 +603,11 @@ G.sanXuat = function (st, p, dt) {
     p.res[id] = v;
   }
   st.galana += danSuV4.thue * hV4 + s.r.galana * hDanSu;
+  if (!G.MO_PHONG_NHE) {
+    var doiThue = batDau + hV4 * 3600;
+    G.ghiThueNgay(st, batDau, doiThue, danSuV4.thue);
+    G.ghiThueNgay(st, doiThue, batDau + dt, s.r.galana);
+  }
   st.techPts += s.r.tech * h;
 
   /* Đói: khi hết Thực Phẩm mà nhu cầu vẫn âm */
@@ -823,6 +834,30 @@ G.maxThuocDia = function (st) { return 1 + Math.floor((st.tech.astro || 0) / 2) 
 /* =======================================================================
  * TIN NHẮN & NHẬT KÝ
  * ===================================================================== */
+G.nhiemVuNgay = [
+  { id: 'xay', ten: 'Hoàn thành 1 lô xây dựng', dich: 1, thuong: 20, man: 'congtrinh' },
+  { id: 'gui', ten: 'Gửi 100 Galana vào ngân hàng', dich: 100, thuong: 15, man: 'taichinh' },
+  { id: 'cho', ten: 'Mua hoặc bán thành công 1 lần', dich: 1, thuong: 25, man: 'taichinh' }
+];
+G.ngayVN = function (giay) { return Math.floor((giay + 7 * 3600) / 86400); };
+G.soNgay = function (st) {
+  var ngay = G.ngayVN(st.now);
+  if (st.soNgay && st.soNgay.ngay === ngay) return st.soNgay;
+  return { ngay: ngay, tienDo: {}, daNhan: {} };
+};
+G.tienDoNgay = function (st, id, so) {
+  var soNgay = G.soNgay(st);
+  var viec = G.nhiemVuNgay.find(function (item) { return item.id === id; });
+  soNgay.tienDo[id] = Math.min(viec.dich, (soNgay.tienDo[id] || 0) + so);
+  st.soNgay = soNgay;
+};
+G.diemDanhNgay = function (st) {
+  var ngay = G.ngayVN(st.now), cu = st.diemDanh;
+  var daNhan = !!cu && cu.ngay >= ngay;
+  var chuoi = daNhan ? cu.chuoi : cu && cu.ngay === ngay - 1 ? cu.chuoi + 1 : 1;
+  return { ngay: ngay, daNhan: daNhan, chuoi: chuoi, thuong: 20 + 5 * Math.min(6, chuoi - 1) };
+};
+
 G.datHuyHieu = function (st, id) {
   if (!st.huyHieu) st.huyHieu = {};
   if (st.huyHieu[id] === undefined) st.huyHieu[id] = st.now;
@@ -839,13 +874,45 @@ G.chotKho = function (st) {
   if (ds.length > 29) ds.shift();
 };
 
+G.ghiThuChi = function (st, loai, so, luc) {
+  if (!Number.isFinite(so) || !so) return;
+  var ngay = G.ngayVN(luc ?? st.now);
+  var ds = st.thuChiNgay || (st.thuChiNgay = []);
+  var dong = ds[0];
+  if (!dong || dong.ngay !== ngay) {
+    dong = ds.find(function (moc) { return moc.ngay === ngay; });
+    if (!dong) {
+      dong = { ngay: ngay, thu: 0, chi: 0, thue: 0, lai: 0, baoTri: 0 };
+      ds.push(dong);
+      ds.sort(function (trai, phai) { return phai.ngay - trai.ngay; });
+      while (ds.at(-1).ngay < ds[0].ngay - 29) ds.pop();
+    }
+  }
+  if (so > 0) dong.thu += so;
+  else dong.chi -= so;
+  if (loai === 'thue' || loai === 'lai' || loai === 'baoTri') dong[loai] += Math.abs(so);
+};
+
+G.ghiThueNgay = function (st, tu, den, moiGio) {
+  if (!moiGio || den <= tu) return;
+  tu = Math.max(tu, (G.ngayVN(den) - 29) * 86400 - 25200);
+  while (tu < den) {
+    var cuoi = Math.min(den, (G.ngayVN(tu) + 1) * 86400 - 25200);
+    G.ghiThuChi(st, 'thue', moiGio * (cuoi - tu) / 3600, tu);
+    tu = cuoi;
+  }
+};
+
 G.ghiSo = function (st, loai, vi, gui, luc) {
+  G.ghiThuChi(st, loai, vi + (gui || 0), luc);
   var ds = st.soGiaoDich || (st.soGiaoDich = []);
   ds.unshift({ t: luc ?? st.now, loai: loai, vi: vi, gui: gui || 0, soDu: st.nganHang.soDu });
   if (ds.length > 60) ds.length = 60;
   if (loai === 'ban') G.datHuyHieu(st, 'thuongGia');
   if (loai === 'lai') G.datHuyHieu(st, 'tichLuy');
   if (loai === 'daoHan') G.datHuyHieu(st, 'dauTu');
+  if (loai === 'gui') G.tienDoNgay(st, 'gui', gui);
+  if (loai === 'ban' || loai === 'mua') G.tienDoNgay(st, 'cho', 1);
 };
 
 G.danhSoTin = function (st) {
@@ -870,6 +937,7 @@ G.ghiPhatTrien = function (st, planet, noiDung) {
 };
 
 G.baoXayXong = function (st, planet, job) {
+  G.tienDoNgay(st, 'xay', 1);
   G.ghiPhatTrien(st, planet, 'Hoàn thành ' + G.B(job.id).ten + ' ×' + G.so(job.n || 1));
   G.tin(st, 'xay', planet.ten + ': ' + G.B(job.id).ten + ' +' + G.so(job.n || 1),
     'Đã xây xong tại ' + G.tdStr(planet.c) + '. Tổng số: ' + G.so(planet.b[job.id]) + '.');

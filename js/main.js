@@ -135,6 +135,7 @@
 
   function batDau(st) {
     window.ST = ST = chuanHoa(st);
+    U.napGiaoDien('solo');
     var den = G.giay();
     U.vangMat = den - ST.lastTick >= 300 ? { tu: ST.lastTick, den: den } : null;
     U.locTin = 'all';

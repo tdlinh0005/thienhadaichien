@@ -23,6 +23,57 @@ phiên bản phát hành.
 
 ## Theo dõi đế quốc
 
+- **Thiên Hà → Chào bán** (nhiều người): chọn chỉ huy bên mua trên bản đồ, chọn
+  tài nguyên, số lượng và đơn giá. Kho bán là hành tinh đang chọn. Đề nghị có hạn
+  24 giờ, không giữ hàng. Mở **Tài Chính → Hợp đồng** để xem, rút hoặc từ chối.
+  Khi bên mua ký, máy chủ kiểm tra lại hàng và tiền, giao trọn lô về hành tinh đã
+  chọn sau 6 giờ, bên bán nhận tiền trừ 5% thuế ngay. Hợp đồng riêng không đưa
+  vào biểu đồ giá công khai. Mỗi chỉ huy có tối đa 20 đề nghị đang chờ cả hai chiều.
+- **Liên Minh → Ngoại giao**: chủ liên minh chọn đối tác và đề nghị đình chiến.
+  Trong 24 giờ, bên gửi được rút, chủ bên nhận có thể từ chối hoặc ký. Sau khi ký,
+  đình chiến hai chiều có hiệu lực ngay trong 7 ngày, không thể huỷ giữa kỳ. Lệnh cũ
+  tạm đình chỉ, không mất thời gian chờ đã tích luỹ. Khi hết hạn, các luật thông thường
+  áp dụng trở lại. Hiệp ước không cấp quyền xem kênh chat hay quỹ của đối tác.
+- **Liên Minh → Thành tích liên minh**: xem số người từng đóng góp, tổng đã góp,
+  tổng đã hỗ trợ, số hiệp ước đang có hiệu lực và 30 mục nhật ký hoạt động gần nhất.
+  Các thông tin này chỉ dành cho thành viên. Nhật ký bắt đầu từ khi nâng cấp.
+- **Ngân Hàng → Thu chi theo ngày**: theo dõi thu, chi và biến động ròng của ví cộng
+  tiền gửi trong 30 ngày, theo giờ Việt Nam. Gửi/rút nội bộ không làm tăng thu chi.
+  Thu gồm cả thuế, lãi đã nhập, các khoản hoàn và tiền nhận từ đồng minh. Chi gồm
+  bảo trì, mua sắm, chi phí phát triển và tiền chuyển đi. Vốn đầu tư rời ví tính là
+  chi, khi đáo hạn cả vốn và lãi được ghi thu. Xem *Sổ giao dịch* để tra từng lần chuyển.
+- **Liên Minh → Ngân quỹ** (nhiều người): thành viên góp Galana, chủ liên minh cấp
+  hỗ trợ cho thành viên khác. Sổ quỹ hiển thị 30 lần thu chi gần nhất. Khoản góp không
+  tự hoàn lại khi rời nhóm. Giải tán liên minh sẽ xoá số dư và sổ quỹ.
+- **Liên Minh → Nhiệm vụ tuần**: cả nhóm góp 1.000 GL, có ít nhất hai người góp,
+  và góp vào ba ngày khác nhau. Mỗi mốc tính riêng, không phát thêm Galana. Tuần mới
+  bắt đầu lúc 00:00 thứ Hai (UTC+7), giữ nguyên tiền quỹ. Chi hỗ trợ không xoá tiến độ.
+- **Xếp Hạng → Liên minh** (nhiều người): xem tổng điểm, số thành viên và thay đổi
+  trong ngày của tối đa 200 liên minh. Tính cả ảnh hưởng của việc gia nhập và rời nhóm.
+- **Bảng Tin → Bản tin kinh tế**: xem số lượt khớp, tổng Galana trước thuế và tài nguyên
+  có khối lượng giao dịch lớn nhất trong ngày trên cả hai chợ. Bản một người đặt bản tin
+  ngay trong các tab chợ và chỉ tính giao dịch với NPC của bàn chơi này.
+- **Ngân Hàng & Thị Trường → Siêu Thị / Tự Do → Giá khớp lệnh**: mỗi cột là tổng giá trị
+  trước thuế chia cho số đơn vị đã giao dịch, theo từng tài nguyên và từng chợ trong
+  30 ngày (UTC+7). Mở *Số liệu từng ngày* để đọc giá và khối lượng. Đơn chưa khớp không
+  tạo giá, ngày không có giao dịch để trống. Mỗi tài nguyên có thang giá riêng.
+- **Tổng Quan → Mục tiêu dài hạn**: theo dõi 100 công trình, 3 hành tinh kể cả thủ phủ,
+  25 cấp nghiên cứu và số dư 100.000 Galana. Tính theo trạng thái hiện tại, không cộng
+  thưởng; chẳng hạn, rút tiền có thể đưa quỹ xuống dưới mốc.
+- **Giao diện cá nhân**: chọn màu hổ phách hoặc xanh thiên hà và bật chữ lớn trong
+  *Tài Khoản* (nhiều người) hoặc *Nhật Ký & Lưu* (một người). Lưu riêng cho mỗi tài
+  khoản và chế độ solo trong trình duyệt, không đồng bộ sang máy khác.
+- **Tổng Quan → Nhiệm vụ hôm nay**: điểm danh thủ công mỗi ngày theo giờ Việt Nam
+  (UTC+7). Ngày đầu 20 Galana, mỗi ngày liên tiếp thêm 5, tối đa 50. Bỏ một ngày
+  thì lần điểm danh tới bắt đầu lại từ 20. Mỗi đế quốc nhận thưởng một lần mỗi ngày.
+  Hoàn thành một lô xây, gửi cộng dồn 100 Galana hoặc giao dịch chợ thành công
+  lần lượt mở thưởng 20, 15 và 25 Galana. Bấm nhận trước 00:00; phần chưa nhận không
+  chuyển qua ngày mới. Đây là luật bổ sung của bản phục dựng.
+- **Tổng Quan → Hàng đợi vận hành**: lọc riêng các lô xây toàn đế quốc hoặc theo từng
+  hành tinh; thời gian chờ bao gồm các lô đứng trước trên cùng hành tinh.
+- **Tài Nguyên → Sản lượng ròng mỗi giờ**: khi có thuộc địa, so sánh các hành tinh theo
+  sản lượng ròng nhân giá gốc từng tài nguyên. Giá trị quy đổi không phải tiền thực nhận,
+  chưa tính giới hạn kho, không bao gồm thuế và không ảnh hưởng điểm xếp hạng.
 - **Tổng Quan → Ma trận hành tinh**: khi có nhiều hành tinh, tìm theo tên không dấu
   hoặc tọa độ, kết hợp bộ lọc thuộc địa, đang xây hoặc cần xử lý.
 - **Công Trình → Nhật ký phát triển**: xem 40 hoạt động gần nhất của hành tinh đang chọn.
@@ -38,10 +89,11 @@ phiên bản phát hành.
   và giao dịch, không phải sản lượng. Mỗi đồ thị có thang riêng.
 - **Ngân Hàng → Sổ giao dịch**: xem 60 giao dịch gần nhất. Dấu cộng/trừ tách riêng
   cho ví và tiền gửi. Sổ ghi gửi, rút, lãi, đầu tư, giao dịch chợ, chuyển khoản,
-  thưởng khởi đầu và phí bảo trì; không ghi sản xuất hay chi phí xây dựng.
+  quỹ liên minh, thưởng khởi đầu, điểm danh, nhiệm vụ và phí bảo trì. Khác với báo cáo
+  ngày, sổ này không liệt kê từng nhịp sản xuất hay chi phí xây dựng.
 
 Các tiện ích này là phần bổ sung của bản phục dựng. Với bản lưu cũ, dữ liệu lịch sử
-bắt đầu từ khi cập nhật; đồ thị xuất hiện sau hai lần ghi nhận.
+bắt đầu từ khi cập nhật. Đồ thị kho cần hai mốc; biểu đồ giá hiện từ lần khớp đầu tiên.
 
 ## Chạy bản một người
 
@@ -110,21 +162,21 @@ Chi tiết kiến trúc, schema database, bảng API, luồng PvP, bảo mật v
 
 ## Kiểm thử
 
-Bốn bộ kiểm thử; ba bộ đầu không cần cài package, còn bộ giao diện cần Playwright
-(hoặc `playwright-core`) và Chromium:
+Chạy `npm run test:all` để kiểm tra cú pháp, lint, phiên bản, dựng hai bản HTML và
+chạy các bộ kiểm thử lõi, máy chủ, scheduler, tải và trình duyệt. Bộ giao diện cần
+Playwright và Chromium. Có thể chạy riêng:
 
 ```bash
 node tools/smoke.js          # luật: migration v3→v4→v5→v6, sản xuất, điện, dân số/thuế, bảo trì,
                              #   nghiên cứu cấp vốn theo kỳ, đóng tàu, phòng thủ 2 lớp, do thám,
                              #   giữ quỹ đạo/tiếp nhiên liệu, tấn công & cướp, đổi mục tiêu, thực dân,
-                             #   NPC đánh lại, tua offline 30 ngày, lưu/nạp JSON
-node tools/test-server.js    # máy chủ qua HTTP thật với nhiều tài khoản:
-                             #   đăng ký/đăng nhập/đổi mật khẩu, băm mật khẩu, chặn dữ liệu
-                             #   rác, thuế authoritative, sản xuất khi vắng mặt, do thám PvP,
-                             #   đánh nhau PvP (thắng & hoà), đóng quân/phòng thủ đồng minh
-                             #   theo nhóm chủ, rollback nguyên tử, cướp tài nguyên thật, tiếp tế,
-                             #   bảo vệ người mới, quản trị liên minh, chat, xếp hạng, bảng tin,
-                             #   và dữ liệu còn nguyên sau khi khởi động lại server
+                             #   NPC đánh lại, tua offline 30 ngày, kinh tế 90 ngày, lưu/nạp JSON
+node tools/kinh-te-90-ngay.js 365 # 5 kịch bản, chọn 90 (mặc định), 180 hoặc 365 ngày
+node tools/kinh-te-90-ngay.js --doi-chieu # 3 trần lãi, gửi tiền và tái đầu tư, không đổi luật chơi
+node tools/test-server.js    # gọi API trong tiến trình, dùng SQLite tạm: tài khoản, giao dịch,
+                             #   liên minh, điểm danh, bảng tin và dữ liệu sau khi khởi động lại
+npm run test:scheduler       # scheduler và xử lý sự kiện theo thời gian
+node tools/test-ui-contracts.js # kiểm tra hợp đồng giao diện, không cần Chromium
 node tools/test-tai.js 60    # tải: 60 đế quốc, tua 24 giờ toàn server,
                              #   60 đợt tấn công PvP đến hạn cùng lúc, chống đệ quy,
                              #   tỷ lệ giải quyết trận và dung lượng database
@@ -134,9 +186,7 @@ node tools/test-mp-ui.mjs    # giao diện multiplayer trên Chromium thật:
                              #   đủ 17 màn multiplayer, liên minh, chat và mobile
 ```
 
-`npm test` chạy hai bộ đầu. Playwright chỉ cần cho bộ UI; có thể đặt
-`THDC_PLAYWRIGHT=/duong/dan/playwright/index.mjs` và `THDC_CHROMIUM=/duong/dan/chrome`
-nếu công cụ/trình duyệt được cài ngoài vị trí mặc định.
+`npm test` chạy lõi, máy chủ và scheduler. Xem [kết quả mô phỏng đến 365 ngày](docs/NGHIEN-CUU.md#mo-phong-90-ngay).
 
 ## Bối cảnh
 

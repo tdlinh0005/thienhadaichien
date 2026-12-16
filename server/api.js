@@ -4,6 +4,7 @@
 'use strict';
 var crypto = require('crypto');
 var G = require('./rules.js').G;
+var hopTac = require('./hop-tac.js');
 var taoClock = require('./clock.js').taoClock;
 var releaseVersion = require('../package.json').version;
 
@@ -318,11 +319,34 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     return json(res, 200, g);
   }
 
+  function lichSuGia() {
+    var ngay = G.ngayVN(self.gameNow());
+    return self.kho.q.giaTheoNgay.all(ngay - 29, ngay);
+  }
+
+  if (duong === '/api/hopdong' && req.method === 'GET') {
+    await self.markLastSeen(p);
+    return json(res, 200, { ds: self.kho.q.hdCho.all(p.tk, p.tk, self.gameNow()) });
+  }
+
+  if (req.method === 'POST' && (duong === '/api/hopdong' || duong === '/api/hiepuoc')) {
+    var deNghi = await docBodyDaXacThuc();
+    var laHD = duong === '/api/hopdong';
+    var ketQua = await self.commandFor(p, laHD ? 'contract' : 'treaty', function () {
+      var loi = (laHD ? hopTac.hopDong : hopTac.hiepUoc)(self.tg, p.tk, deNghi || {});
+      if (loi) return { loi: loi };
+      return laHD && deNghi.loai === 'ky' ? self.goiState(p) : { ok: true };
+    });
+    return json(res, ketQua.loi ? 400 : 200, ketQua);
+  }
+
   if (duong === '/api/cho' && req.method === 'GET') {
     var loaiCho = truyVan.get('loai');
     if (!['sieuthi', 'tudo'].includes(loaiCho)) return json(res, 400, { loi: 'Loại chợ không hợp lệ.' });
     await self.markLastSeen(p);
-    return json(res, 200, self.tg.choDS(loaiCho));
+    var cho = self.tg.choDS(loaiCho);
+    cho.lichSuGia = lichSuGia().filter(function (row) { return row.loai === loaiCho; });
+    return json(res, 200, cho);
   }
 
   if (req.method === 'POST' && ['/api/cho', '/api/cho/mua', '/api/cho/huy'].includes(duong)) {
@@ -355,7 +379,7 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
        chung để lách bộ máy điều hành liên minh. */
     if (ten3 === 'lmvao') return json(res, 400, { loi: 'Hãy gửi đơn xin gia nhập và chờ chủ liên minh duyệt.' });
     var kq3 = await self.commandFor(p, 'action', function () {
-      return ten3 === 'lmra' ? self.tg.lmRa(p.tk) : self.tg.hanhDong(p.tk, ten3, b3.dl || {});
+      return ten3 === 'lmra' ? self.tg.lmRa(p.tk, b3.dl) : self.tg.hanhDong(p.tk, ten3, b3.dl || {});
     });
     if (!kq3.st) return json(res, 503, { loi: kq3.loi || 'Server đang xử lý, thử lại.' });
     /* lỗi luật chơi (không đủ tài nguyên, chưa đủ điều kiện...) không phải lỗi
@@ -384,12 +408,24 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     var laChu = !!lmHienTai && lmHienTai.chu === p.tk;
     return json(res, 200, {
       ds: self.tg.lmDS(),
+      quy: lmHienTai ? self.tg.quyLM(p.tk) : null,
+      hoSo: lmHienTai ? hopTac.hoSo(self.tg, cua) : null,
       tv: cua ? self.tg.lmThanhVien(cua, p.tk) : [],
       xin: self.kho.q.lmXinCua.all(p.tk),
       don: laChu ? self.kho.q.lmXinDS.all(cua) : [],
       laChu: laChu,
       chien: self.tg.chienCua(p.tk)
     });
+  }
+
+  if (duong === '/api/lmquy' && req.method === 'POST') {
+    var lenhQuy = await docBodyDaXacThuc();
+    var quy = await self.commandFor(p, 'alliance-fund', function () {
+      var loiQuy = self.tg.giaoDichQuy(p.tk, lenhQuy);
+      if (loiQuy) return { loi: loiQuy };
+      return { st: self.goiState(p).st, quy: self.tg.quyLM(p.tk), sv: self.thongTin() };
+    });
+    return json(res, quy.loi ? 400 : 200, quy);
   }
 
   if (duong === '/api/tuyenchien' && req.method === 'POST') {
@@ -469,6 +505,7 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     await self.markLastSeen(p);
     return json(res, 200, {
       bt: self.kho.q.btDS.all(40),
+      lichSuGia: lichSuGia(),
       tran: self.kho.q.tranDS.all(20)
     });
   }

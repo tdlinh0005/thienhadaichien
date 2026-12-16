@@ -370,6 +370,7 @@ G.doiMucTieu = function (st, fid, den) {
   f.cargo.deut = deutCon;
   if (!f.cargo.deut) delete f.cargo.deut;
   st.galana -= traGalana;
+  G.ghiThuChi(st, 'doiHuong', -traGalana);
 
   f.den = { g: den.g, h: den.h, p: den.p };
   G.xoaTrangThaiGiu(f);
@@ -1652,6 +1653,7 @@ G.thamHiem = function (st, f) {
     loai = 'galana';
     var gl = Math.round((200 + diem * 0.6) * (0.5 + r()));
     st.galana += gl;
+    G.ghiThuChi(st, 'thamHiem', gl);
     noi = 'Bắt được tín hiệu của một trạm giao dịch bỏ hoang. Bán lại số hàng còn trong kho được ' +
       G.so(gl) + ' Galana.';
     veNha();

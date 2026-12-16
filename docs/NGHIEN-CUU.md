@@ -303,7 +303,7 @@ Những chỗ này được đánh dấu trong code bằng comment `[SUY LUẬN]
 | Tình báo/phản tình báo | **Khớp hơn (v7):** do thám nhiều mức + đánh chặn + dân số/ủng hộ/thuế; mức cao nhất thấy thêm sản lượng mỏ (tư liệu ghi "mức sản xuất của các mỏ"). Có LƯƠNG GIÁN ĐIỆP: thiếu Nhiên Liệu qua một kỳ thì gián điệp PHẢN BỘI — đối phương nhận báo cáo ngược về đế quốc mình và tàu bị bắt 50%. **[TÁI DỰNG]** mức lương NL/tàu/giờ, tỉ lệ bắt. |
 | Ba chính thể Độc tài/Dân chủ/Cộng hoà | **Khớp tên (v7):** chọn lúc lập liên minh; LM cũ mặc định Độc tài. Dân chủ: phiếu toàn thành viên, đa số đơn giản hạn 24h. Cộng hoà: chỉ đại biểu top 5 điểm bỏ phiếu. Phiếu đạt → server thực thi bằng luồng nội bộ. Bầu chủ kỳ 14 ngày [TÁI DỰNG]. Cơ chế phiếu chi tiết là **[TÁI DỰNG]** vì nguồn không mô tả cách vận hành. |
 | Địa hình thiên về quân chủng (Tank vô địch Sa Mạc, Robot mạnh Rừng, máy bay yếu Băng…) | **Khớp hướng (v7):** bảng hệ số `G.DIA_HINH` tác động trận MẶT ĐẤT và trận đổ bộ; chiến tranh quỹ đạo trung hoá. Toàn bộ con số hệ số là **[TÁI DỰNG]** bảo thủ. |
-| Liên minh, tuyên chiến 24 giờ, chuyển tiền nội bộ | **Một phần:** đã có đơn/duyệt/loại/chuyển chủ, lệnh chiến chờ 24 giờ, chuyển Galana và hạm đóng quân phòng thủ đồng minh. Mô hình chủ-LM→người, người lẻ→người, lifecycle và thứ tự chia tổn thất nhóm là **[TÁI DỰNG]**; chưa có ba chính thể hay hiệp ước. |
+| Liên minh, tuyên chiến 24 giờ, chuyển tiền nội bộ | **Một phần:** đã có đơn/duyệt/loại/chuyển chủ, lệnh chiến chờ 24 giờ, chuyển Galana và hạm đóng quân phòng thủ đồng minh. Tư liệu có nhắc hiệp ước. Đình chiến song phương 7 ngày và cách tạm dừng lệnh cũ là **[TÁI DỰNG]**. |
 | Chat giữa người chơi | **Có:** chat chung được phục dựng; kênh riêng liên minh là thiết kế bù chưa có nguồn độc lập. |
 | Nhiều máy chủ liên thông, giao diện Việt/Anh | **Chưa có:** server hiện là một tiến trình/một SQLite và giao diện chỉ tiếng Việt. |
 | Toạ độ bốn phần như `84.4.4.7` | **Chưa khớp:** hiện dùng ba phần; không đoán phần thứ tư khi chưa biết ý nghĩa. |
@@ -312,6 +312,92 @@ Những chỗ này được đánh dấu trong code bằng comment `[SUY LUẬN]
 Các phần như NPC tất định, vũ trụ 9×499×15, trận 6 vòng, ô thám hiểm 16, rapidfire,
 bãi phế liệu 30%, cổng không gian và máy tính trận đánh là nội dung phục dựng/OGame-derived,
 không được trình bày như dữ kiện riêng của Thiên Hà Đại Chiến gốc.
+
+<a id="mo-phong-90-ngay"></a>
+
+### Mô phỏng kinh tế 90, 180 và 365 ngày của bản phục dựng
+
+**[TÁI DỰNG]** Điểm danh, nhiệm vụ ngày, bốn mục tiêu dài hạn, bản tin kinh tế và
+đồ thị giá 30 ngày là bổ sung mới. Màu xanh thiên hà là tùy chọn đọc, không phải
+giao diện “3D Blue” nguyên bản. Tư liệu về khung lãi suất và thuế ở mục 3 không
+xác nhận đường cong lãi, cách làm tròn hoặc tốc độ khớp của NPC đang dùng.
+
+Chạy `node tools/kinh-te-90-ngay.js` từ thư mục gốc. Mỗi kịch bản bắt đầu lúc 08:00
+ngày 01/01/2026 (UTC+7), cùng hạt giống `THDC-90`, bộ tạo số ngẫu nhiên `G.rng(90)`
+và tài sản của đế quốc mới. Xếp một mỏ kim loại, một nhà máy điện mặt trời, một mỏ
+thạch anh và một nông trại, không nhận thưởng khởi đầu hoặc thưởng xây. Từ ngày đầu,
+thực hiện các thao tác ghi trong bảng lúc 08:00 mỗi ngày; nếu gửi tiền thì nhận thưởng
+gửi, nếu đăng bán thì nhận thưởng giao dịch sau lần NPC khớp đầu tiên lúc 09:00.
+Không rút tiền, mở rộng hay dùng tài khoản thật. Mỗi mốc tính **ví lấy phần nguyên +
+tiền gửi đã nhập lãi** (GL), chưa quy đổi tài nguyên, hàng đang bán hay công trình.
+
+| Thao tác mỗi ngày | Sau 30 ngày | Sau 60 ngày | Sau 90 ngày | Lãi đã nhập sau 90 ngày |
+|---|---:|---:|---:|---:|
+| Không thao tác sau khi xếp xây | 110.999 | 226.047 | 343.341 | 0 |
+| Chỉ điểm danh | 112.394 | 228.942 | 347.736 | 0 |
+| Điểm danh + gửi 100 GL | 113.991 | 235.536 | 365.510 | 16.424 |
+| Điểm danh + gửi 1.000 GL | 124.326 | 286.793 | 513.324 | 164.238 |
+| Điểm danh + đăng bán 100 Kim Loại ở Siêu Thị | 115.004 | 234.162 | 355.566 | 0 |
+
+Sau 360 kỳ bảo trì, điểm danh liên tục mang thêm 4.395 GL so với không thao tác.
+Gửi 1.000 GL/ngày đạt quỹ 100.000 GL vào cuối ngày 55; riêng lãi đã vượt 90.000 GL
+tiền gốc gửi vào. Đó là tác động của lãi kép gần trần 2%/ngày ở mức số dư này, không
+phải do thưởng gửi (1.350 GL trong 90 ngày). Cần so sánh thêm với chi phí phát triển
+thuộc địa và nhu cầu thị trường người thật trước khi quyết định điều chỉnh lãi.
+Kịch bản NPC không dự báo thanh khoản multiplayer. `tools/smoke.js` đối chiếu cả ba
+mốc với cách chia nhỏ theo kỳ 6 giờ và lưu/nạp JSON mỗi ngày.
+
+**Mở rộng đến một năm.** Chạy `node tools/kinh-te-90-ngay.js 365` để xem cả năm mốc
+hoặc truyền `180` để dừng sau 720 kỳ. Cùng cách khởi đầu và chiến thuật như trên:
+
+| Thao tác mỗi ngày | Tổng 180 ngày | Tổng 365 ngày | Lãi đã nhập sau 365 ngày |
+|---|---:|---:|---:|
+| Không thao tác sau khi xếp xây | 697.581 | 1.425.741 | 0 |
+| Chỉ điểm danh | 706.476 | 1.443.886 | 0 |
+| Điểm danh + gửi 100 GL | 869.698 | 8.713.492 | 7.264.131 |
+| Điểm danh + gửi 1.000 GL | 2.312.141 | 69.806.595 | 68.357.234 |
+| Điểm danh + đăng bán 100 Kim Loại ở Siêu Thị | 722.136 | 1.475.641 | 0 |
+
+Sau 1.460 kỳ, gửi 1.000 GL/ngày có tổng ví và tiền gửi bằng khoảng **48,3 lần**
+chỉ điểm danh. Lãi đã nhập chiếm gần 98% tổng này. Mô phỏng không có chiến tranh,
+không rút tiền để phát triển tiếp và không đại diện toàn bộ người chơi. Nên đối chiếu
+với kịch bản tái đầu tư vào sản xuất trước khi chỉnh đường cong lãi. Không thay đổi
+lãi suất hay tiền thưởng dựa trên lần chạy này.
+
+**[TÁI DỰNG]** Báo cáo thu chi ngày, ngân quỹ, ba nhiệm vụ tuần và thống kê tăng
+trưởng liên minh là thiết kế bổ sung. Tư liệu về chuyển Galana giữa đồng minh không
+xác nhận từng có quỹ chung, quyền chi của chủ hay các ngưỡng nhiệm vụ này.
+
+### Đối chiếu trần lãi với tái đầu tư sản xuất
+
+`node tools/kinh-te-90-ngay.js --doi-chieu` chạy cùng hạt giống và mô hình ở trên.
+Chỉ trong mô phỏng, thay trần lãi ngày, giữ nguyên sàn 0,07%, hệ số suy giảm theo
+số dư và cách nhập lãi 6 giờ. Trần 2% là cấu hình đang chơi; hai mức còn lại là
+giả thuyết, không phải dữ kiện lịch sử.
+
+Hai nhánh cùng điểm danh lúc 08:00. Vào 09:00 trong 30 ngày đầu, một nhánh gửi
+1.000 GL/ngày, nhánh kia mua 1.000 Kim Loại từ NPC, dùng thêm nguồn lực của hành
+tinh để xây một kho Kim Loại, một mỏ Kim Loại và một nhà máy điện mặt trời mỗi ngày.
+Từ ngày thứ hai, cả hai đăng bán toàn bộ Kim Loại còn dư trên 1.500 đơn vị mỗi ngày
+sau thao tác đầu tư. Không nhận thưởng nhiệm vụ, không tính giá trị kho, đơn chưa
+khớp hay công trình vào tổng GL. Vốn GL bằng nhau, chi phí tài nguyên khác nhau.
+
+| Trần mỗi ngày | Gửi 30 ngày + bán dư | Xây 30 ngày + bán dư | Gửi suốt năm, không bán |
+|---|---:|---:|---:|
+| 2% | 36.255.317 | 58.182.908 | 69.806.595 |
+| 0,5% | 4.352.422 | 58.182.908 | 2.126.158 |
+| 0,2% | 4.239.907 | 58.182.908 | 1.622.314 |
+
+Các con số là tổng ví và tiền gửi sau 365 ngày. Cột cuối là đối chứng khác: gửi
+365.000 GL thay vì 30.000 GL, nhận thưởng gửi tiền, không bán hàng. Không dùng cột
+này để suy ra lợi suất trên cùng vốn. Với trần hiện tại và cùng 30.000 GL, sản xuất
+cho tổng GL cao hơn khoảng 60,5% so với gửi tiền. Kết quả phụ thuộc mạnh vào NPC mua
+đều và kho lớn hơn. Chưa thể suy rộng sang chợ người thật hoặc kết luận nên giảm lãi
+trước khi kiểm tra độ nhạy với lượng cầu. Luật đang chơi chưa thay đổi.
+
+**[TÁI DỰNG]** Hợp đồng riêng lấy thuế và thời gian giao của chợ tự do, không có
+bằng chứng về thời hạn đề nghị 24 giờ. Đình chiến 7 ngày, nhật ký và bảng thành tích
+liên minh là thiết kế mới, không phải xác nhận về cơ chế của webgame nguyên bản.
 
 ## 6. Nguồn đúng về webgame ITD
 

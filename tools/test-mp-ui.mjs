@@ -61,9 +61,9 @@ async function chup(page, ten) {
 /* bấm một nút, nếu cần thì chờ đúng lời đáp của máy chủ rồi chờ vẽ lại */
 async function nhan(page, sel, cho) {
   var p = cho ? page.waitForResponse(function (r) { return r.url().indexOf(cho) >= 0; }, { timeout: 20000 }) : null;
-  await page.click(sel);
-  if (p) await p;
+  var [response] = await Promise.all([p, page.click(sel)]);
   await nghi(cho ? 350 : 200);
+  return response;
 }
 async function chuNoiDung(page) {
   return await page.locator('#noidung').evaluate(function (e) {
@@ -324,6 +324,12 @@ async function chay() {
   var ndTQ = await chuNoiDung(p1);
   ktra(/Mỏ Kim Loại/.test(ndTQ) && /\+5/.test(ndTQ), 'màn Tổng Quan hiện Mỏ Kim Loại và đúng số lượng +5');
   ktra(await p1.isVisible('[data-act="huyxay"]'), 'hàng đợi có nút Huỷ');
+  ktra(await p1.locator('#muc-tieu progress').count() === 4 &&
+    await p1.locator('#muc-tieu progress[aria-label="Vành đai thuộc địa"]').evaluate(el => el.value === 1),
+    'Bốn mục tiêu tính theo trạng thái hiện tại');
+  await nhan(p1, '[data-act="diem-danh"]', '/api/lam');
+  ktra(await p1.evaluate(() => ST.diemDanh.chuoi === 1 && !document.querySelector('[data-act="diem-danh"]')),
+    'Điểm danh thật qua máy chủ');
 
   await vaoMan(p1, 'tainguyen');
   ktra(await p1.getByRole('heading', { name: 'Dự báo kho sau 6 giờ' }).isVisible(),
@@ -334,6 +340,9 @@ async function chay() {
   await p1.click('#noidung [data-act="man"][data-man="taichinh"]');
   await p1.waitForFunction(function () { return U.man === 'taichinh'; });
   ktra((await chuNoiDung(p1)).includes('Thu chi toàn đế quốc'), 'Ngân hàng có dự báo thu chi');
+  await p1.click('#thu-chi-ngay > summary');
+  ktra((await p1.locator('#thu-chi-ngay li').first().innerText()).includes('Hôm nay') &&
+    await p1.evaluate(() => ST.thuChiNgay[0].thu >= 20), 'Báo cáo gồm thưởng điểm danh');
   ktra(await p1.evaluate('U.tabTC === "nganhang"'),
     'mở Tài chính ở tab Ngân hàng không gửi loại chợ không hợp lệ');
   await nhan(p1, '[data-act="tab-tc"][data-tab="tudo"]', '/api/cho?loai=tudo');
@@ -389,6 +398,15 @@ async function chay() {
   var metal1 = await p1.evaluate('window.ST.planets[0].res.metal');
   ktra(metal1 < metal0, 'state authoritative trừ tài nguyên ngay sau POST chợ (' +
     Math.round(metal0) + ' → ' + Math.round(metal1) + ')');
+  await nhan(p2, '[data-act="tab-tc"][data-tab="sieuthi"]', '/api/cho?loai=sieuthi');
+  ktra((await p2.locator('#gia-khop').textContent()).includes('Chưa có giao dịch'), 'Đăng bán chưa tạo giá');
+  await p2.fill('#mua-' + idDonP1.choId, '10');
+  await nhan(p2, '[data-act="mua-don"][data-id="' + idDonP1.choId + '"]', '/api/cho/mua');
+  await p2.locator('#gia-khop svg rect').waitFor({ state: 'attached' });
+  await p2.click('#gia-khop > summary');
+  await p2.click('#gia-metal summary');
+  ktra((await p2.locator('#gia-metal li').innerText()).includes('1 GL · 10 đơn vị') &&
+    await p2.locator('#gia-khop svg rect').count() === 1, 'Biểu đồ và số liệu cập nhật sau khi mua');
   await nhan(p1, '#noidung [data-act="huy-don"]', '/api/cho/huy');
   var sauHuy = await p1.evaluate(function () {
     return { conDon: window.ST.choDon.some(function (d) { return d.res === 'metal'; }),
@@ -492,8 +510,12 @@ async function chay() {
      đây là liên minh do người chơi lập ra, không phải tên có sẵn */
   await p1.fill('#lm-tag', 'DNV');
   await p1.fill('#lm-ten', 'Đại Nam Vệ');
-  await nhan(p1, '[data-act="lm-tao"]', '/api/lm');
-  await nghi(400);
+  await p1.evaluate(() => U.ve());
+  ktra(await p1.inputValue('#lm-tag') === 'DNV' && await p1.inputValue('#lm-ten') === 'Đại Nam Vệ',
+    'Đồng bộ giữa lúc lập liên minh không làm mất thẻ hoặc tên');
+  var taoLM = await nhan(p1, '[data-act="lm-tao"]', '/api/lmtao');
+  if (!taoLM.ok()) throw new Error('Lập liên minh: ' + taoLM.status() + ' ' + (await taoLM.json()).loi);
+  await p1.waitForSelector('#lm-tag', { state: 'hidden' });
   var TEN_LM = '[DNV] Đại Nam Vệ';
   var ndLM1 = await chuNoiDung(p1);
   ktra(ndLM1.indexOf(TEN_LM) >= 0, 'người 1 lập được liên minh và giao diện hiện tên liên minh');
@@ -540,6 +562,27 @@ async function chay() {
   var chuoiTV = tv2.join(' | ');
   ktra(/Quốc Bình/.test(chuoiTV) && /Lê Vũ/.test(chuoiTV),
     'bảng thành viên của người 2 hiện cả hai người (' + tv2.length + ' hàng)');
+  await p2.click('[data-act="quy-mo"][data-loai="gop"]');
+  await p2.fill('#quy-so-tien', '1000');
+  await nhan(p2, '[data-act="quy-xac-nhan"]', '/api/lmquy');
+  ktra(await p2.innerText('#quy-du') === '1.000 GL' && await p2.isHidden('[data-loai="chi"]') &&
+    (await p2.innerText('#quy-lm')).includes('Nhiệm vụ tuần · 1/3'), 'Thành viên góp quỹ và đạt mốc tuần');
+  await vaoMan(p1, 'lienminh', '/api/lm');
+  await p1.click('[data-act="quy-mo"][data-loai="chi"]');
+  await p1.selectOption('#quy-nhan', { label: 'Lê Vũ' });
+  await p1.fill('#quy-so-tien', '100');
+  await nhan(p1, '[data-act="quy-xac-nhan"]', '/api/lmquy');
+  await p1.click('#quy-so > summary');
+  ktra(await p1.innerText('#quy-du') === '900 GL' && await p1.locator('#quy-so li').count() === 2 &&
+    (await p1.innerText('#quy-so')).includes('Quốc Bình → Lê Vũ'), 'Chủ cấp hỗ trợ và xem sổ quỹ');
+  await p1.setViewportSize({ width: 320, height: 800 });
+  ktra(await p1.locator('#quy-lm').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+    el.getBoundingClientRect().right <= innerWidth + 1), 'Quỹ liên minh vừa màn hình 320px');
+  await p1.setViewportSize({ width: 1400, height: 950 });
+  await vaoMan(p1, 'xephang', '/api/xephang');
+  await nhan(p1, '[data-act="xh-loai"][data-loai="lm"]', '/api/xephang?loai=lm');
+  ktra((await p1.innerText('.hang-lm')).includes('Đại Nam Vệ (ta)') &&
+    (await p1.innerText('.hang-lm')).includes('2 thành viên'), 'Xếp hạng liên minh theo tổng điểm');
 
   /* Giữ Chỗ đi trọn journey qua UI: nút đồng minh → preview dùng helper
      chung → inbound thân thiện → đóng quân thật → gọi về. */
@@ -673,6 +716,39 @@ async function chay() {
   });
   ktra(!!dongNgoai && !dongNgoai.tuyen && /Chủ liên minh mới được tuyên chiến/.test(dongNgoai.chu),
     'thành viên thường chỉ thấy giải thích, không thấy nút tuyên chiến');
+  await p2.click('[data-act="hd-mo"][data-ten="Trinh Nghiệm"]');
+  await p2.fill('#hd-so', '12');
+  await p2.fill('#hd-gia', '2');
+  await nhan(p2, '[data-act="hd-gui"]', '/api/hopdong');
+  await p2.waitForSelector('#hop-dong');
+  ktra((await p2.innerText('#hop-dong')).includes('Trinh Nghiệm'), 'Đã gửi hợp đồng cho đúng chỉ huy');
+  await vaoMan(pNgoai, 'taichinh');
+  await nhan(pNgoai, '[data-tab="hopdong"]', '/api/hopdong');
+  await pNgoai.setViewportSize({ width: 320, height: 800 });
+  ktra(await pNgoai.locator('#hop-dong').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+    el.innerText.includes('24 GL')), 'Hợp đồng ở 320px hiển thị đủ giá');
+  await pNgoai.click('[data-act="hd-tra-loi"][data-loai="ky"]');
+  await nhan(pNgoai, '[data-act="hd-ky"]', '/api/hopdong');
+  ktra(await pNgoai.evaluate(() => ST.planets[0].giaoHang.some(row => row.res === 'metal' && row.so === 12) &&
+    ST.soGiaoDich[0].vi === -24), 'Ký hợp đồng trừ ví và tạo chuyến hàng');
+  await pNgoai.setViewportSize({ width: 1100, height: 800 });
+  await vaoMan(pNgoai, 'lienminh', '/api/lm');
+  await pNgoai.fill('#lm-tag', 'BD');
+  await pNgoai.fill('#lm-ten', 'Bắc Đẩu');
+  await nhan(pNgoai, '[data-act="lm-tao"]', '/api/lmtao');
+  await pNgoai.selectOption('#uoc-ben', { label: TEN_LM });
+  await pNgoai.click('[data-act="uoc-mo"][data-loai="gui"]');
+  await nhan(pNgoai, '[data-act="uoc-xac-nhan"]', '/api/hiepuoc');
+  await vaoMan(p1, 'lienminh', '/api/lm');
+  await p1.click('[data-act="uoc-mo"][data-loai="ky"]');
+  await nhan(p1, '[data-act="uoc-xac-nhan"]', '/api/hiepuoc');
+  await p1.waitForFunction(() => MP.lm.hoSo.thanhTich.hiepUoc === 1);
+  await p1.click('#nhat-ky-lm > summary');
+  ktra((await p1.innerText('#nhat-ky-lm')).includes('Ký đình chiến 7 ngày với [BD] Bắc Đẩu') &&
+    (await p1.innerText('#thanh-tich-lm')).includes('1.000 GL'), 'Hiệp ước và thành tích hiện trong hồ sơ');
+  await vaoMan(p2, 'thienha', '/api/he');
+  await diTuiHe(p2, nhaNgoai.g, nhaNgoai.h);
+  ktra((await chuNoiDung(p2)).includes('Đình chiến'), 'Hiệp ước hiện trên bản đồ của thành viên');
   await ctxNgoai.close();
 
   /* ---------- 6b. phòng chat chung & liên minh ---------- */
@@ -701,6 +777,19 @@ async function chay() {
     return e.scrollHeight > e.clientHeight && e.scrollHeight - e.scrollTop - e.clientHeight < 3;
   });
   ktra(chatODay, 'lần đầu mở phòng chat tự cuộn tới các tin mới nhất');
+  ktra(await p2.evaluate(() => {
+    const cu = document.getElementById('chat-ds-chung');
+    cu.scrollTop = cu.scrollHeight;
+    U.ve();
+    const moi = document.getElementById('chat-ds-chung');
+    return moi.scrollHeight - moi.scrollTop - moi.clientHeight < 3;
+  }), 'Đồng bộ toàn màn giữ vị trí cuối kênh chat');
+  ktra(await p2.evaluate(() => {
+    const cu = document.getElementById('chat-ds-chung');
+    cu.scrollTop = 1;
+    U.ve();
+    return document.getElementById('chat-ds-chung').scrollTop === 1;
+  }), 'Đọc tin cũ không bị kéo xuống khi đồng bộ toàn màn');
   ktra(await p2.isVisible('#chat-noi-lienminh'), 'thành viên có ô chat riêng liên minh');
   var CHAT_LM = 'Tập kết hạm đội tại hệ 4.';
   await p2.fill('#chat-noi-lienminh', CHAT_LM);
@@ -731,6 +820,10 @@ async function chay() {
   await vaoMan(p1, 'chat', '/api/chat');
   ktra((await chuNoiDung(p1)).indexOf(CHAT_LM) >= 0, 'xác lập tài khoản A đang giữ lịch sử chat riêng trong cache');
   await vaoMan(p1, 'taikhoan');
+  await p1.selectOption('#mau-nhan', 'lam');
+  await p1.check('#chu-lon');
+  ktra(await p1.evaluate(() => document.documentElement.matches('[data-mau="lam"].chu-lon') &&
+    JSON.parse(localStorage.getItem('thdc:ui:mp:' + MP.tk)).lon), 'Lưu giao diện theo tài khoản');
   /* Giữ một response chat A đã lấy thành công từ server, chỉ giao về client
      sau khi B đăng nhập để bắt đúng race response cũ về muộn. */
   var nhaChatCu, daGiuChat;
@@ -753,6 +846,8 @@ async function chay() {
   );
   ktra(daDonCache, 'đăng xuất xoá cache, mật khẩu DOM và reset về form đăng nhập');
   await dangNhap(p1, 'levu', 'matkhau456');
+  ktra(await p1.evaluate(() => document.documentElement.matches('[data-mau="cam"]:not(.chu-lon)')),
+    'Không áp dụng giao diện tài khoản cũ cho người khác');
   nhaChatCu();
   await nghi(500);
   await p1.unroute('**/api/chat');
@@ -772,10 +867,16 @@ async function chay() {
   await nhan(p1, '[data-act="xh-loai"][data-loai="kt"]', '/api/xephang?loai=kt');
   ktra((await chuNoiDung(p1)).includes('Điểm kinh tế') && await p1.evaluate(() => MP.xhLoai === 'kt'),
     'Hiển thị bảng kinh tế multiplayer');
+  await nhan(p1, '[data-act="xh-loai"][data-loai="lm"]', '/api/xephang?loai=lm');
+  var sauKhiRoi = await p1.innerText('.hang-lm');
+  ktra(sauKhiRoi.includes('Đại Nam Vệ') && sauKhiRoi.includes('1 thành viên') && !sauKhiRoi.includes('(ta)'),
+    'Người đã bị loại chỉ thấy xếp hạng công khai của liên minh cũ');
 
   await vaoMan(p1, 'bangtin', '/api/bangtin');
   var soTin = await p1.evaluate('(MP.bt && MP.bt.bt || []).length');
   var ndBT = await chuNoiDung(p1);
+  ktra((await p1.locator('.tin-kinh-te').innerText()).includes('1 lượt khớp · 10 Galana'),
+    'Bảng tin tổng hợp khớp lệnh trước thuế');
   ktra(soTin >= 2, 'bảng tin vũ trụ có tin từ máy chủ (' + soTin + ' tin)');
   ktra(/Quốc Bình|Lê Vũ|Đại Nam Vệ/.test(ndBT), 'bảng tin nhắc tới sự kiện vừa xảy ra');
   ktra(ndBT.indexOf('Chưa có gì') < 0, 'bảng tin không còn rỗng');
@@ -954,6 +1055,12 @@ async function chay() {
   for (var width of [1100, 375]) {
     await pSolo.setViewportSize({ width: width, height: 800 });
     await pSolo.evaluate(() => U.denMan('tongquan', { pi: 0 }));
+    await pSolo.selectOption('#loc-xay', '1');
+    ktra(await pSolo.locator('#tq-van-hanh article:visible').count() === 0, 'Thuộc địa chưa có lô xây ' + width);
+    await pSolo.selectOption('#loc-xay', '0');
+    await pSolo.evaluate(() => U.ve());
+    ktra(await pSolo.locator('#tq-van-hanh [data-act="huyxay"]:visible').count() === 1 &&
+      await pSolo.inputValue('#loc-xay') === '0', 'Lọc đúng hàng đợi và giữ khi vẽ lại ' + width);
     await pSolo.fill('#tim-hanh-tinh', 'thuoc dia thu hai');
     ktra((await pSolo.locator('#ket-qua-ht').innerText()).includes('1/2'), 'Tìm không dấu ' + width);
     await pSolo.selectOption('#loc-hanh-tinh', 'xay');
@@ -968,6 +1075,8 @@ async function chay() {
     ktra(await pSolo.evaluate(() => U.pi === 1 && U.man === 'tainguyen') &&
       (await chuNoiDung(pSolo)).includes('Sản lượng Thuộc địa thứ hai'), 'Xem kho đúng thuộc địa ở ' + width + 'px');
     ktra((await chuNoiDung(pSolo)).includes('Sản lượng ròng mỗi giờ'), 'So sánh sản lượng ' + width);
+    ktra(await pSolo.locator('.hieu-qua progress').count() === 2 &&
+      (await chuNoiDung(pSolo)).includes('GL quy đổi/giờ'), 'So sánh giá trị kinh tế hai hành tinh ' + width);
     await pSolo.evaluate(() => U.denMan('tongquan', { pi: 0 }));
     if (width < 960 && !await pSolo.locator('#tq-planet-details-1').evaluate(el => el.open))
       await pSolo.click('#tq-planet-summary-1');
@@ -1002,20 +1111,45 @@ async function chay() {
     await pSolo.setViewportSize({ width: mobileWidth, height: 800 });
     await pSolo.evaluate(() => U.denMan('tongquan'));
     await pSolo.click('#huy-hieu summary');
+    ktra(await pSolo.locator('.bang-ngay').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+      'Nhiệm vụ không tràn màn hình ' + mobileWidth);
     ktra(await pSolo.locator('.huy-hieu li').count() === 6, 'Đủ 6 huy hiệu ở ' + mobileWidth);
+    await pSolo.click('#muc-tieu summary');
+    ktra(await pSolo.locator('.muc-tieu').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+      el.getBoundingClientRect().right <= innerWidth + 1), 'Mục tiêu vừa màn hình ' + mobileWidth);
     await pSolo.evaluate(() => U.denMan('tainguyen'));
     ktra(await pSolo.locator('.do-thi-kho svg').count() === 4 &&
       await pSolo.locator('.do-thi-kho').evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1 &&
         !el.innerHTML.includes('NaN')), 'Bốn đồ thị gồm cả chuỗi không đổi ở ' + mobileWidth);
     await pSolo.evaluate(() => U.denMan('taichinh'));
+    await pSolo.click('#thu-chi-ngay summary');
+    ktra(await pSolo.locator('#thu-chi-ngay').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+      'Thu chi ngày vừa màn hình ' + mobileWidth);
     await pSolo.click('#so-giao-dich summary');
-    ktra((await pSolo.locator('.giao-dich').innerText()).includes('Gửi tiền') &&
+    ktra((await pSolo.locator('#so-giao-dich .giao-dich').innerText()).includes('Gửi tiền') &&
       await pSolo.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Sổ trên ' + mobileWidth);
     await pSolo.evaluate(() => U.denMan('xephang'));
     await pSolo.click('[data-act="xh-loai"][data-loai="kt"]');
     ktra(await pSolo.evaluate(() => U.xhLoai === 'kt' && document.documentElement.scrollWidth <= innerWidth + 1),
       'Bảng kinh tế trên ' + mobileWidth);
   }
+  await pSolo.setViewportSize({ width: 1100, height: 800 });
+
+  await pSolo.evaluate(() => U.denMan('nhatky'));
+  await pSolo.selectOption('#mau-nhan', 'lam');
+  await pSolo.check('#chu-lon');
+  await pSolo.reload({ waitUntil: 'domcontentloaded' });
+  await pSolo.click('#kd-tieptuc');
+  ktra(await pSolo.evaluate(() => document.documentElement.matches('[data-mau="lam"].chu-lon') &&
+    getComputedStyle(document.body).fontSize === '18px'), 'Solo giữ màu và chữ lớn sau tải lại');
+  await pSolo.evaluate(() => U.denMan('taichinh'));
+  await pSolo.click('[data-act="tab-tc"][data-tab="sieuthi"]');
+  await pSolo.fill('#mua-npc-metal', '5');
+  await pSolo.click('[data-act="mua-don"][data-id="npc-metal"]');
+  await pSolo.click('#gia-khop > summary');
+  await pSolo.setViewportSize({ width: 320, height: 800 });
+  ktra(await pSolo.locator('.bieu-gia svg').evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1 &&
+    el.querySelector('title').textContent.includes('1 GL · 5 đơn vị')), 'Giá NPC với chữ lớn ở 320px');
   await pSolo.setViewportSize({ width: 1100, height: 800 });
 
   /* Xoá thật phải vô hiệu state trước khi reload; nếu không beforeunload sẽ

@@ -39,6 +39,21 @@ G.giaGoc = function (res) {
 
 G.donChoCua = function (st) { return st.choDon || (st.choDon = []); };
 
+G.ghiGiaSolo = function (st, don, so, tong) {
+  if (!G.CHO_SOLO) return;
+  var ngay = G.ngayVN(st.now);
+  var ds = (st.lichSuGia || []).filter(function (row) { return row.ngay >= ngay - 29; });
+  var moc = ds.find(function (row) { return row.ngay === ngay && row.res === don.res && row.loai === don.loai; });
+  if (!moc) {
+    moc = { ngay: ngay, loai: don.loai, res: don.res, luot: 0, so: 0, triGia: 0 };
+    ds.push(moc);
+  }
+  moc.luot++;
+  moc.so += so;
+  moc.triGia += tong;
+  st.lichSuGia = ds;
+};
+
 /* Đăng bán: TRỪ tài nguyên ngay lúc đặt lệnh — hàng bị khoá trong đơn tới khi
  * mua hết hoặc huỷ. Siêu thị ép đúng giá gốc; Tự Do nhận giá nguyên dương bất kỳ. */
 G.dangBan = function (st, pi, loai, res, so, gia) {
@@ -103,6 +118,7 @@ G.muaDon = function (st, pi, don, so) {
   if (st.galana < tongGL) return 'Cần ' + G.so(tongGL) + ' Galana.';
   st.galana -= tongGL;
   G.ghiSo(st, 'mua', -tongGL);
+  G.ghiGiaSolo(st, don, so, tongGL);
   /* đơn NPC: trừ thẳng vào kho hàng hồi dần của thị trường */
   if (don.npc && st.npcCho && st.npcCho[don.res]) {
     st.npcCho[don.res].con = Math.max(0, st.npcCho[don.res].con - so);
@@ -213,6 +229,7 @@ G.tickCho = function (st, t) {
     if (don.loai === 'sieuthi') G.ghiThueDauTu(st, tong - nhan);
     st.galana += nhan;
     G.ghiSo(st, 'ban', nhan);
+    G.ghiGiaSolo(st, don, mua, tong);
     don.soConLai -= mua;
     don.daBan = (don.daBan || 0) + mua;
     don.thuNhap = (don.thuNhap || 0) + nhan;

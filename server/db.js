@@ -176,7 +176,51 @@ var SCHEMA_NANG_CAP = [
      gia INTEGER NOT NULL,
      khi INTEGER NOT NULL
    )`,
-  "CREATE INDEX IF NOT EXISTS cho_loai_khi ON cho(loai,khi)"
+  "CREATE INDEX IF NOT EXISTS cho_loai_khi ON cho(loai,khi)",
+  `CREATE TABLE IF NOT EXISTS gia_ngay (
+     ngay INTEGER NOT NULL, loai TEXT NOT NULL, res TEXT NOT NULL,
+     luot INTEGER NOT NULL, so INTEGER NOT NULL, triGia INTEGER NOT NULL,
+     PRIMARY KEY (ngay, loai, res)
+   )`,
+  'CREATE INDEX IF NOT EXISTS dq_lm_diem ON dq(lm,diem)',
+  `CREATE TABLE IF NOT EXISTS lm_quy (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     lm TEXT NOT NULL UNIQUE REFERENCES lm(ten) ON DELETE CASCADE,
+     soDu INTEGER NOT NULL DEFAULT 0 CHECK(soDu BETWEEN 0 AND 9007199254740991),
+     phien INTEGER NOT NULL DEFAULT 0,
+     ngay INTEGER, diemDau INTEGER, slDau INTEGER
+   )`,
+  `CREATE TABLE IF NOT EXISTS lm_so (
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     phien INTEGER NOT NULL, khi INTEGER NOT NULL, tk INTEGER NOT NULL,
+     ten TEXT NOT NULL, nhan TEXT, so INTEGER NOT NULL CHECK(so <> 0),
+     PRIMARY KEY (quy,phien)
+   )`,
+  'CREATE INDEX IF NOT EXISTS lm_so_tuan ON lm_so(quy,khi) WHERE so>0',
+  `CREATE TABLE IF NOT EXISTS hop_dong (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     ban INTEGER NOT NULL REFERENCES tk(id) ON DELETE CASCADE,
+     mua INTEGER NOT NULL REFERENCES tk(id) ON DELETE CASCADE,
+     kho TEXT NOT NULL, res TEXT NOT NULL, so INTEGER NOT NULL, gia INTEGER NOT NULL,
+     han INTEGER NOT NULL, CHECK(ban<>mua), UNIQUE(ban,mua,kho,res,so,gia)
+   )`,
+  'CREATE INDEX IF NOT EXISTS hop_dong_mua ON hop_dong(mua,han)',
+  'CREATE INDEX IF NOT EXISTS hop_dong_han ON hop_dong(han)',
+  `CREATE TABLE IF NOT EXISTS lm_uoc (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     gui INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     nhan INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     ky INTEGER, han INTEGER NOT NULL, CHECK(gui<>nhan)
+   )`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS lm_cap ON lm_uoc(MIN(gui,nhan),MAX(gui,nhan))',
+  `CREATE TABLE IF NOT EXISTS lm_nhat_ky (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     khi INTEGER NOT NULL, noi TEXT NOT NULL
+   )`,
+  'CREATE INDEX IF NOT EXISTS lm_nk_quy ON lm_nhat_ky(quy,id DESC)',
+  `INSERT INTO lm_quy(lm) SELECT ten FROM lm AS team
+   WHERE NOT EXISTS (SELECT 1 FROM lm_quy AS q WHERE q.lm=team.ten)`
 ];
 function cotCo(db, bang, cot) {
   return db.prepare('PRAGMA table_info(' + bang + ')').all().some(function (c) { return c.name === cot; });
@@ -330,7 +374,48 @@ function Kho(duong, options) {
     plTrongHe: d.prepare('SELECT td,kl,tt FROM pl WHERE td LIKE ? AND (kl>0 OR tt>0)'),
 
     lmDS: d.prepare(`SELECT lm.*, (SELECT COUNT(*) FROM dq WHERE dq.lm=lm.ten) sl,
-                     (SELECT COALESCE(SUM(diem),0) FROM dq WHERE dq.lm=lm.ten) diem FROM lm ORDER BY diem DESC`),
+                     (SELECT COALESCE(SUM(diem),0) FROM dq WHERE dq.lm=lm.ten) diem,
+                     q.id maLM, q.ngay, q.diemDau, q.slDau FROM lm LEFT JOIN lm_quy q ON q.lm=lm.ten
+                     ORDER BY diem DESC,lm.ten`),
+    quyTao: d.prepare('INSERT INTO lm_quy(lm) VALUES(?)'),
+    hdMoi: d.prepare(`INSERT INTO hop_dong(ban,mua,kho,res,so,gia,han) VALUES(?,?,?,?,?,?,?)
+                      ON CONFLICT DO NOTHING`),
+    hdCho: d.prepare(`SELECT hd.*,a.hienthi tenBan,b.hienthi tenMua FROM hop_dong hd
+                      JOIN tk a ON a.id=hd.ban JOIN tk b ON b.id=hd.mua
+                      WHERE (hd.ban=? OR hd.mua=?) AND hd.han>? ORDER BY hd.id DESC`),
+    hdTim: d.prepare('SELECT * FROM hop_dong WHERE id=? AND han>?'),
+    hdDem: d.prepare('SELECT COUNT(*) sl FROM hop_dong WHERE ban=? OR mua=?'),
+    hdDon: d.prepare('DELETE FROM hop_dong WHERE han<=?'),
+    hdKetThuc: d.prepare('DELETE FROM hop_dong WHERE id=?'),
+    uocMoi: d.prepare('INSERT INTO lm_uoc(gui,nhan,han) VALUES(?,?,?) ON CONFLICT DO NOTHING'),
+    uocTim: d.prepare('SELECT * FROM lm_uoc WHERE id=? AND han>?'),
+    uocDS: d.prepare(`SELECT u.*,a.lm benGui,b.lm benNhan FROM lm_uoc u
+                      JOIN lm_quy a ON a.id=u.gui JOIN lm_quy b ON b.id=u.nhan
+                      WHERE (u.gui=? OR u.nhan=?) AND u.han>? ORDER BY u.id DESC`),
+    uocKy: d.prepare('UPDATE lm_uoc SET ky=?,han=? WHERE id=? AND ky IS NULL'),
+    uocBo: d.prepare('DELETE FROM lm_uoc WHERE id=? AND ky IS NULL'),
+    uocDon: d.prepare('DELETE FROM lm_uoc WHERE han<=?'),
+    uocHieuLuc: d.prepare(`SELECT han FROM lm_uoc WHERE ky<=? AND han>? AND
+      MIN(gui,nhan)=MIN((SELECT id FROM lm_quy WHERE lm=?),(SELECT id FROM lm_quy WHERE lm=?)) AND
+      MAX(gui,nhan)=MAX((SELECT id FROM lm_quy WHERE lm=?),(SELECT id FROM lm_quy WHERE lm=?))`),
+    lmNhatKy: d.prepare('INSERT INTO lm_nhat_ky(quy,khi,noi) SELECT id,?,? FROM lm_quy WHERE lm=?'),
+    lmNhatKyDS: d.prepare('SELECT khi,noi FROM lm_nhat_ky WHERE quy=? ORDER BY id DESC LIMIT 30'),
+    lmThanhTich: d.prepare(`SELECT COUNT(DISTINCT CASE WHEN so>0 THEN tk END) nguoi,
+                            COALESCE(SUM(CASE WHEN so>0 THEN so ELSE 0 END),0) gop,
+                            COALESCE(SUM(CASE WHEN so<0 THEN -so ELSE 0 END),0) hoTro
+                            FROM lm_so WHERE quy=?`),
+    quyGet: d.prepare('SELECT id,lm,soDu,phien FROM lm_quy WHERE lm=?'),
+    quyTheoId: d.prepare('SELECT id,lm FROM lm_quy WHERE id=?'),
+    quyGhi: d.prepare('UPDATE lm_quy SET soDu=soDu+?,phien=phien+1 WHERE id=? AND phien=?'),
+    quyThem: d.prepare('INSERT INTO lm_so(quy,phien,khi,tk,ten,nhan,so) VALUES(?,?,?,?,?,?,?)'),
+    quySo: d.prepare('SELECT khi,ten,nhan,so FROM lm_so WHERE quy=? ORDER BY phien DESC LIMIT 30'),
+    quyTuan: d.prepare(`SELECT COALESCE(SUM(so),0) so, COUNT(DISTINCT tk) nguoi,
+                        COUNT(DISTINCT ((khi+25200)/86400)) ngay FROM lm_so
+                        WHERE quy=? AND so>0 AND khi>=? AND khi<?`),
+    lmDiemCu: d.prepare('SELECT lm,diem FROM dq WHERE tk=?'),
+    lmGhiMoc: d.prepare(`UPDATE lm_quy SET ngay=?, (diemDau,slDau)=(
+                         SELECT COALESCE(SUM(diem),0),COUNT(*) FROM dq WHERE dq.lm=lm_quy.lm)
+                         WHERE lm=? AND (ngay IS NULL OR ngay<?)`),
     lmGet: d.prepare('SELECT * FROM lm WHERE ten=?'),
     lmTheoTag: d.prepare('SELECT * FROM lm WHERE tag=? COLLATE NOCASE'),
     lmCuaChu: d.prepare('SELECT * FROM lm WHERE chu=?'),
@@ -362,6 +447,12 @@ function Kho(duong, options) {
                           WHERE c.loai=? AND c.so>0 ORDER BY c.khi DESC LIMIT 60`),
     choTru: d.prepare('UPDATE cho SET so=so-? WHERE id=?'),
     choXoaId: d.prepare('DELETE FROM cho WHERE id=?'),
+    giaKhop: d.prepare(`INSERT INTO gia_ngay (ngay,loai,res,luot,so,triGia) VALUES(?,?,?,1,?,?)
+                        ON CONFLICT(ngay,loai,res) DO UPDATE SET luot=luot+1,
+                        so=so+excluded.so,triGia=triGia+excluded.triGia`),
+    giaTheoNgay: d.prepare(`SELECT ngay,loai,res,luot,so,triGia FROM gia_ngay
+                            WHERE ngay BETWEEN ? AND ? ORDER BY ngay,loai,res`),
+    giaDonCu: d.prepare('DELETE FROM gia_ngay WHERE ngay < ?'),
     lmXinThem: d.prepare('INSERT INTO lm_xin(lm,tk,khi) VALUES(?,?,?)'),
     lmXinXoa: d.prepare('DELETE FROM lm_xin WHERE lm=? AND tk=?'),
     lmXinXoaCua: d.prepare('DELETE FROM lm_xin WHERE tk=?'),

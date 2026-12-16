@@ -6,6 +6,17 @@
  * ======================================================================= */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:clip}
+html[data-mau="lam"]{--color-accent:var(--color-info);--color-focus-ring:var(--color-info)}
+html.chu-lon{font-size:112.5%}
+.tuy-chinh,.tuy-chinh label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-sm)}
+.tuy-chinh label,.tuy-chinh select{min-height:44px}
+.tuy-chinh input[type=checkbox]{accent-color:var(--color-accent);width:1.25rem;height:1.25rem}
+.tuy-chinh small,.tin-kinh-te small,.bieu-gia small{color:var(--color-muted)}
+.tin-kinh-te{border-inline-start:3px solid var(--color-accent)}
+.muc-tieu>div,.bieu-gia>div{min-width:0;padding-block:var(--space-xs);overflow-wrap:anywhere}
+.muc-tieu progress,.bieu-gia svg{display:block;width:100%;accent-color:var(--color-accent)}
+.bieu-gia svg{background:var(--color-paper);border-bottom:1px solid var(--color-rule)}
+.bieu-gia ol{max-height:14rem;overflow:auto;font-variant-numeric:tabular-nums}
 body{
   color:var(--color-ink-2);
   font:var(--text-base)/1.6 var(--font-body);
@@ -372,6 +383,28 @@ td.c,th.c{text-align:center}
 .huy-hieu li::before{content:'◇';position:absolute;top:var(--space-xs);font-size:1.4rem;color:var(--color-muted)}
 .huy-hieu li.dat::before{content:'◆';color:var(--color-accent)}
 .so-de-quoc small{color:var(--color-muted)}
+.quy-lenh{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center}
+.de-nghi{list-style:none;padding:0;margin:var(--space-sm) 0}
+.de-nghi li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-sm);
+  border-inline-start:3px solid var(--color-info);padding:var(--space-sm);margin-block:var(--space-xs);
+  background:var(--color-paper-3);overflow-wrap:anywhere}
+.de-nghi li>div{min-width:0}
+.de-nghi small{display:block;color:var(--color-ink-2);font-variant-numeric:tabular-nums}
+.de-nghi b{display:block;font:600 var(--text-md)/1.5 var(--font-display)}
+#uoc-ben{max-width:100%;min-width:0;min-height:44px}
+#thanh-tich-lm{overflow-wrap:anywhere}
+.quy-lenh b{margin-right:auto;color:var(--color-accent);font-size:var(--text-xl);overflow-wrap:anywhere}
+.quy-form label,.quy-form select,.quy-form input{display:block;width:100%;min-width:0;margin-top:var(--space-xs)}
+.quy-form input,.quy-form select,.quy-lenh button{min-height:44px}
+.quy-form,.hang-lm{overflow-wrap:anywhere}
+.hang-lm{padding:0;margin:0;list-style:none}
+.hang-lm li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm);
+  border-top:1px solid var(--color-rule);padding:var(--space-sm) 0;align-items:baseline}
+.hang-lm small{display:block;color:var(--color-muted)}
+@media(max-width:480px){
+  .hang-lm li{grid-template-columns:auto minmax(0,1fr);row-gap:var(--space-2xs)}
+  .hang-lm li>.sz:last-child{grid-column:2;text-align:left}
+}
 .giao-dich{max-height:24rem;overflow:auto;font-variant-numeric:tabular-nums}
 .giao-dich li,.do-thi-kho>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2xs);
   border-top:1px solid var(--color-rule);padding:var(--space-xs) 0;overflow-wrap:anywhere}
@@ -432,6 +465,17 @@ td.c,th.c{text-align:center}
 .tq-hang-van-hanh:first-child{padding-top:0}
 .tq-hang-van-hanh:last-child{padding-bottom:0;border-bottom:0}
 .tq-op-actions{display:flex;gap:var(--space-xs);align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.bang-ngay ul{margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr))}
+.bang-ngay li,.diem-danh,.loc-xay{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:var(--space-xs);padding:var(--space-xs);border-bottom:1px solid var(--color-rule)}
+.bang-ngay li>div,.diem-danh>div{flex:1 1 10rem}
+.diem-danh{border-inline-start:3px solid var(--color-accent);background:var(--color-paper-3)}
+.bang-ngay small,.hieu-qua small,#dem-xay{display:block;color:var(--color-muted);font-variant-numeric:tabular-nums}
+.loc-xay label,.loc-xay select{max-width:100%;min-width:0}
+.bang-ngay .nut,.loc-xay select,.tq-op-actions .nut{min-height:44px}
+.tq-hang-van-hanh[hidden]{display:none}
+.hieu-qua>div{min-width:0;overflow-wrap:anywhere}
+.hieu-qua progress{width:100%;height:.6rem;accent-color:var(--color-accent)}
 .tq-theo-doi{display:grid;grid-template-columns:1fr;gap:var(--space-sm);align-content:start}
 .tq-theo-doi-hang{
   display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-sm);padding:var(--space-xs) 0;border-bottom:var(--rule-thin) solid var(--color-rule)

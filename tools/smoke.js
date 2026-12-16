@@ -1,5 +1,7 @@
 /* Kiểm thử nhanh phần lõi (chạy: node tools/smoke.js) — không cần trình duyệt. */
 var G = require('../server/rules.js').G;
+var soSanhKinhTe = require('./kinh-te-90-ngay.js').soSanh;
+var doiChieuKinhTe = require('./kinh-te-90-ngay.js').doiChieu;
 
 var loi = 0, ok = 0;
 function ktra(dk, ten) { if (dk) { ok++; } else { loi++; console.log('  ✗ ' + ten); } }
@@ -8,6 +10,27 @@ function quetNaN(o, duong) {
   if (typeof o === 'number') { if (!isFinite(o)) { console.log('  ✗ NaN/Inf tại ' + duong); loi++; } return; }
   if (o && typeof o === 'object') for (var k in o) quetNaN(o[k], duong + '.' + k);
 }
+
+var baoCaoNam = soSanhKinhTe(false, 365);
+var cauHinhGoc = G.KINH_TE_V1, doiChieuNam = doiChieuKinhTe();
+ktra(doiChieuNam.length === 15 && JSON.stringify(doiChieuNam) === JSON.stringify(doiChieuKinhTe(true)),
+  'Ba trần lãi và hai cách đầu tư tái lập được sau lưu/nạp');
+ktra(cauHinhGoc === G.KINH_TE_V1 && !G.CHO_SOLO && doiChieuNam[4].guiDeu === baoCaoNam[3][4].tong,
+  'Đối chiếu không thay đổi cấu hình hay kết quả gốc');
+ktra(doiChieuNam[4].gui30 > doiChieuNam[9].gui30 && doiChieuNam[9].gui30 > doiChieuNam[14].gui30 &&
+  doiChieuNam[4].xay30 === doiChieuNam[14].xay30, 'Trần lãi chỉ tác động kịch bản có gửi tiền');
+ktra(JSON.stringify(baoCaoNam) === JSON.stringify(soSanhKinhTe(true, 365)),
+  '365 ngày: tua từng ngày và chia nhịp 6 giờ kèm lưu/nạp cho cùng kết quả');
+ktra(baoCaoNam.flat().every(function (moc) {
+  return moc.chuKy === moc.ngay * 4 && moc.no === 0 && Number.isSafeInteger(moc.tong) && moc.vi >= 0;
+}), 'Không hụt nhịp, âm ví hay nợ ở các mốc 30/60/90/180/365 ngày');
+var cuoiKy = baoCaoNam.map(function (ds) { return ds.find(function (moc) { return moc.ngay === 90; }); });
+ktra(baoCaoNam[3][3].ngay === 180 && baoCaoNam[3][3].lai === 1602965 &&
+  baoCaoNam[3][4].ngay === 365 && baoCaoNam[3][4].lai === 68357234, 'Lãi kép sau 180 và 365 ngày');
+ktra(cuoiKy[1].tong - cuoiKy[0].tong === 4395, 'Điểm danh 90 ngày liên tiếp cộng đúng 4.395 GL');
+ktra(cuoiKy[2].lai === 16424 && cuoiKy[3].lai === 164238 && cuoiKy[3].ngayDatQuy === 55,
+  'Lãi tích luỹ và mốc quỹ 100.000 GL theo hai mức tiền gửi');
+ktra(cuoiKy[4].tong - cuoiKy[1].tong === 7830, 'Bán NPC 90 ngày: tiền sau thuế và thưởng khớp lệnh');
 
 /* ---- 0. dispatcher migration v3 -> v4 -> v5 -> v6 ---- */
 var kinhTe = G.moiGame('Thị trường', 'THDC-ECONOMY');
@@ -47,11 +70,20 @@ ktra(choSolo.choDon[0].soConLai === 1000, 'Chưa đến giờ NPC mua');
 G.CHO_SOLO = true;
 G.tick(choSolo, ngayDau + 3600);
 ktra(choSolo.choDon[0].soConLai === 920 && choSolo.choDon[0].thuNhap === 72, 'NPC mua 8% sau một giờ');
+ktra(choSolo.lichSuGia[0].triGia === 80 && choSolo.lichSuGia[0].so === 80, 'Giá bán NPC trước thuế');
 var tungNgay = structuredClone(choSolo);
 var ngayRng = { rng: G.rng(18) };
 for (var ngay = 1; ngay <= 30; ngay++) G.tick(tungNgay, ngayDau + ngay * 86400, ngayRng);
 G.tick(choSolo, ngayDau + 30 * 86400, { rng: G.rng(18) });
 ktra(!choSolo.choDon.length && Math.abs(choSolo.galana - tungNgay.galana) < 0.01, 'Chợ 30 ngày không lệch khi tua');
+ktra(JSON.stringify(choSolo.lichSuGia) === JSON.stringify(tungNgay.lichSuGia), 'Giá khớp NPC không lệch khi tua');
+var muaNPC = G.npcCho(choSolo).find(function (don) { return don.res === 'metal'; });
+ktra(!G.muaDon(choSolo, 0, muaNPC, 5) && !G.muaDon(choSolo, 0, muaNPC, 7) && !!G.muaDon(choSolo, 0, muaNPC, 0),
+  'Khớp hai lần và chặn lượng mua không hợp lệ');
+var giaNPC = choSolo.lichSuGia.at(-1);
+ktra(giaNPC.luot === 2 && giaNPC.so === 12 && giaNPC.triGia === 12 &&
+  choSolo.lichSuGia.every(function (row) { return row.ngay > G.ngayVN(choSolo.now) - 30; }),
+  'Cộng đúng lệnh mua và bỏ ngày cũ ở chợ NPC');
 delete G.CHO_SOLO;
 ktra(choSolo.lichSuKho.length === 29 && choSolo.lichSuKho[28].t - choSolo.lichSuKho[0].t === 604800,
   'Giữ đúng 7 ngày mốc kho khi tua 30 ngày');
@@ -69,14 +101,58 @@ ktra(hangKT.every(function (row, index) {
 }), 'Xếp hạng kinh tế solo giảm dần');
 var cu = G.moiGame('Save V3', 'THDC-MIGRATE-V3');
 var tanThu = G.moiGame('Khởi đầu', 'THDC-START');
+var truocNuaDem = Date.parse('2026-12-14T23:59:59+07:00') / 1000;
+var thuChi = G.moiGame('Sổ thu chi', 'THDC-CASH', null, truocNuaDem);
+G.tick(thuChi, truocNuaDem + 3);
+ktra(thuChi.thuChiNgay.length === 2 && thuChi.thuChiNgay[1].thue > 0 &&
+  Math.abs(thuChi.thuChiNgay[0].thue - 2 * thuChi.thuChiNgay[1].thue) < 1e-9,
+  'Tách thuế theo thời lượng trước và sau nửa đêm Việt Nam');
+var homNay = thuChi.thuChiNgay[0];
+G.HANHDONG.guiNH(thuChi, { so: 100 });
+G.HANHDONG.rutNH(thuChi, { so: 50 });
+ktra(homNay.thu === homNay.thue && homNay.chi === 0, 'Chuyển tiền giữa ví và ngân hàng không tạo thu chi');
+G.truTien(thuChi, thuChi.planets[0], { galana: 35 });
+G.hoanTien(thuChi, thuChi.planets[0], { galana: 20 });
+ktra(homNay.chi === 35 && homNay.thu === homNay.thue + 20, 'Ghi chi phí và hoàn tiền');
+var mocSo = thuChi.now + 3 * 86400;
+G.tick(thuChi, mocSo, { rng: G.rng(42) });
+var bienDong = thuChi.thuChiNgay.reduce(function (tong, dong) { return tong + dong.thu - dong.chi; }, 0);
+ktra(Math.abs(thuChi.galana + thuChi.nganHang.soDu - 3000 - bienDong) < 1e-6,
+  'Thu trừ chi khớp biến động tổng Galana sau nhiều kỳ bảo trì');
+G.tick(thuChi, mocSo + 32 * 86400, { rng: G.rng(42) });
+ktra(thuChi.thuChiNgay.length === 30 && thuChi.thuChiNgay[29].ngay === G.ngayVN(thuChi.now) - 29,
+  'Báo cáo thu chi giữ 30 ngày, độc lập sổ giao dịch 60 dòng');
+var diemNgay = G.moiGame('Ngày mới', 'DAILY', null, truocNuaDem);
+var viDauNgay = diemNgay.galana;
+ktra(!G.HANHDONG.diemDanh(diemNgay) && diemNgay.galana === viDauNgay + 20, 'Điểm danh lần đầu');
+diemNgay = JSON.parse(JSON.stringify(diemNgay));
+ktra(!!G.HANHDONG.diemDanh(diemNgay) && diemNgay.galana === viDauNgay + 20, 'Không điểm danh lại khi nạp');
+ktra(!!G.HANHDONG.nhanNgay(diemNgay, { id: 'gui', thuong: 2000 }), 'Chưa đủ tiến độ không được nhận');
+G.HANHDONG.guiNH(diemNgay, { so: 40 });
+G.HANHDONG.guiNH(diemNgay, { so: 60 });
+ktra(!G.HANHDONG.nhanNgay(diemNgay, { id: 'gui' }) && !!G.HANHDONG.nhanNgay(diemNgay, { id: 'gui' }) &&
+  diemNgay.galana === viDauNgay - 65, 'Cộng dồn tiền gửi, thưởng một lần');
+diemNgay.now++;
+ktra(!G.HANHDONG.diemDanh(diemNgay) && diemNgay.diemDanh.chuoi === 2 && diemNgay.galana === viDauNgay - 40,
+  'Sang ngày theo múi giờ Việt Nam');
+ktra(!G.soNgay(diemNgay).tienDo.gui && !!G.HANHDONG.nhanNgay(diemNgay, { id: 'gui' }), 'Không chuyển tiến độ qua ngày');
+for (var mocNgay = 3; mocNgay <= 9; mocNgay++) {
+  diemNgay.now += 86400;
+  G.HANHDONG.diemDanh(diemNgay);
+}
+ktra(diemNgay.diemDanh.chuoi === 9 && diemNgay.soGiaoDich[0].vi === 50, 'Thưởng điểm danh tối đa 50');
+diemNgay.now += 172800;
+ktra(!G.HANHDONG.diemDanh(diemNgay) && diemNgay.diemDanh.chuoi === 1, 'Bỏ một ngày bắt đầu lại chuỗi');
 var soPT = G.moiGame('Nhật ký', 'THDC-HISTORY');
 var mePT = soPT.planets[0], conPT = G.htMoi(soPT, G.toaDo(1, 2, 3), 'Thuộc địa', false);
 soPT.planets.push(conPT);
 G.xepXay(soPT, conPT, 'metalMine', 1);
 G.huyXay(soPT, conPT, 0);
+ktra(!G.soNgay(soPT).tienDo.xay, 'Huỷ lô không hoàn thành nhiệm vụ');
 ktra(conPT.nhatKyPT[0].noiDung.includes('Huỷ xây') && mePT.nhatKyPT.length === 1, 'Tách nhật ký từng hành tinh');
 G.xepXay(soPT, conPT, 'metalMine', 1);
 G.tick(soPT, conPT.qB[0].xong);
+ktra(!G.HANHDONG.nhanNgay(soPT, { id: 'xay' }), 'Lô xây hoàn tất ở thuộc địa tính cho cả đế quốc');
 ktra(conPT.nhatKyPT[0].noiDung.includes('Hoàn thành'), 'Ghi nhận hoàn tất xây dựng');
 for (var soLan = 0; soLan < 41; soLan++) G.HANHDONG.doiTenHT(soPT, { pi: 1, ten: 'Cảng ' + soLan });
 ktra(conPT.nhatKyPT.length === 40 && conPT.nhatKyPT[0].noiDung.includes('Cảng 40'), 'Giới hạn 40 sự kiện mới nhất');

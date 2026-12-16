@@ -3257,6 +3257,19 @@ test('retry and expired-running recovery use the incremented attempt exactly onc
   } finally { x.dong(); }
 });
 
+test('Wake timer bounds distant events to the Node timer range', function () {
+  var writer = Object.create(require('../server/scheduler/writer.js').SchedulerWriter.prototype);
+  writer.ready = writer.dbOpen = true;
+  writer.clock = { nowMs: () => 1000 };
+  writer.store = { nextEligibleAtMs: () => 90000000000, globalWatermarkS: () => 1 };
+  writer.timers = { setTimeout: (fn, delay) => delay, clearTimeout: () => {} };
+  writer.armWakeTimer();
+  assert.equal(writer.wakeTimer, 2147483647);
+  writer.store.nextEligibleAtMs = () => 1500;
+  writer.armWakeTimer();
+  assert.equal(writer.wakeTimer, 500);
+});
+
 test('nextEligibleAtMs and statusSnapshot expose only aggregate scheduling data', function () {
   var now = 10_000, x = taoStoreTam({ nowMs: function () { return now; } });
   try {
@@ -4474,6 +4487,8 @@ function task3LocalBrowserFixture() {
     U: {
       toast: function () {},
       esc: String,
+      napGiaoDien: function () {},
+      apGiaoDien: function () {},
       ve: function () {},
       live: function () {},
       hop: function () {},

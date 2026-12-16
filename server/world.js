@@ -7,6 +7,7 @@
  *   - NPC và bãi phế liệu là TÀI SẢN CHUNG của server (bảng npc / pl)      */
 'use strict';
 var G = require('./rules.js').G;
+var dinhChien = require('./hop-tac.js').dinhChien;
 var taoClock = require('./clock.js').taoClock;
 var schedulerEvents = require('./scheduler/events.js');
 
@@ -380,6 +381,7 @@ TheGioi.prototype.taoPhieu = function (tk, loai, doiTuong) {
     var dDich = kho.q.dqGet.get(doiTuong);
     if (!dDich) return { loi: 'Mục tiêu không tồn tại.' };
     if (dDich.lm === lmTen) return { loi: 'Không thể tuyên chiến với cùng liên minh.' };
+    if (dinhChien(kho, lmTen, dDich.lm, this.mocHoacGio())) return { loi: 'Hai bên đang đình chiến.' };
     if (kho.q.chienGetLM.get(lmTen, doiTuong)) return { loi: 'Đã có lệnh chiến tranh với chỉ huy này.' };
   } else if (loai !== 'bachu') {
     if (loai === 'duyet') {
@@ -469,6 +471,7 @@ TheGioi.prototype.thucThiPhieu = function (p) {
         /* bầu xong mở kỳ mới: khoá phiếu bầu chủ tiếp theo trong 14 ngày */
         this.kho.q.lmDatBacCu.run(Math.floor(Date.now() / 1000) + KY_BAU_CHU, p.lm);
         var tkMoi = this.kho.q.tkTheoId.get(dt);
+        this.kho.q.lmNhatKy.run(this.mocHoacGio(), 'Bầu chủ mới: ' + tkMoi.hienthi + '.', p.lm);
         this.kho.q.btThem.run(Math.floor(Date.now() / 1000), 'lm',
           'Bầu cử ' + p.lm + ': chủ mới là ' + (tkMoi ? tkMoi.hienthi : '?') + '.');
       }
@@ -506,10 +509,11 @@ TheGioi.prototype.lmDuoiVoiQuyen = function (lmTen, thanhVien) {
   return null;
 };
 TheGioi.prototype.tuyenChienLMVoiQuyen = function (lmTen, tkD) {
-  var kho = this.kho, now = Math.floor(Date.now() / 1000);
+  var kho = this.kho, now = this.mocHoacGio();
   var d = kho.q.dqGet.get(tkD), tenD = kho.q.tkTheoId.get(tkD);
   if (!d || !tenD) return 'Chỉ huy mục tiêu không còn trong vũ trụ.';
   if (d.lm === lmTen) return 'Không thể tuyên chiến với cùng liên minh.';
+  if (dinhChien(kho, lmTen, d.lm, now)) return 'Hai bên đang đình chiến.';
   if (kho.q.chienGetLM.get(lmTen, tkD)) return 'Liên minh đã tuyên chiến với chỉ huy này.';
   kho.q.chienThemLM.run(lmTen, tkD, now);
   kho.q.btThem.run(now, 'chien', lmTen + ' tuyên chiến với ' + tenD.hienthi +
@@ -535,7 +539,8 @@ TheGioi.prototype.phieuCua = function (lmTen) {
 
 /* Mốc giờ dùng chung cho luồng chợ: horizon ngoài cùng nếu có, không thì bây giờ. */
 TheGioi.prototype.mocHoacGio = function () {
-  return this.mocTick.length ? this.mocTick[this.mocTick.length - 1] : Math.floor(Date.now() / 1000);
+  if (this.mocTick.length) return this.mocTick[this.mocTick.length - 1];
+  return this._schedulerMutation ? Math.floor(this._schedulerMutation.effectiveNowMs / 1000) : this.gameNow();
 };
 
 /* Người chơi đăng bán: luật kiểm tra trên state thật rồi mirror xuống bảng `cho`. */
@@ -624,7 +629,12 @@ TheGioi.prototype.choMua = function (tkA, choId, so, pi = 0) {
       pa.giaoHang.push({ res: donBan.res, so: so, xongAt: a.st.now + G.KINH_TE_V1.giaoHangGiay });
     }
     var self2 = this;
-    this.choChay(function () { self2.kho.q.choTru.run(so, choId); });
+    this.choChay(function () {
+      var ngay = G.ngayVN(gio);
+      self2.kho.q.choTru.run(so, choId);
+      self2.kho.q.giaKhop.run(ngay, hang.loai, donBan.res, so, tongGL);
+      self2.kho.q.giaDonCu.run(ngay - 29);
+    });
     if (donBan.soConLai <= 0) {
       /* đơn cạn: xoá khỏi bảng chung VÀ khỏi projection state người bán */
       this.choChay(function () { self2.kho.q.choXoaId.run(choId); });
@@ -694,6 +704,8 @@ TheGioi.prototype.quyenDanh = function (tkA, tkD, now) {
   if (tkA === tkD) return { duoc: false, trang: 'cuaminh', loi: 'Không thể tấn công chính mình.' };
   if (a.lm && d.lm && a.lm === d.lm)
     return { duoc: false, trang: 'dongminh', loi: 'Không thể tấn công thành viên cùng liên minh.' };
+  var uoc = dinhChien(this.kho, a.lm, d.lm, now);
+  if (uoc) return { duoc: false, trang: 'dinhchien', hieuLuc: uoc.han, loi: 'Hai bên đang đình chiến.' };
   var c = a.lm ? this.kho.q.chienGetLM.get(a.lm, tkD) : this.kho.q.chienGetTK.get(tkA, tkD);
   if (!c) return { duoc: false, trang: 'chua', loi: 'Chưa có lệnh tuyên chiến với chỉ huy này.' };
   var hieuLuc = c.khi + CHIEN_CHO;
@@ -826,6 +838,12 @@ TheGioi.prototype._ghiChiMucHam = function (tk, st) {
   }
 };
 
+function ghiMocLM(kho, ten, now) {
+  if (!ten) return;
+  var ngay = G.ngayVN(now);
+  kho.q.lmGhiMoc.run(ngay, ten, ngay);
+}
+
 /* Được gọi bên trong đúng một SQLite transaction. Các phase cố ý tách rời:
    dq -> xoá projection cũ -> toàn bộ ht -> toàn bộ hạm. */
 TheGioi.prototype._ghiNhieu = function (ds, now, schedulerLuu) {
@@ -834,6 +852,16 @@ TheGioi.prototype._ghiNhieu = function (ds, now, schedulerLuu) {
   var revisions = new Map();
   ds.sort(function (a, b) { return a.tk - b.tk; });
   var p = ds.map(function (x) { return self._chuanBiLuu(x.tk, x.st, now); });
+  p.forEach(function (x) {
+    var cu = kho.q.lmDiemCu.get(x.tk);
+    if (cu && cu.lm === x.lm && cu.diem === x.diem) return;
+    if (cu && cu.lm !== x.lm) {
+      if (cu.lm) kho.q.lmNhatKy.run(now, x.st.ten + ' rời liên minh.', cu.lm);
+      if (x.lm) kho.q.lmNhatKy.run(now, x.st.ten + ' gia nhập liên minh.', x.lm);
+    }
+    if (cu) ghiMocLM(kho, cu.lm, now);
+    if (!cu || cu.lm !== x.lm) ghiMocLM(kho, x.lm, now);
+  });
   p.forEach(function (x) {
     var item = schedulerLuu && schedulerLuu.get(x.tk), row;
     if (item) {
@@ -1119,7 +1147,10 @@ TheGioi.prototype.hanhDong = function (tk, ten, dl) {
   var loaded = this.nap(Number(tk));
   if (!loaded) return {loi: 'Đế quốc không tồn tại.', st: null};
   var state = loaded.st;
-  var loi = G.HANHDONG[ten](state, dl || {}) || null;
+  this.chuStack.push(Number(tk));
+  var loi;
+  try { loi = G.HANHDONG[ten](state, dl || {}) || null; }
+  finally { this.chuStack.pop(); }
   this.luu(Number(tk), state, mutation ? {mutation: mutation} : undefined);
   return {loi: loi, st: state};
 };
@@ -1517,6 +1548,15 @@ function moTaRes(o) {
 
 /* ------------------------------------------------------------- bảng xếp hạng */
 TheGioi.prototype.xepHangCho = function (st, loai) {
+  if (loai === 'lm') {
+    var ngay = G.ngayVN(this.gameNow());
+    return this.kho.q.lmDS.all().slice(0, 200).map(function (row, index) {
+      return { hang: index + 1, ten: row.ten, sl: row.sl, diem: row.diem,
+        ta: !!(st && st.lm && st.lm.ten === row.ten),
+        tangDiem: row.ngay === ngay ? row.diem - row.diemDau : 0,
+        tangTV: row.ngay === ngay ? row.sl - row.slDau : 0 };
+    });
+  }
   var cot = { tong: 'diem', kt: 'diemKT', ct: 'diemCT', nc: 'diemNC', ham: 'diemHam', thu: 'diemThu' };
   var c = cot[loai] || 'diem';
   var ds = this.kho.q.dqXepHang.all(loai || 'tong', 200);
@@ -1773,6 +1813,9 @@ TheGioi.prototype.xoaTaiKhoan = function (tk, tenHienThi, options) {
             (chuMoi ? chuMoi.hienthi : 'Một thành viên') + ' tiếp quản ' + lmChu.ten + ' sau khi chủ cũ rời vũ trụ.');
         } else lmGiaiTan = lmChu.ten;
       }
+      ghiMocLM(self.kho, stateRow && stateRow.lm, Math.floor(mutation.effectiveNowMs / 1000));
+      if (stateRow?.lm) self.kho.q.lmNhatKy.run(Math.floor(mutation.effectiveNowMs / 1000),
+        tenHienThi + ' rời vũ trụ.', stateRow.lm);
       self.kho.q.phienXoaCua.run(tk);
       self.kho.q.tkXoa.run(tk);
       if (lmGiaiTan) self.kho.q.chatLMXoa.run(lmGiaiTan);
@@ -1814,6 +1857,7 @@ TheGioi.prototype.xoaTaiKhoan = function (tk, tenHienThi, options) {
     }
     /* ht / hamdang / dq / phien có ON DELETE CASCADE nên xoá theo;
        bảng tran giữ lại lịch sử để đối thủ vẫn tra được trận cũ. */
+    ghiMocLM(kho, kho.q.lmDiemCu.get(tk)?.lm, now);
     kho.q.phienXoaCua.run(tk);
     kho.q.tkXoa.run(tk);
     if (lmGiaiTan) kho.q.chatLMXoa.run(lmGiaiTan);
@@ -1852,6 +1896,7 @@ TheGioi.prototype.tuyenChien = function (tkA, tkD) {
   if (a.lm && d.lm && a.lm === d.lm) return 'Không thể tuyên chiến với thành viên cùng liên minh.';
 
   var now = mutation ? Math.floor(mutation.effectiveNowMs / 1000) : this.gameNow(), ben;
+  if (dinhChien(kho, a.lm, d.lm, now)) return 'Hai bên đang đình chiến.';
   if (a.lm) {
     var lm = kho.q.lmGet.get(a.lm);
     /* [v7] chính thể có phiếu: lệnh chiến tranh phải qua phiếu đạt trước */
@@ -1900,15 +1945,16 @@ TheGioi.prototype.chienCua = function (tk) {
   var di = ra.map(function (r) {
     var q = self.quyenDanh(tk, r.tkD, now);
     return { id: r.id, tkD: r.tkD, tenD: r.tenD, lmD: r.lmD || '', khi: r.khi,
-      hieuLuc: r.khi + CHIEN_CHO, trang: q.trang, duoc: q.duoc };
+      hieuLuc: q.hieuLuc || r.khi + CHIEN_CHO, trang: q.trang, duoc: q.duoc };
   });
   var den = this.kho.q.chienToi.all(tk).map(function (r) {
     var cungLM = !!(dq && dq.lm && (r.lmA === dq.lm || r.lmTkA === dq.lm));
     var caNhanDaVaoLM = !!(r.tkA && r.lmTkA);
-    var trang = cungLM ? 'dongminh' : (caNhanDaVaoLM ? 'dinhchi' :
+    var uoc = dinhChien(self.kho, r.lmA, dq?.lm, now);
+    var trang = uoc ? 'dinhchien' : cungLM ? 'dongminh' : (caNhanDaVaoLM ? 'dinhchi' :
       (now >= r.khi + CHIEN_CHO ? 'hieuluc' : 'cho'));
     return { id: r.id, ben: r.lmA || r.tenA || 'Một chỉ huy', khi: r.khi,
-      hieuLuc: r.khi + CHIEN_CHO, trang: trang, duoc: trang === 'hieuluc' };
+      hieuLuc: uoc ? uoc.han : r.khi + CHIEN_CHO, trang: trang, duoc: trang === 'hieuluc' };
   });
   return { di: di, den: den, cho: CHIEN_CHO };
 };
@@ -1953,10 +1999,58 @@ TheGioi.prototype.chuyenGalana = function (tkA, tkD, so) {
 };
 
 /* --------------------------------------------------------------- liên minh */
+TheGioi.prototype.quyLM = function (tk) {
+  var ten = this.kho.q.lmDiemCu.get(tk)?.lm;
+  var quy = ten && this.kho.q.quyGet.get(ten);
+  if (!quy) return null;
+  var ngay = G.ngayVN(this.mocHoacGio());
+  var thuHai = (ngay - (ngay + 3) % 7) * 86400 - 25200;
+  quy.tuan = this.kho.q.quyTuan.get(quy.id, thuHai, thuHai + 604800);
+  quy.tuan.hetHan = thuHai + 604800;
+  quy.so = this.kho.q.quySo.all(quy.id);
+  return quy;
+};
+
+TheGioi.prototype.giaoDichQuy = function (tk, dl) {
+  var mutation = this._schedulerActive(this._schedulerMutation);
+  if (!dl || !Number.isSafeInteger(dl.so) || dl.so < 1 || dl.so > 1000000000000)
+    return 'Nhập số Galana nguyên từ 1 đến 1.000.000.000.000.';
+  var chi = dl.loai === 'chi';
+  if (!chi && dl.loai !== 'gop') return 'Loại giao dịch không hợp lệ.';
+  var kho = this.kho, ten = kho.q.lmDiemCu.get(tk)?.lm;
+  var quy = ten && kho.q.quyGet.get(ten);
+  if (!quy) return 'Cần gia nhập liên minh trước.';
+  if (quy.id !== dl.quy || quy.phien !== dl.phien) return 'Quỹ đã thay đổi. Xem lại số dư và thử lại.';
+  var chuVi = chi ? dl.nhan : tk;
+  var now = Math.floor(mutation.effectiveNowMs / 1000);
+  if (chi) {
+    if (kho.q.lmGet.get(ten).chu !== tk) return 'Chỉ chủ liên minh được chi quỹ.';
+    if (!Number.isSafeInteger(chuVi) || chuVi === tk || kho.q.lmDiemCu.get(chuVi)?.lm !== ten)
+      return 'Chọn một thành viên khác trong liên minh.';
+    if (quy.soDu < dl.so) return 'Quỹ không đủ Galana.';
+    this.tick(chuVi, now);
+  }
+  var st = this.layStateNoiBo(chuVi);
+  if (!st || st.lm?.ten !== ten) return 'Thành viên đã thay đổi.';
+  if (!chi && st.galana < dl.so) return 'Ví không đủ Galana.';
+  var so = chi ? -dl.so : dl.so;
+  if (!Number.isSafeInteger(quy.soDu + so) || !Number.isSafeInteger(Math.floor(st.galana - so)))
+    return 'Giao dịch vượt giới hạn số dư.';
+  var nguoi = kho.q.tkTheoId.get(tk).hienthi;
+  if (kho.q.quyGhi.run(so, quy.id, quy.phien).changes !== 1) throw new Error('QUY_CONFLICT');
+  kho.q.quyThem.run(quy.id, quy.phien + 1, now, tk, nguoi, chi ? st.ten : null, so);
+  kho.q.lmNhatKy.run(now, nguoi + (chi ? ' hỗ trợ ' + st.ten + ' ' : ' góp quỹ ') + G.so(dl.so) + ' GL.', ten);
+  st.galana -= so;
+  G.ghiSo(st, chi ? 'nhanQuy' : 'gopQuy', -so, 0, now);
+  if (chi) G.tin(st, 'lm', 'Hỗ trợ từ quỹ liên minh', nguoi + ' đã cấp ' + G.so(dl.so) + ' GL từ ' + ten + '.');
+  this.luu(chuVi, st, { mutation: mutation });
+  return null;
+};
+
 TheGioi.prototype.lmDS = function () {
   return this.kho.q.lmDS.all().map(function (r) {
     return { ten: r.ten, tag: r.tag, sl: r.sl, diem: r.diem, chu: r.chu, mota: r.mota || '',
-      chinhThe: r.chinhThe || 'docTai' };
+      maLM: r.maLM, chinhThe: r.chinhThe || 'docTai' };
   });
 };
 TheGioi.prototype.lmTao = function (tk, ten, tag, chinhThe) {
@@ -1984,6 +2078,8 @@ TheGioi.prototype.lmTao = function (tk, ten, tag, chinhThe) {
   }
   var now = this.gameNow(), kho = this.kho;
   kho.q.lmThem.run(day, tag, tk, now, null);
+  kho.q.quyTao.run(day);
+  kho.q.lmNhatKy.run(now, 'Thành lập ' + day + '.', day);
   /* [v7] cột chinhThe có thể không tồn tại trên DB schema mới của scheduler */
   var cotChinhThe = kho.db.prepare('PRAGMA table_info(lm)').all().some(function (c) { return c.name === 'chinhThe'; });
   if (cotChinhThe) kho.q.lmDoiChinhThe.run(chinhThe, day);
@@ -2082,23 +2178,31 @@ TheGioi.prototype.lmChuyenChu = function (chu, thanhVien) {
   if (!dq || dq.lm !== lm.ten) return 'Chỉ chuyển quyền cho thành viên cùng liên minh.';
   var tk = this.kho.q.tkTheoId.get(thanhVien);
   this.kho.q.lmDoiChu.run(thanhVien, lm.ten);
+  this.kho.q.lmNhatKy.run(this.mocHoacGio(), 'Chuyển quyền chủ cho ' + tk.hienthi + '.', lm.ten);
   this.kho.q.btThem.run(this.gameNow(), 'lm',
     (tk ? tk.hienthi : 'Một thành viên') + ' trở thành chủ mới của ' + lm.ten + '.');
   return null;
 };
 
-TheGioi.prototype.lmRa = function (tk) {
+TheGioi.prototype.lmRa = function (tk, dl) {
   var dq = this.kho.q.dqGet.get(tk);
   var lm = dq && dq.lm ? this.kho.q.lmGet.get(dq.lm) : null;
   if (lm && lm.chu === tk && this.kho.q.dqTheoLM.all(lm.ten).length > 1) {
     var d = this.nap(tk);
     return { loi: 'Chủ liên minh phải chuyển quyền trước khi rời.', st: d ? d.st : null };
   }
+  var cuoi = lm && !this.kho.q.lmKeNhi.get(lm.ten, tk);
+  var quy = cuoi && this.kho.q.quyGet.get(lm.ten);
+  if (quy && quy.soDu > 0 && (dl?.quy !== quy.id || dl?.phien !== quy.phien)) {
+    return { loi: 'Xem lại quỹ trước khi giải tán liên minh.', st: this.layStateNoiBo(tk) };
+  }
   var kq = this.hanhDong(tk, 'lmra', {});
   if (kq.st && !kq.loi) {
     this.kho.q.lmXinXoaCua.run(tk);
-    if (lm && this.kho.q.dqTheoLM.all(lm.ten).length === 0) this.kho.q.chatLMXoa.run(lm.ten);
-    this.kho.q.lmDonRong.run();
+    if (cuoi) {
+      this.kho.q.chatLMXoa.run(lm.ten);
+      this.kho.q.lmXoa.run(lm.ten);
+    }
     if (lm) {
       var nguoi = this.kho.q.tkTheoId.get(tk);
       this.kho.q.btThem.run(this.gameNow(), 'lm',
@@ -2257,6 +2361,7 @@ function reducerCanonicalAttackAllowed(world, sourceAccountId, sourceState,
   if (sourceAccountId === targetAccountId ||
       reducerCanonicalAllies(sourceState, targetState)) return false;
   var sourceAlliance = reducerAllianceName(sourceState);
+  if (dinhChien(world.kho, sourceAlliance, reducerAllianceName(targetState), effectiveAtS)) return false;
   var war = sourceAlliance ? world.kho.q.chienGetLM.get(sourceAlliance, targetAccountId) :
     world.kho.q.chienGetTK.get(sourceAccountId, targetAccountId);
   return !!war && effectiveAtS >= Number(war.khi) + CHIEN_CHO;
@@ -2740,7 +2845,7 @@ var RULES_HOOK_METHODS = Object.freeze([
   'dongBoChiMuc', 'hamDangToi', 'hamGiuTai', 'hanhDong',
   'danhNguoi', 'doThamNguoi', 'tangNguoi', 'xepHangCho', 'xemHe',
   'oTrong', 'timNha', 'taoDeQuoc', 'tenLuaNguoi', 'xoaTaiKhoan',
-  'guiThu', 'tuyenChien', 'chienCua', 'chuyenGalana', 'lmDS', 'lmTao',
+  'guiThu', 'tuyenChien', 'chienCua', 'chuyenGalana', 'lmDS', 'lmTao', 'quyLM', 'giaoDichQuy',
   'lmThanhVien', 'lmXin', 'lmDuyet', 'lmDuoi', 'lmChuyenChu', 'lmRa',
   'nhip', 'resolvePvpAt', 'resolveTransportAt', 'resolveSpyAt',
   'resolveHoldAt', 'resolveMissileAt',

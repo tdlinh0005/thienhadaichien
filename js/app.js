@@ -58,7 +58,7 @@ var ACT = {
   },
   'den-viec': function (el) {
     var raw = el.getAttribute('data-pi'), pi = raw === null || raw === '' ? null : Number(raw);
-    U.denViec(el.getAttribute('data-man'), Number.isInteger(pi) && pi >= 0 ? pi : null);
+    U.denViec(el.getAttribute('data-man'), Number.isInteger(pi) && pi >= 0 ? pi : null, el.getAttribute('data-viec'));
     var lo = el.getAttribute('data-lo-tiep');
     var nhap = lo && document.getElementById('ct-sl-' + lo);
     if (nhap) {
@@ -146,6 +146,10 @@ var ACT = {
 
   /* ---------- [v7] tài chính & thị trường ---------- */
   'tab-tc': function (el) { U.tabTC = el.getAttribute('data-tab'); U.ve(); },
+  'diem-danh': function () { lam('diemDanh', {}, 'Đã điểm danh và nhận Galana.'); },
+  'nhan-ngay': function (el) {
+    lam('nhanNgay', { id: el.getAttribute('data-id') }, 'Đã nhận thưởng nhiệm vụ.');
+  },
   'nhan-tan-thu': function () {
     lam('nhanTanThu', { pi: U.pi }, 'Đã nhận ' + G.thuongTanThu + ' Galana.');
   },
@@ -474,7 +478,29 @@ document.addEventListener('input', function (e) {
     if (id === 'f-mission') U.ve();
   }
 });
+U.apGiaoDien = function (mau, lon) {
+  U.mauNhan = mau === 'lam' ? 'lam' : 'cam';
+  U.chuLon = lon === true;
+  document.documentElement.dataset.mau = U.mauNhan;
+  document.documentElement.classList.toggle('chu-lon', U.chuLon);
+};
+U.napGiaoDien = function (taiKhoan) {
+  U.khoaGiaoDien = 'thdc:ui:' + taiKhoan;
+  var tuyChon;
+  try { tuyChon = JSON.parse(localStorage.getItem(U.khoaGiaoDien)); } catch (err) { tuyChon = null; }
+  U.apGiaoDien(tuyChon?.mau, tuyChon?.lon);
+};
+
 document.addEventListener('change', function (e) {
+  if (e.target.id === 'mau-nhan' || e.target.id === 'chu-lon') {
+    U.apGiaoDien(document.getElementById('mau-nhan').value, document.getElementById('chu-lon').checked);
+    var trangThai = document.getElementById('luu-giao-dien');
+    try {
+      localStorage.setItem(U.khoaGiaoDien, JSON.stringify({ mau: U.mauNhan, lon: U.chuLon }));
+      trangThai.textContent = 'Đã lưu trên trình duyệt này.';
+    } catch (err) { trangThai.textContent = 'Không lưu được. Chỉ áp dụng trong phiên này.'; }
+  }
+  if (e.target.id === 'loc-xay') U.locXay();
   if (e.target.id === 'loc-hanh-tinh') U.locHanhTinh();
   if (e.target.id === 'chon-ht') { U.datPi(+e.target.value); U.ve(); }
   if (APP.doiFile) APP.doiFile(e);

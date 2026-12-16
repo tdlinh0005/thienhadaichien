@@ -278,9 +278,9 @@ U.denMan = function (id, options) {
   }
   return true;
 };
-U.denViec = function (man, pi) {
+U.denViec = function (man, pi, viec) {
   var options = { chuDong: true };
-  if (man === 'taichinh') U.tabTC = 'nganhang';
+  if (man === 'taichinh') U.tabTC = viec === 'cho' ? 'sieuthi' : 'nganhang';
   if (Number.isInteger(pi) && pi >= 0) options.pi = pi;
   return U.denMan(man, options);
 };

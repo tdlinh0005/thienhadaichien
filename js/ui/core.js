@@ -155,6 +155,15 @@ U.vectorKhoa = function (o) {
   for (var i = 0; i < keys.length; i++) out.push([keys[i], Number(o[keys[i]]) || 0]);
   return out;
 };
+U.mocXay = function (queue, index) {
+  var moc = U.mocThoiGian(queue[0] && queue[0].xong);
+  if (!moc) return null;
+  for (var slot = 1; slot <= index; slot++) {
+    if (!(queue[slot].tg > 0)) return null;
+    moc += queue[slot].tg;
+  }
+  return moc;
+};
 U.khoaHangDoi = function (loai, q) {
   q = Array.isArray(q) ? q : [];
   return U.bamKhoa(JSON.stringify(q.map(function (m) {
@@ -545,8 +554,13 @@ U.sigTrangThaiUI = function (st) {
   if (!st) return '';
   var alerts = U.tinhViecCanXuLy(st), bt = U.bt(st), ps = st.planets || [];
   var tongQuanLive = U.man === 'tongquan';
+  var xemCho = U.man === 'taichinh' && (U.tabTC === 'sieuthi' || U.tabTC === 'tudo');
   var sig = {
     nav: [U.man, U.workspace, U.pi, APP.mp ? 'mp' : 'solo'],
+    ngay: tongQuanLive && G.ngayVN ? [G.ngayVN(st.now), st.diemDanh, st.soNgay] : null,
+    tietKiem: tongQuanLive ? Math.floor(st.nganHang?.soDu || 0) : null,
+    ngayCho: (U.man === 'taichinh' || U.man === 'bangtin') && G.ngayVN ? G.ngayVN(st.now) : null,
+    donSolo: xemCho && !APP.mp ? st.choDon : null,
     empire: [ps.length, (st.msgs || []).length, (st.fleets || []).length, (st.toi || []).length,
       bt.cycle || 0, bt.missStreak || 0, bt.arrearsGalana > 0, (st.nk || []).length,
       (st.nk && st.nk[0]) ? [st.nk[0].t || 0, st.nk[0].s || ''] : null, st.lm ? st.lm.ten : ''],

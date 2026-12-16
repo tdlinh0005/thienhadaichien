@@ -24,6 +24,24 @@ function chuoi(v, dai) { return String(v === undefined || v === null ? '' : v).s
 G.mocTanThu = ['metalMine', 'solar', 'crystalMine', 'farm'];
 G.thuongTanThu = 300;
 G.HANHDONG = {
+  diemDanh: function (st) {
+    var homNay = G.diemDanhNgay(st);
+    if (homNay.daNhan) return 'Hôm nay đã điểm danh.';
+    st.diemDanh = { ngay: homNay.ngay, chuoi: homNay.chuoi };
+    st.galana += homNay.thuong;
+    G.ghiSo(st, 'diemDanh', homNay.thuong);
+    return null;
+  },
+  nhanNgay: function (st, dl) {
+    var viec = G.nhiemVuNgay.find(function (item) { return item.id === dl.id; });
+    var homNay = G.soNgay(st);
+    if (!viec || !(homNay.tienDo[viec.id] >= viec.dich)) return 'Chưa hoàn thành nhiệm vụ hôm nay.';
+    if (homNay.daNhan[viec.id]) return 'Đã nhận thưởng nhiệm vụ này.';
+    homNay.daNhan[viec.id] = true;
+    st.galana += viec.thuong;
+    G.ghiSo(st, 'nhiemVu', viec.thuong);
+    return null;
+  },
   nhanTanThu: function (st, dl) {
     var planet = ht(st, dl.pi);
     if (st.daNhanTanThu) return 'Đế quốc đã nhận thưởng khởi đầu.';
