@@ -150,6 +150,12 @@ function soHang(page) {
  * ======================================================================== */
 var sv = null, browser = null;
 
+async function guiCongDong(page) {
+  const res = await nhan(page, '#ht-noi [data-act="cd-gui"]', '/api/lmcongdong');
+  if (!res.ok()) throw new Error('Cộng đồng: ' + (await res.json()).loi);
+  await page.waitForSelector('#hop-thoai', { state: 'hidden' });
+}
+
 async function kiemTraKhoLM(chu, ban) {
   const gui = async page => {
     const res = await nhan(page, '#ht-noi [data-act="kho-gui"]', '/api/lmkho');
@@ -256,7 +262,7 @@ async function kiemTraKhoLM(chu, ban) {
   await dongBo(ban, chu);
   for (const width of [320, 375, 414, 768, 960, 1280, 1440]) {
     await chu.setViewportSize({ width, height: 900 });
-    ktra(await chu.locator('#kho-lm,.lm-dieu-hanh').evaluateAll(ds => ds.length === 2 && ds.every(el =>
+    ktra(await chu.locator('#kho-lm,.lm-dieu-hanh,#lm-noi-bo').evaluateAll(ds => ds.length === 3 && ds.every(el =>
       el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1)),
     'Kho và phân quyền vừa màn hình ' + width);
     if (width === 320 || width === 1440)
@@ -646,9 +652,30 @@ async function chay() {
   });
   ktra(tv1 >= 1, 'bảng thành viên hiện chính ta');
   await chup(p1, 'lienminh1');
+  const gioiThieu = 'Tuyển chỉ huy <b>Việt</b> & đồng đội';
+  const noiBo = 'Họp lúc 20:00\n' + 'A'.repeat(160);
+  await p1.click('[data-act="cd-mo"][data-loai="hoSo"]');
+  await p1.fill('#cd-mo-ta', gioiThieu);
+  await p1.selectOption('#cd-tuyen', 'moi');
+  await guiCongDong(p1);
+  await p1.click('[data-act="cd-mo"][data-loai="dang"]');
+  await p1.fill('#cd-noi', noiBo);
+  await p1.evaluate(() => U.ve());
+  ktra(await p1.inputValue('#cd-noi') === noiBo, 'Giữ nội dung thông báo khi đồng bộ');
+  await guiCongDong(p1);
+  await p1.click('#lm-tin [data-loai="ghim"]');
+  await guiCongDong(p1);
+  ktra((await p1.innerText('#lm-tin')).includes('Đã ghim'), 'Chủ ghim tin lên đầu bảng nội bộ');
 
   await vaoMan(p2, 'lienminh', '/api/lm');
   var nutVao = '[data-act="lm-vao"][data-ten="' + TEN_LM + '"]';
+  ktra(await p2.isDisabled(nutVao) && (await p2.innerText('#lm-danh-ba')).includes(gioiThieu) &&
+    !await p2.locator('#lm-noi-bo').count(), 'Hồ sơ chỉ mời không nhận đơn, hiển thị nguyên văn, không lộ tin');
+  await p1.click('[data-act="cd-mo"][data-loai="hoSo"]');
+  await p1.selectOption('#cd-tuyen', 'mo');
+  await guiCongDong(p1);
+  await p2.evaluate(() => APP.hienLai());
+  await p2.waitForSelector('#lm-danh-ba button:enabled');
   ktra(await p2.isVisible(nutVao), 'người 2 thấy liên minh mới trong danh sách kèm nút "Xin vào"');
   await nhan(p2, nutVao, '/api/lmxin');
   var lmCua2TruocDuyet = await p2.evaluate('window.ST.lm ? window.ST.lm.ten : null');
@@ -679,6 +706,10 @@ async function chay() {
 
   /* dữ liệu thành viên cũng được nhịp nền lấy lại từ máy chủ */
   await p2.waitForSelector('#noidung [data-act="chuyen-galana"][data-ten="Quốc Bình"]', { timeout: 15000 });
+  ktra((await p2.innerText('#lm-tin')).includes(noiBo) && await p2.isHidden('[data-act="cd-mo"]'),
+    'Thành viên chỉ đọc tin ghim, không có nút quản trị');
+  await p2.click('#lm-bien-dong summary');
+  ktra((await p2.innerText('#lm-bien-dong')).includes('2 lượt gia nhập'), 'Sổ lịch sử ghi hai lượt vào');
   var tv2 = await p2.locator('#noidung table tr').evaluateAll(function (rs) {
     return rs.filter(function (r) { return r.querySelector('td'); }).map(function (r) { return r.textContent; });
   });
@@ -982,6 +1013,28 @@ async function chay() {
     return window.ST && !window.ST.lm && !document.querySelector('#chat-noi-lienminh');
   }, null, { timeout: 18000 });
   ktra(await p2.isHidden('#chat-noi-lienminh'), 'màn Chat tự bỏ ô liên minh ngay sau khi membership đổi');
+  await vaoMan(p2, 'lienminh', '/api/lm');
+  ktra(!await p2.locator('#lm-noi-bo').count() && !(await chuNoiDung(p2)).includes('Họp lúc 20:00'),
+    'Người bị loại không thấy tin ghim cũ');
+  await p1.click('[data-act="cd-mo"][data-loai="moi"]');
+  await p1.fill('#cd-den', 'Lê Vũ');
+  await guiCongDong(p1);
+  await p2.evaluate(() => APP.hienLai());
+  await p2.waitForSelector('#lm-loi-moi');
+  ktra((await p1.innerText('#lm-da-moi')).includes('Lê Vũ') &&
+    await p2.evaluate(() => ST.nhacHopTac.loiMoi.length === 1), 'Cả hai thấy lời mời đang chờ');
+  await p2.setViewportSize({ width: 320, height: 800 });
+  ktra(await p2.locator('#lm-danh-ba,#lm-loi-moi').evaluateAll(ds => ds.length === 2 && ds.every(el =>
+    el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1)),
+  'Hồ sơ công khai và lời mời vừa 320px');
+  await p2.click('#lm-loi-moi [data-loai="nhan"]');
+  await guiCongDong(p2);
+  await p2.waitForSelector('#lm-noi-bo');
+  ktra((await p2.innerText('#lm-tin')).includes('Đã ghim') && await p2.evaluate(() => !!ST.lm && !MP.lm.xin.length),
+    'Nhận lời vào thẳng liên minh và xem tin ghim');
+  await nhan(p2, '[data-act="lm-ra"]', '/api/lam');
+  await p2.waitForSelector('#lm-tag');
+  await p2.setViewportSize({ width: 1400, height: 950 });
 
   /* Đổi tài khoản trong cùng tab không được mang cache chat riêng của A sang B. */
   await vaoMan(p1, 'chat', '/api/chat');

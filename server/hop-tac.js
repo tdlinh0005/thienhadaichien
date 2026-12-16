@@ -14,6 +14,7 @@ function soCaNhan(kho, tk, now) {
 
 function nhacHopTac(kho, tk, now, tenLM) {
   const nhac = { hopDong: kho.hdNhan.all(tk, now), deNghi: [], sapHet: [] };
+  if (!tenLM) nhac.loiMoi = kho.lmMoiNhan.all(tk, now);
   const quy = tenLM && kho.quyGet.get(tenLM);
   if (!quy) return nhac;
   const chu = kho.lmGet.get(tenLM).chu === tk;

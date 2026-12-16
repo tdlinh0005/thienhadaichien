@@ -286,6 +286,36 @@ var SCHEMA_NANG_CAP = [
      khi INTEGER NOT NULL, noi TEXT NOT NULL
    )`,
   'CREATE INDEX IF NOT EXISTS lm_nk_quy ON lm_nhat_ky(quy,id DESC)',
+  `CREATE TABLE IF NOT EXISTS lm_moi (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     tk INTEGER NOT NULL REFERENCES dq(tk) ON DELETE CASCADE,
+     han INTEGER NOT NULL, UNIQUE(quy,tk)
+   )`,
+  'CREATE INDEX IF NOT EXISTS lm_moi_tk ON lm_moi(tk,han)',
+  'CREATE INDEX IF NOT EXISTS lm_moi_han ON lm_moi(han)',
+  `CREATE TRIGGER IF NOT EXISTS lm_don_moi AFTER UPDATE OF lm ON dq
+   WHEN NEW.lm IS NOT NULL AND NEW.lm IS NOT OLD.lm BEGIN
+     DELETE FROM lm_moi WHERE tk=NEW.tk;
+     DELETE FROM lm_xin WHERE tk=NEW.tk;
+   END`,
+  `CREATE TRIGGER IF NOT EXISTS lm_thu_moi AFTER UPDATE OF chu ON lm WHEN NEW.chu IS NOT OLD.chu BEGIN
+     DELETE FROM lm_moi WHERE quy=(SELECT id FROM lm_quy WHERE lm=OLD.ten);
+   END`,
+  `CREATE TABLE IF NOT EXISTS lm_thong_bao (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     tacGia TEXT NOT NULL, khi INTEGER NOT NULL, noi TEXT NOT NULL,
+     ghim INTEGER NOT NULL DEFAULT 0 CHECK(ghim IN (0,1))
+   )`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS lm_mot_ghim ON lm_thong_bao(quy) WHERE ghim=1',
+  'CREATE INDEX IF NOT EXISTS lm_thong_bao_quy ON lm_thong_bao(quy,id DESC)',
+  `CREATE TABLE IF NOT EXISTS lm_bien_dong (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     quy INTEGER NOT NULL REFERENCES lm_quy(id) ON DELETE CASCADE,
+     ten TEXT NOT NULL, khi INTEGER NOT NULL, vao INTEGER NOT NULL CHECK(vao IN (0,1))
+   )`,
+  'CREATE INDEX IF NOT EXISTS lm_bien_dong_quy ON lm_bien_dong(quy,khi DESC,id DESC)',
   `INSERT INTO lm_quy(lm) SELECT ten FROM lm AS team
    WHERE NOT EXISTS (SELECT 1 FROM lm_quy AS q WHERE q.lm=team.ten)`
 ];
@@ -317,6 +347,10 @@ function moDB(duong) {
     db.exec("ALTER TABLE lm ADD COLUMN chinhThe TEXT NOT NULL DEFAULT 'docTai'");
   if (!cotCo(db, 'lm', 'bacCuAt'))
     db.exec('ALTER TABLE lm ADD COLUMN bacCuAt INTEGER');
+  if (!cotCo(db, 'lm', 'tuyen'))
+    db.exec("ALTER TABLE lm ADD COLUMN tuyen TEXT NOT NULL DEFAULT 'mo' CHECK(tuyen IN ('mo','moi','dong'))");
+  if (!cotCo(db, 'lm', 'diemMin'))
+    db.exec('ALTER TABLE lm ADD COLUMN diemMin INTEGER NOT NULL DEFAULT 0 CHECK(diemMin>=0)');
   /* Tự sửa database của các bản cũ: trước khi có bộ máy quản trị, chủ liên
      minh có thể rời/xoá tài khoản mà lm.chu không đổi. Chuyển quyền cho thành
      viên mạnh nhất còn lại rồi xoá các liên minh thực sự không còn ai. */
@@ -454,10 +488,32 @@ function Kho(duong, options) {
     ),
     plTrongHe: d.prepare('SELECT td,kl,tt FROM pl WHERE td LIKE ? AND (kl>0 OR tt>0)'),
 
-    lmDS: d.prepare(`SELECT lm.*, (SELECT COUNT(*) FROM dq WHERE dq.lm=lm.ten) sl,
+    lmDS: d.prepare(`SELECT lm.*, tk.hienthi tenChu, (SELECT COUNT(*) FROM dq WHERE dq.lm=lm.ten) sl,
                      (SELECT COALESCE(SUM(diem),0) FROM dq WHERE dq.lm=lm.ten) diem,
                      q.id maLM, q.ngay, q.diemDau, q.slDau FROM lm LEFT JOIN lm_quy q ON q.lm=lm.ten
-                     ORDER BY diem DESC,lm.ten`),
+                     LEFT JOIN tk ON tk.id=lm.chu ORDER BY diem DESC,lm.ten`),
+    lmSua: d.prepare('UPDATE lm SET mota=?,tuyen=?,diemMin=? WHERE ten=?'),
+    lmMoiTim: d.prepare('SELECT * FROM lm_moi WHERE id=? AND han>?'),
+    lmMoiThem: d.prepare('INSERT INTO lm_moi(quy,tk,han) VALUES(?,?,?) ON CONFLICT DO NOTHING'),
+    lmMoiDon: d.prepare('DELETE FROM lm_moi WHERE han<=?'),
+    lmMoiBo: d.prepare('DELETE FROM lm_moi WHERE id=?'),
+    lmMoiGui: d.prepare(`SELECT m.id,m.tk,m.han,tk.hienthi ten FROM lm_moi m JOIN tk ON tk.id=m.tk
+                         WHERE m.quy=? AND m.han>? ORDER BY m.id DESC`),
+    lmMoiNhan: d.prepare(`SELECT m.id,m.quy,m.han,q.lm ten FROM lm_moi m JOIN lm_quy q ON q.id=m.quy
+                          WHERE m.tk=? AND m.han>? ORDER BY m.id DESC`),
+    lmTimNguoi: d.prepare('SELECT id FROM tk WHERE hienthi=? COLLATE NOCASE LIMIT 2'),
+    lmThongBao: d.prepare(`SELECT id,tacGia,khi,noi,ghim FROM lm_thong_bao
+                           WHERE quy=? ORDER BY ghim DESC,id DESC`),
+    lmDang: d.prepare('INSERT INTO lm_thong_bao(quy,tacGia,khi,noi) VALUES(?,?,?,?)'),
+    lmBoGhim: d.prepare('UPDATE lm_thong_bao SET ghim=0 WHERE quy=? AND ghim=1'),
+    lmGhim: d.prepare('UPDATE lm_thong_bao SET ghim=1 WHERE quy=? AND id=?'),
+    lmGo: d.prepare('DELETE FROM lm_thong_bao WHERE quy=? AND id=?'),
+    lmGhiTV: d.prepare('INSERT INTO lm_bien_dong(quy,ten,khi,vao) SELECT id,?,?,? FROM lm_quy WHERE lm=?'),
+    lmLichSuTV: d.prepare(`SELECT ten,khi,vao FROM lm_bien_dong WHERE quy=? ORDER BY khi DESC,id DESC LIMIT 30`),
+    lmTuanTV: d.prepare(`SELECT COUNT(*) FILTER(WHERE vao=1) vao,COUNT(*) FILTER(WHERE vao=0) roi
+                         FROM lm_bien_dong WHERE quy=? AND khi>? AND khi<=?`),
+    lmHoatDong: d.prepare(`SELECT COUNT(*) so,COUNT(*) FILTER(WHERE tk.vaoCuoi>?) ganDay
+                           FROM dq JOIN tk ON dq.tk=tk.id WHERE dq.lm=?`),
     quyTao: d.prepare('INSERT INTO lm_quy(lm) VALUES(?)'),
     hdMoi: d.prepare(`INSERT INTO hop_dong(ban,mua,kho,res,so,gia,han) VALUES(?,?,?,?,?,?,?)
                       ON CONFLICT DO NOTHING`),

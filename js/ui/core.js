@@ -374,6 +374,7 @@ U.tinhViecCanXuLy = function (st) {
       });
     }
     nhacHan(nhac.hopDong, 'hopDong', 'Hợp đồng từ ', 'Xem giá và kho nhận trước khi ký hoặc từ chối.');
+    nhacHan(nhac.loiMoi, 'loiMoi', 'Lời mời từ ', 'Xem hồ sơ liên minh trước khi nhận lời hoặc từ chối.');
     nhacHan(nhac.deNghi, 'deNghi', 'Đề nghị đình chiến từ ', 'Ký hoặc từ chối trước khi đề nghị hết hạn.');
     nhacHan(nhac.sapHet, 'sapHet', 'Sắp hết đình chiến với ', 'Khi hết hạn, các lệnh chiến tranh cũ có thể tiếp tục.');
   }

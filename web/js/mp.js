@@ -84,6 +84,12 @@
         localStorage.setItem(khoa, String(goi.sv.now));
       } catch (error) { }
       MP._giuProjection(goi.st, window.ST);
+      if (window.ST && window.ST.lm?.ten !== goi.st.lm?.ten) {
+        MP.lanLM = (MP.lanLM || 0) + 1;
+        MP.lm = null;
+        var noiHop = document.getElementById('ht-noi');
+        if (noiHop?.querySelector('.cd-form')) { U.dongHop(); noiHop.textContent = ''; }
+      }
       window.ST = goi.st;
       if (U.pi >= goi.st.planets.length) U.datPi(0, goi.st);
     }
@@ -210,7 +216,10 @@
   };
 
   function taiLienMinh(veToan) {
+    var lan = (MP.lanLM || 0) + 1;
+    MP.lanLM = lan;
     return api('/api/lm').then(function (r) {
+      if (MP.lanLM !== lan) return r;
       var quyCu = MP.lm && MP.lm.quy;
       if (quyCu && r.quy && quyCu.id === r.quy.id && quyCu.phien > r.quy.phien) return r;
       var thayDoi = JSON.stringify(MP.lm) !== JSON.stringify(r);
@@ -221,6 +230,10 @@
       if (veToan) U.toast(e.message, 'loi');
       throw e;
     });
+  }
+
+  function capNhatLM(thongBao) {
+    taiLienMinh(true).then(function () { U.toast(thongBao, 'ok'); }, function () { U.ve(); });
   }
 
   /* -------------------------------------------------- menu & màn riêng - */
@@ -737,11 +750,88 @@
       }).join('') + '</ol></details></div></section>';
   }
 
+  var kieuTuyen = { mo: 'Nhận đơn', moi: 'Chỉ mời', dong: 'Tạm đóng' };
+  var lenhCD = {
+    hoSo: 'Sửa hồ sơ', moi: 'Mời thành viên', rut: 'Rút lời mời', nhan: 'Nhận lời', tuChoi: 'Từ chối',
+    dang: 'Đăng thông báo', ghim: 'Ghim', boGhim: 'Bỏ ghim', go: 'Gỡ tin'
+  };
+
+  function nutCD(loai, id, khoa) {
+    return '<button class="nut nho" data-act="cd-mo" data-loai="' + loai + '" data-id="' + (id || 0) +
+      '"' + (khoa ? ' disabled' : '') + '>' + lenhCD[loai] + '</button>';
+  }
+
+  function hoSoCongKhai(row) {
+    return '<div><b class="tag-lm">' + U.esc(row.ten) + '</b> · ' + kieuTuyen[row.tuyen] + ' · Từ ' +
+      G.so(row.diemMin) + ' điểm<small>Chủ: ' + U.esc(row.tenChu) + ' · ' + row.sl + ' thành viên · ' +
+      G.so(row.diem) + ' điểm · Lập ' + G.gio(row.tao * 1000) + '</small>' +
+      (row.mota ? '<p>' + U.esc(row.mota) + '</p>' : '') + '</div>';
+  }
+
+  U.danhBaLM = function () {
+    var lm = MP.lm;
+    if (!lm) return '<p>Đang tải danh bạ…</p>';
+    var daVao = !!U.st().lm;
+    var h = daVao ? '' : '<p>Gia nhập để tăng 5% sản lượng và dùng kênh chat riêng. Bạn có ' +
+      G.so(lm.diemTa) + ' điểm · Mã chỉ huy #' + MP.tk + '.</p>';
+    if (!daVao && lm.loiMoi?.length) {
+      h += '<h3>Lời mời gia nhập</h3><ul id="lm-loi-moi" class="lm-cong-dong">';
+      lm.loiMoi.forEach(function (thu) {
+        var ben = lm.ds.find(row => row.maLM === thu.quy);
+        if (!ben) return;
+        var lyDo = ben.tuyen === 'dong' ? 'Tạm đóng tuyển' : lm.diemTa < ben.diemMin ? 'Chưa đủ điểm' : '';
+        h += '<li><div><b>' + U.esc(thu.ten) + '</b> · Còn ' + U.dem(thu.han) +
+          (lyDo ? '<small>' + lyDo + '</small>' : '') + '</div>' + nutCD('nhan', thu.id, lyDo) +
+          nutCD('tuChoi', thu.id) + '</li>';
+      });
+      h += '</ul>';
+    }
+    if (!lm.ds.length) return h + '<p>Chưa có liên minh. Bạn có thể lập liên minh đầu tiên.</p>';
+    return h + '<ul class="lm-cong-dong" id="lm-danh-ba">' + lm.ds.map(function (row) {
+      var daXin = U.nguon.daXin(row.ten);
+      var khoa = daXin ? 'Đã gửi đơn' : row.tuyen !== 'mo' ? kieuTuyen[row.tuyen] :
+        lm.diemTa < row.diemMin ? 'Chưa đủ điểm' : '';
+      return '<li>' + hoSoCongKhai(row) + (daVao ? '' : '<button class="nut nho oke" data-act="lm-vao" ' +
+        'data-ten="' + U.esc(row.ten) + '" data-ma="' + row.maLM + '"' + (khoa ? ' disabled' : '') + '>' +
+        (khoa || 'Xin vào') + '</button>') + '</li>';
+    }).join('') + '</ul>';
+  };
+
+  function bangCongDong(lm) {
+    var nb = lm.noiBo, hd = nb.hoatDong, chu = lm.laChu;
+    var ben = lm.ds.find(row => row.maLM === lm.quy.id);
+    var h = '<section id="lm-noi-bo" class="panel"><h2>Bản tin nội bộ</h2><div class="noi">';
+    if (chu) h += nutCD('dang', 0, nb.thongBao.length >= 10);
+    if (!nb.thongBao.length) h += '<p>Chưa có thông báo từ chủ liên minh.</p>';
+    if (chu && nb.thongBao.length >= 10) h += '<p>Đã đủ 10 tin. Gỡ một tin cũ để đăng tin mới.</p>';
+    h += '<ul id="lm-tin" class="lm-cong-dong">' + nb.thongBao.map(function (tin) {
+      return '<li' + (tin.ghim ? ' class="lm-ghim"' : '') + '><div><small>' + (tin.ghim ? 'Đã ghim · ' : '') +
+        U.esc(tin.tacGia) + ' · ' + G.gio(tin.khi * 1000) + '</small><p>' + U.esc(tin.noi) + '</p></div>' +
+        (chu ? nutCD(tin.ghim ? 'boGhim' : 'ghim', tin.id) + nutCD('go', tin.id) : '') + '</li>';
+    }).join('') + '</ul><details class="so-de-quoc" id="lm-bien-dong"><summary>7 ngày qua · ' +
+      hd.ganDay + '/' + hd.so + ' thành viên hoạt động</summary><p>' + hd.vao + ' lượt gia nhập · ' +
+      hd.roi + ' lượt rời. Tính cả người bị loại hoặc xoá tài khoản.</p>' +
+      '<h3>Lịch sử thành viên · 30 lượt gần nhất</h3><ol class="lich-su-ht">' + nb.lichSu.map(function (row) {
+        return '<li><small>' + G.gio(row.khi * 1000) + '</small> · ' + U.esc(row.ten) +
+          (row.vao ? ' gia nhập' : ' rời liên minh') + '</li>';
+      }).join('') + '</ol>' + (!nb.lichSu.length ? '<p>Chưa có thay đổi kể từ khi mở sổ.</p>' : '') + '</details>';
+    if (chu && ben) {
+      h += '<h3>Tuyển thành viên</h3><div class="lm-cong-dong">' + hoSoCongKhai(ben) +
+        '<div class="quy-lenh">' + nutCD('hoSo') + nutCD('moi', 0, ben.tuyen === 'dong') + '</div></div>';
+      if (nb.daMoi.length) h += '<ul id="lm-da-moi" class="lm-cong-dong">' + nb.daMoi.map(function (thu) {
+        return '<li><div>' + U.esc(thu.ten) + ' · Còn ' + U.dem(thu.han) + '</div>' + nutCD('rut', thu.id) + '</li>';
+      }).join('') + '</ul>';
+    }
+    return h + '<details class="so-de-quoc" id="lm-cong-khai"><summary>Danh bạ liên minh · ' + lm.ds.length +
+      '</summary>' + U.danhBaLM() + '</details></div></section>';
+  }
+
   /* thêm phần lập liên minh vào màn liên minh */
   var lmGoc = U.m_lienminh;
   U.m_lienminh = function () {
     var st = U.st();
     var h = lmGoc();
+    if (st.lm && MP.lm?.quy?.lm === st.lm.ten && MP.lm.noiBo) h = bangCongDong(MP.lm) + h;
     if (st.lm && MP.lm?.quy?.lm === st.lm.ten && MP.lm.kho) h += bangKhoLM(MP.lm);
     if (st.lm && MP.lm?.quy?.lm === st.lm.ten) h += bangQuy(MP.lm.quy);
     if (st.lm && MP.lm?.hoSo?.ten === st.lm.ten) h += ngoaiGiao(MP.lm);
@@ -920,6 +1010,45 @@
   };
   /* [v7] MP: ba thao tác chợ phải đi qua /api/cho* để server ghi bảng chung;
      gọi lam('dangBan'…) sẽ chỉ chạy luật trên state local, đơn vô hình với người khác. */
+  function moCongDong(el) {
+    var lm = MP.lm, loai = el.dataset.loai, id = +el.dataset.id;
+    var dl = { loai: loai, id: id, quy: lm.quy?.id, phien: lm.quy?.phien };
+    var noi = '', nut = lenhCD[loai];
+    if (loai === 'hoSo') {
+      var ben = lm.ds.find(row => row.maLM === dl.quy);
+      nut = 'Lưu hồ sơ';
+      noi = '<label for="cd-mo-ta">Giới thiệu công khai · tối đa 240 ký tự</label>' +
+        '<textarea id="cd-mo-ta" rows="3" maxlength="240">' + U.esc(ben.mota) + '</textarea>' +
+        '<label for="cd-tuyen">Chế độ tuyển</label><select id="cd-tuyen">' +
+        Object.keys(kieuTuyen).map(function (key) {
+          return '<option value="' + key + '"' + (key === ben.tuyen ? ' selected' : '') + '>' +
+            kieuTuyen[key] + '</option>';
+        }).join('') + '</select><label for="cd-diem">Điểm tối thiểu</label>' +
+        '<input id="cd-diem" type="number" min="0" max="1000000000000" value="' + ben.diemMin + '" required>' +
+        '<p>Áp dụng cả với đơn và lời mời đang chờ. Tạm đóng sẽ chặn mọi lượt gia nhập.</p>';
+    } else if (loai === 'moi') {
+      noi = '<label for="cd-den">Tên chỉ huy hoặc #ID</label><input id="cd-den" maxlength="24" required>' +
+        '<p>Lời mời có hiệu lực 72 giờ. Người đủ điểm có thể gia nhập ngay, không cần duyệt đơn.</p>';
+      nut = 'Gửi lời mời';
+    } else if (loai === 'dang') {
+      noi = '<label for="cd-noi">Chỉ thành viên xem được · tối đa 500 ký tự</label>' +
+        '<textarea id="cd-noi" rows="5" maxlength="500" required></textarea>';
+    } else if (loai === 'nhan' || loai === 'tuChoi') {
+      var thu = lm.loiMoi.find(row => row.id === id);
+      dl.quy = thu.quy;
+      noi = '<div class="lm-cong-dong">' + hoSoCongKhai(lm.ds.find(row => row.maLM === thu.quy)) + '</div>' +
+        (loai === 'nhan' ? '<p>Gia nhập ngay và huỷ tất cả đơn cùng lời mời đang chờ.</p>' : '');
+    } else if (loai === 'rut') {
+      noi = '<p>Rút lời mời đã gửi cho ' + U.esc(lm.noiBo.daMoi.find(row => row.id === id).ten) + '?</p>';
+    } else {
+      noi = '<p>' + U.esc(lm.noiBo.thongBao.find(row => row.id === id).noi) + '</p>' +
+        (loai === 'ghim' ? '<p>Tin này sẽ thay tin đang ghim.</p>' : '');
+    }
+    U.hop(lenhCD[loai], '<div class="quy-form cd-form">' + noi + '<button class="nut cach-tren-sm ' +
+      (['rut', 'go', 'tuChoi'].includes(loai) ? 'xoa' : 'oke') + '" data-act="cd-gui">' + nut + '</button></div>');
+    document.querySelector('#ht-noi [data-act="cd-gui"]').lenhCD = dl;
+  }
+
   function moKho(el) {
     var lm = MP.lm, kho = lm.kho, loai = el.dataset.loai, res = el.dataset.res;
     var ht = U.ht(), tk = +el.dataset.tk, tieuDe, noi = '<b>' + U.esc(lm.quy.lm) + '</b>', nut;
@@ -1177,10 +1306,8 @@
     },
     /* vào/ra liên minh xong phải nạp lại danh sách thành viên từ server */
     'lm-vao': function (el) {
-      api('/api/lmxin', { ten: el.getAttribute('data-ten') }).then(function () {
-        api('/api/lm').then(function (l) {
-          MP.lm = l; U.ve(); U.toast('Đã gửi đơn. Chờ chủ liên minh duyệt.', 'ok');
-        }, function () { U.ve(); });
+      api('/api/lmxin', { ten: el.dataset.ten, maLM: +el.dataset.ma }).then(function () {
+        capNhatLM('Đã gửi đơn. Chờ chủ liên minh duyệt.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'bau-phieu': function (el) {
@@ -1212,6 +1339,34 @@
       }, function (err) {
         if (el.isConnected) U.dongHop();
         if (err.message !== 'Phiên đã thay đổi.') U.toast(err.message, 'loi');
+      });
+    },
+    'cd-mo': function (el) { moCongDong(el); },
+    'cd-gui': function (el) {
+      var dl = el.lenhCD;
+      if (!dl || el.disabled) return;
+      for (var truong of el.parentElement.querySelectorAll('[required]')) {
+        if (!truong.reportValidity()) return;
+      }
+      if (dl.loai === 'hoSo') {
+        dl.mota = document.getElementById('cd-mo-ta').value;
+        dl.tuyen = document.getElementById('cd-tuyen').value;
+        dl.diemMin = document.getElementById('cd-diem').valueAsNumber;
+      }
+      if (dl.loai === 'moi') dl.den = document.getElementById('cd-den').value;
+      if (dl.loai === 'dang') dl.noi = document.getElementById('cd-noi').value;
+      el.disabled = true;
+      api('/api/lmcongdong', dl).then(function (r) {
+        if (el.isConnected) U.dongHop();
+        apDung(r);
+        U.ve();
+        taiLienMinh(true).catch(function () {});
+      }, function (err) {
+        if (err.message === 'Phiên đã thay đổi.') return;
+        el.disabled = false;
+        if (el.isConnected && (err.code === 'LM_STALE' || !['dang', 'hoSo', 'moi'].includes(dl.loai))) U.dongHop();
+        U.toast(err.message, 'loi');
+        if (token) taiLienMinh(true).catch(function () {});
       });
     },
     'kho-mo': function (el) { moKho(el); },
@@ -1295,8 +1450,7 @@
       if (dl.quy) U.dongHop();
       APP.lam('lmra', dl, function (err) {
         if (err) return U.toast(err, 'loi');
-        api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã rời liên minh.', 'ok'); },
-          function () { U.ve(); });
+        capNhatLM('Đã rời liên minh.');
       });
     },
     'lm-tao': function () {
@@ -1305,18 +1459,17 @@
       api('/api/lmtao', { ten: ten, tag: tag }).then(function (r) {
         if (r.loi) return U.toast(r.loi, 'loi');
         apDung(r);
-        api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã lập liên minh.', 'ok'); },
-          function () { U.ve(); });
+        capNhatLM('Đã lập liên minh.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'lm-duyet': function (el) {
       api('/api/lmduyet', { tk: +el.getAttribute('data-tk') }).then(function () {
-        api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã duyệt thành viên.', 'ok'); });
+        capNhatLM('Đã duyệt thành viên.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'lm-tu-choi': function (el) {
       api('/api/lmtuchoi', { tk: +el.getAttribute('data-tk') }).then(function () {
-        api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã từ chối đơn.', 'ok'); });
+        capNhatLM('Đã từ chối đơn.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'lm-duoi': function (el) {
@@ -1326,7 +1479,7 @@
     },
     'lm-duoi-ok': function (el) {
       api('/api/lmduoi', { tk: +el.getAttribute('data-tk') }).then(function () {
-        U.dongHop(); api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã loại thành viên.', 'ok'); });
+        U.dongHop(); capNhatLM('Đã loại thành viên.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'lm-chuyen': function (el) {
@@ -1336,7 +1489,7 @@
     },
     'lm-chuyen-ok': function (el) {
       api('/api/lmchuyen', { tk: +el.getAttribute('data-tk') }).then(function () {
-        U.dongHop(); api('/api/lm').then(function (l) { MP.lm = l; U.ve(); U.toast('Đã chuyển quyền chủ.', 'ok'); });
+        U.dongHop(); capNhatLM('Đã chuyển quyền chủ.');
       }, function (e) { U.toast(e.message, 'loi'); });
     },
     'tuyen-chien': function (el) {

@@ -73,6 +73,18 @@ phiên bản phát hành.
 - **Tổng Quan → Cần xử lý**: nhắc bên mua khi nhận hợp đồng và chủ liên minh khi
   nhận đề nghị đình chiến. Trong 24 giờ cuối của hiệp ước, thành viên hai bên đều
   được nhắc. Mục ưu tiên nhất nằm trên dải tình hình, không lặp lại trong danh sách.
+- **Liên Minh → Danh bạ** (nhiều người, **[TÁI DỰNG]**): xem giới thiệu, chủ liên minh,
+  ngày lập, điểm và số thành viên. Người chưa có liên minh thấy danh bạ ngay khi mở màn.
+  Chủ chọn *Sửa hồ sơ* để đặt điểm tối thiểu và một trong ba chế độ: *Nhận đơn*,
+  *Chỉ mời* hoặc *Tạm đóng*. Điều kiện hiện tại áp dụng cả với đơn và lời mời đã gửi.
+- **Mời thành viên**: chủ nhập tên chỉ huy hoặc `#ID` (người được mời có thể xem mã ở
+  màn Liên Minh). Lời mời hiện trong *Tổng Quan* và *Liên Minh* trong 72 giờ. Người
+  đủ điều kiện nhận lời sẽ gia nhập ngay; mọi đơn và lời mời khác tự huỷ. Chủ có thể
+  rút lời mời. Khi đổi chủ, toàn bộ lời mời đã gửi của liên minh hết hiệu lực.
+- **Bản tin nội bộ**: chủ được đăng tối đa 10 tin, mỗi tin tối đa 500 ký tự, ghim
+  một tin lên đầu hoặc gỡ tin. Chỉ thành viên hiện tại xem được nội dung. Mở dòng
+  *7 ngày qua* để xem số thành viên hoạt động, lượt vào/ra và 30 thay đổi gần nhất.
+  Lịch sử bắt đầu từ khi cập nhật tính năng, không tự tạo sự kiện cho thành viên cũ.
 - **Liên Minh → Ngoại giao**: chủ liên minh chọn đối tác và đề nghị đình chiến.
   Trong 24 giờ, bên gửi được rút, chủ bên nhận có thể từ chối hoặc ký. Sau khi ký,
   đình chiến hai chiều có hiệu lực ngay trong 7 ngày, không thể huỷ giữa kỳ. Lệnh cũ
@@ -378,6 +390,7 @@ server/               MÁY CHỦ NHIỀU NGƯỜI (Node thuần, không gói ngo
   api.js              các đường dẫn /api/*, xác thực scrypt, giới hạn tần suất
   world.js            thế giới dùng chung: nạp/lưu đế quốc, tua thời gian, PvP, liên minh
   kho-lien-minh.js    kho, phân quyền, tiếp tế, công nghệ, trạm, ngân sách và cấp liên minh
+  cong-dong.js        hồ sơ, tuyển thành viên, lời mời, thông báo và thống kê nội bộ
   db.js               schema SQLite + câu truy vấn
   rules.js            nạp js/*.js vào tiến trình Node
 

@@ -503,6 +503,9 @@ ktra(bangNhau(tinNhac.map(row => row.dedupeKey), ['sapHet:1', 'hopDong:1', 'deNg
 var nhacHtml = nhacUI.htmlHangCanXuLy(tinNhac[1]);
 ktra(nhacHtml.includes('data-viec="hopdong"') && nhacHtml.includes('&lt;b&gt;Chỉ huy&lt;/b&gt;') &&
   !nhacHtml.includes('<b>Chỉ huy</b>'), 'Lời nhắc dẫn đúng tab và không chèn HTML tên chỉ huy');
+nhacSt.nhacHopTac.loiMoi = [{ id: 1, han: 150, ten: 'Sao Mai' }];
+ktra(locNhac().some(row => row.dedupeKey === 'loiMoi:1' && row.action.man === 'lienminh'),
+  'Lời mời liên minh có đường dẫn riêng, không trùng hợp đồng cùng mã');
 nhacSt.now = 160;
 ktra(!locNhac().length, 'Bỏ nhắc khi đồng hồ chạm hạn dù chưa đồng bộ');
 var p1Sources = phaseAlerts.filter(function (a) { return a.priority === 1; }).map(function (a) { return a.source; });
@@ -778,6 +781,7 @@ var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
 MP_ACTIONS.push('quy-mo', 'quy-xac-nhan');
 MP_ACTIONS.push('kho-mo', 'kho-gui');
+MP_ACTIONS.push('cd-mo', 'cd-gui');
 MP_ACTIONS.push('dat-mua', 'xac-nhan-mua', 'huy-mua');
 MP_ACTIONS.push('gia-mo', 'gia-luu', 'gia-bo');
 MP_ACTIONS.push('hd-mo', 'hd-gui', 'hd-tra-loi', 'hd-ky', 'hd-doi-tac', 'uoc-mo', 'uoc-xac-nhan');

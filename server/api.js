@@ -6,6 +6,7 @@ var crypto = require('crypto');
 var G = require('./rules.js').G;
 var hopTac = require('./hop-tac.js');
 var khoLM = require('./kho-lien-minh.js');
+var congDong = require('./cong-dong.js');
 var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var releaseVersion = require('../package.json').version;
@@ -430,8 +431,12 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     var lmHienTai = cua ? self.kho.q.lmGet.get(cua) : null;
     var laChu = !!lmHienTai && lmHienTai.chu === p.tk;
     var nganQuy = lmHienTai ? self.tg.quyLM(p.tk) : null;
+    var nowLM = self.tg.mocHoacGio();
     return {
       ds: self.tg.lmDS(),
+      diemTa: self.kho.q.lmDiemCu.get(p.tk)?.diem,
+      loiMoi: cua ? [] : self.kho.q.lmMoiNhan.all(p.tk, nowLM),
+      noiBo: nganQuy ? congDong.noiBo(self.kho.q, nganQuy, nowLM, laChu) : null,
       quy: nganQuy,
       kho: nganQuy ? khoLM.thongTin(self.tg, p.tk, nganQuy) : null,
       hoSo: lmHienTai ? hopTac.hoSo(self.tg, cua) : null,
@@ -446,6 +451,16 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
   if (duong === '/api/lm') {
     await self.markLastSeen(p);
     return json(res, 200, goiLienMinh());
+  }
+
+  if (duong === '/api/lmcongdong' && req.method === 'POST') {
+    var lenhLM = await docBodyDaXacThuc();
+    var ketQuaLM = await self.commandFor(p, 'alliance-community', function () {
+      var loiLM = congDong.quanLy(self.tg, p.tk, lenhLM);
+      if (loiLM) return { loi: loiLM, code: loiLM === congDong.LM_STALE ? 'LM_STALE' : undefined };
+      return self.goiState(p);
+    });
+    return json(res, ketQuaLM.loi ? 400 : 200, ketQuaLM);
   }
 
   if (duong === '/api/lmkho' && req.method === 'POST') {
@@ -506,7 +521,7 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     await self.markLastSeen(p);
     var bXin = await docBodyDaXacThuc();
     var loiXin = await self.commandFor(p, 'alliance', function () {
-      return self.tg.lmXin(p.tk, bXin.ten);
+      return self.tg.lmXin(p.tk, bXin.ten, bXin.maLM);
     });
     if (loiXin) return json(res, 400, { loi: loiXin });
     return json(res, 200, { ok: true });

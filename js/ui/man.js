@@ -1117,6 +1117,7 @@ U.m_lienminh = function () {
     }
     h += '<button class="nut xoa cach-tren-xs" data-act="lm-ra">Rời liên minh</button>';
   } else {
+    if (APP.mp && U.danhBaLM) return h + U.danhBaLM() + '</div></div>';
     h += '<p class="mo">Gia nhập liên minh để nhận <b>+5% sản lượng</b> và danh nghĩa trên bảng xếp hạng. ' +
       (APP.mp ? 'Bản nhiều người còn có kênh chat riêng; chủ liên minh phải duyệt đơn trước khi thành viên được vào.' : '') + '</p>'; // lint-allow-line
     var ds = U.nguon.dsLM();

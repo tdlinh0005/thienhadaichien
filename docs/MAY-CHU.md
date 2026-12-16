@@ -66,8 +66,8 @@ Nguyên tắc gốc: **một bộ luật duy nhất, chạy được ở cả ha
   state về, vì hai thứ đó là tài sản chung của server chứ không của riêng ai.
 
 - `js/actions.js` cũng thay đổi hành vi theo `G.HOOK`: bản một người cho vào liên
-  minh NPC trực tiếp. Multiplayer **chặn** `lmvao` từ client; người chơi gửi đơn,
-  chủ duyệt, rồi server mới gọi hành động này nội bộ trên state của ứng viên.
+  minh NPC trực tiếp. Multiplayer **chặn** `lmvao` từ client; máy chủ gọi nội bộ
+  sau khi duyệt đơn hoặc khi người nhận chấp nhận lời mời còn hiệu lực.
 
 ### File nào làm gì
 
@@ -327,7 +327,9 @@ phục dần theo `G.npcHoiPhuc`. Ô nào chưa ai chạm tới thì không có 
 tài sản chung: xác tàu của trận đánh giữa hai người khác vẫn vét được bằng Tàu Thu Hồi.
 
 **`lm`** — liên minh: `ten` (PK, dạng `"[TAG] Tên"`), `tag`, `chu` (id chủ hiện tại),
-`tao`, `mota`. Số thành viên và tổng điểm **không lưu ở đây** mà tính bằng
+`tao`, `mota` (giới thiệu công khai tối đa 240 ký tự), `tuyen` (`mo`, `moi`, `dong`),
+`diemMin` (số nguyên 0…10¹²). Mặc định nhận đơn từ 0 điểm, kể cả liên minh có sẵn.
+Số thành viên và tổng điểm **không lưu ở đây** mà tính bằng
 sub-query trên `dq.lm`. Chủ duyệt/từ chối đơn, loại thành viên và chuyển quyền.
 Nếu chủ xoá tài khoản, quyền tự chuyển cho thành viên còn lại có điểm cao nhất.
 Khi mở database cũ, server cũng tự sửa chủ đã rời liên minh và xoá liên minh mồ côi.
@@ -335,6 +337,21 @@ Khi mở database cũ, server cũng tự sửa chủ đã rời liên minh và x
 **`lm_xin`** — đơn xin gia nhập: khoá kép `(lm, tk)`, thời điểm `khi`. Cả hai phía
 đều có khoá ngoại `ON DELETE CASCADE`; một người không gửi trùng đơn cho cùng liên
 minh. Khi được duyệt vào một nơi, mọi đơn còn lại của người đó bị xoá.
+Kiểm tra lại chế độ tuyển và điểm lúc duyệt, kể cả duyệt theo phiếu. Chế độ chỉ mời
+không cho duyệt đơn cũ. Tạm đóng chặn cả nhận lời; không tự xoá các lời mời đã gửi.
+
+**`lm_moi`** — [TÁI DỰNG] mỗi cặp mã quỹ/người nhận có tối đa một lời mời, hiệu lực
+72 giờ (`han > now`). Giới hạn 20 thư đang chờ mỗi bên. Chỉ người được mời có thể
+nhận hoặc từ chối. Đổi chủ thu hồi mọi thư liên minh đã gửi; gia nhập hoặc lập nhóm
+xoá mọi đơn và lời mời của ứng viên trong cùng giao dịch. `nhacHopTac.loiMoi` chỉ
+hiện cho người chưa có liên minh. Dọn thư hết hạn khi gửi thư mới.
+
+**`lm_thong_bao`, `lm_bien_dong`** — [TÁI DỰNG] chỉ thành viên đọc được. Mỗi liên
+minh có tối đa 10 tin (1–500 ký tự), một tin ghim trên đầu. Lịch sử giữ tên tại
+thời điểm tham gia/rời, trả 30 lượt mới nhất (kể cả lập nhóm, bị loại, xoá tài khoản).
+Đếm lượt vào/ra trong 7 × 24 giờ vừa qua và số thành viên hiện tại có `tk.vaoCuoi`
+trong khoảng đó. Không dựng lịch sử trước nâng cấp. Các bảng mới gắn với `lm_quy.id`,
+xoá khi giải tán nên liên minh cùng tên không kế thừa dữ liệu.
 
 **`chien`** — lệnh chiến tranh bền vững của multiplayer.
 
@@ -540,7 +557,8 @@ Token gửi qua header **`x-thdc-token`**. Lỗi luôn có dạng `{ "loi": "...
 | `/api/xephang` | GET | **có** | query `?loai=tong\|kt\|ct\|nc\|ham\|thu` | `{loai,ds:[{hang,ten,lm,diem,tong,ct,nc,ham,thu,ht,ta}]}` — tối đa 200 người |
 | `/api/xephang` | GET | **có** | `?loai=lm` | `{loai,ds:[{hang,ten,diem,sl,tangDiem,tangTV,ta}]}` — 200 liên minh theo tổng điểm giảm dần, cùng điểm xếp theo tên |
 | `/api/xephang` | GET | **có** | `?loai=cho` | `{loai,ds:[{hang,ten,thu,luot,ta}]}` — 200 người có thu đủ điều kiện cao nhất; đồng hạng xếp theo mã tài khoản, không theo số lượt |
-| `/api/lm` | GET | **có** | — | `{ds,tv,xin,don,laChu,quy,kho,hoSo,chien:{di,den,cho}}`; `quy`, `kho` và `hoSo` là `null` nếu chưa có liên minh. Hồ sơ có `ten,uoc,nhatKy,thanhTich`. |
+| `/api/lm` | GET | **có** | — | `{ds,diemTa,loiMoi,noiBo,tv,xin,don,laChu,quy,kho,hoSo,chien:{di,den,cho}}`; `noiBo`, `quy`, `kho` và `hoSo` là `null` nếu chưa có liên minh. `ds` chứa hồ sơ công khai. `noiBo.daMoi` chỉ có dữ liệu cho chủ. |
+| `/api/lmcongdong` | POST | **có** | Chủ gửi `{quy,phien,loai,...}`: `hoSo` với `mota,tuyen,diemMin`, `moi` với `den` (tên hiển thị hoặc `#ID`), `rut` với `id` lời mời, `dang` với `noi`, `ghim`, `boGhim`, `go` với `id` tin. Người nhận gửi `{quy,id,loai}` với `nhan` hoặc `tuChoi`. | Trả state, đọc lại `/api/lm` sau khi thành công. Khi `code=LM_STALE`, mở lại biểu mẫu trước khi xác nhận. |
 | `/api/lmkho` | POST | **có** | `{quy,phien,loai,...}` từ `quy.id` và `quy.phien`. `gop`: `res,so,kho` (tọa độ); `cap`: `res,so,nhan` (id khác); `phanQuyen`: `tk,vai` (`thuKho`, `nghienCuu` hoặc `thanhVien`); `nghienCuu`: không kèm giá; `thuong`: `tuan` từ `kho.nhiemVu.tuan`. | `{st,lm,sv}` với `lm` giống GET. Máy chủ tính chi phí và thưởng. Lỗi nghiệp vụ trả 400, đọc lại liên minh trước khi xác nhận. |
 | `/api/hiepuoc` | POST | **có** | `{loai,ben,nhan}` khi `gui`; `{loai,ben,id}` khi `ky`, `tuChoi`, `huy`. `ben` và `nhan` là `maLM` từ `ds`. | Chỉ chủ được xử lý; trả `{ok:true,nhacHopTac}`, đọc lại `/api/lm` sau thay đổi. |
 | `/api/hopdong` | GET | **có** | — | `{ds,lichSu,doiTac}` tối đa 20 đề nghị còn hạn, 30 kết quả gần nhất và 20 đối tác của tài khoản hiện tại. |
@@ -551,7 +569,7 @@ Token gửi qua header **`x-thdc-token`**. Lỗi luôn có dạng `{ "loi": "...
 | `/api/tuyenchien` | POST | **có** | `{tk}` — id tài khoản mục tiêu | `{ok:true,chien}`; nếu đang ở liên minh chỉ chủ được đặt lệnh cho liên minh; 400 khi mục tiêu sai/cùng phe/lệnh trùng |
 | `/api/chuyengalana` | POST | **có** | `{tk,so,quy,phien}` — id người nhận, số nguyên 1…1.000.000.000.000 và phiên quỹ vừa xem. Chỉ khi thuế bằng 0 mới chấp nhận client cũ không gửi cả hai trường quỹ. | `{ok:true,st,quy,sv}`; ghi ví, thuế và sổ cùng giao dịch. |
 | `/api/lmtao` | POST | **có** | `{ten, tag}` | `{loi, st, sv}` — lập liên minh rồi tự gia nhập · 400 tên/thẻ sai, hoặc tên/thẻ đã tồn tại |
-| `/api/lmxin` | POST | **có** | `{ten}` | gửi đơn xin; không đổi membership ngay, chặn đơn trùng |
+| `/api/lmxin` | POST | **có** | `{ten,maLM}` | Gửi đơn khi mở tuyển, đủ điểm và chưa có đơn trùng. `maLM` tránh gửi nhầm liên minh cùng tên; client cũ có thể bỏ qua. |
 | `/api/lmduyet` | POST | **có** | `{tk}` | chủ duyệt ứng viên và server cập nhật state của người đó |
 | `/api/lmtuchoi` | POST | **có** | `{tk}` | chủ từ chối/xoá đơn |
 | `/api/lmduoi` | POST | **có** | `{tk}` | chủ loại thành viên; không được tự loại mình |

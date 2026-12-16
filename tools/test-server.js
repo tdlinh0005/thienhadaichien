@@ -304,6 +304,113 @@ async function kiemTraKinhTeLM(app, { ban: chu, chu: tv }) {
   return { chu, tv, lm };
 }
 
+async function kiemTraCongDong(app) {
+  const tao = async ten => {
+    const res = await post(app, '/api/dangky', { ten, mk: 'test-demo' });
+    ktra(res.status === 200, 'Đăng ký ' + ten);
+    return { token: res.body.token, id: app.kho.q.tkTheoTen.get(ten).id };
+  };
+  const chu = await tao('chuhoi'), ban = await tao('ungvien'), khach = await tao('ngoaigiao');
+  const xem = async ai => (await get(app, '/api/lm', ai.token)).body;
+  await post(app, '/api/lmtao', { ten: 'Sao Mai', tag: 'SM' }, chu.token);
+  let lm = await xem(chu);
+  const { lm: ten, id: quy } = lm.quy;
+  const gui = (ai, dl) => post(app, '/api/lmcongdong', { quy, phien: lm.quy.phien, ...dl }, ai.token);
+  const lam = async dl => {
+    const res = await gui(chu, dl);
+    ktra(res.status === 200, dl.loai + ': ' + res.body.loi);
+    lm = await xem(chu);
+  };
+  const sua = { loai: 'hoSo', mota: 'Cùng phát triển', tuyen: 'mo', diemMin: 0 };
+  const moi = { loai: 'moi', den: 'ungvien' };
+  const xin = () => post(app, '/api/lmxin', { ten, maLM: quy }, ban.token);
+  ktra(lm.noiBo.lichSu.length === 1 && lm.noiBo.hoatDong.vao === 1, 'Ghi lần tham gia của người lập');
+  ktra((await gui(khach, sua)).status === 400 && (await gui(chu, { ...sua, diemMin: -1 })).status === 400 &&
+    (await gui(chu, { ...sua, mota: 'a'.repeat(241) })).status === 400, 'Chặn sai quyền, mô tả dài hoặc điểm âm');
+  await lam({ ...sua, diemMin: 1000000 });
+  ktra((await xin()).status === 400 && (await gui(chu, moi)).status === 400, 'Kiểm tra điểm lúc gửi đơn và mời');
+  await lam(sua);
+  ktra((await xin()).status === 200, 'Đủ điều kiện được gửi đơn');
+  await lam({ ...sua, tuyen: 'moi' });
+  ktra((await post(app, '/api/lmduyet', { tk: ban.id }, chu.token)).status === 400 &&
+    (await post(app, '/api/lmxin', { ten }, khach.token)).status === 400,
+    'Chỉ mời không nhận đơn mới và kiểm tra lại khi duyệt đơn cũ');
+  await lam({ loai: 'dang', noi: 'Chỉ dành cho thành viên' });
+  const tin = lm.noiBo.thongBao[0].id;
+  await lam({ loai: 'ghim', id: tin });
+  await lam({ loai: 'dang', noi: 'Lịch họp' });
+  ktra(lm.noiBo.thongBao[0].id === tin && (await gui(chu, { loai: 'dang', noi: ' ' })).status === 400,
+    'Tin ghim đứng trước tin mới và không đăng thông báo trống');
+  await lam(moi);
+  const ngoai = await xem(khach), congKhai = ngoai.ds.find(row => row.maLM === quy);
+  ktra(congKhai.mota === sua.mota && congKhai.tenChu === 'chuhoi' && congKhai.tuyen === 'moi' &&
+    !ngoai.loiMoi.length && !ngoai.noiBo && !JSON.stringify(ngoai).includes('Chỉ dành cho thành viên'),
+    'Hồ sơ công khai tách khỏi thông báo, lời mời và lịch sử nội bộ');
+  const thu = (await xem(ban)).loiMoi[0];
+  const now = app.tg.mocHoacGio();
+  ktra(thu.han === now + 259200 && (await gui(chu, moi)).status === 400 &&
+    (await gui(khach, { loai: 'nhan', id: thu.id })).status === 400, 'Mời 72 giờ, không trùng hay nhận hộ');
+  ktra(hopTac.nhacHopTac(app.kho.q, ban.id, thu.han - 1).loiMoi.length === 1 &&
+    !hopTac.nhacHopTac(app.kho.q, ban.id, thu.han).loiMoi.length, 'Lời mời biến mất đúng giây hết hạn');
+  await lam({ ...sua, tuyen: 'dong' });
+  ktra((await gui(ban, { loai: 'nhan', id: thu.id })).status === 400, 'Đóng tuyển chặn cả lời mời đã gửi');
+  await lam({ ...sua, tuyen: 'moi' });
+  return { chu, ban, khach, quy, thu, tin, ten };
+}
+
+async function moLaiCongDong(app, { chu, ban, khach, quy, thu, tin, ten }) {
+  const xem = async ai => (await get(app, '/api/lm', ai.token)).body;
+  let lm = await xem(chu);
+  const gui = (ai, dl) => post(app, '/api/lmcongdong', { quy, phien: lm.quy.phien, ...dl }, ai.token);
+  const lam = async dl => {
+    const res = await gui(chu, dl);
+    ktra(res.status === 200, dl.loai + ': ' + res.body.loi);
+    lm = await xem(chu);
+  };
+  ktra(lm.noiBo.thongBao[0].ghim && lm.noiBo.daMoi[0].id === thu.id &&
+    (await get(app, '/api/state', ban.token)).body.st.nhacHopTac.loiMoi[0].id === thu.id,
+    'Giữ ghim và lời mời qua khởi động lại');
+  const nhan = { loai: 'nhan', id: thu.id };
+  const doi = await Promise.all([1, 2].map(() => gui(ban, nhan)));
+  const thanhVien = await xem(ban);
+  ktra(doi.map(row => row.status).sort().join() === '200,400' && !thanhVien.xin.length &&
+    !thanhVien.loiMoi.length && !app.kho.q.lmMoiTim.get(thu.id, app.tg.mocHoacGio()) &&
+    thanhVien.noiBo.hoatDong.vao === 2 && thanhVien.noiBo.hoatDong.ganDay === 2,
+    'Chỉ vào một lần, dọn đơn và lời mời, ghi đúng số thành viên hoạt động');
+  lm = await xem(chu);
+  const tinMoi = lm.noiBo.thongBao[1].id;
+  ktra(thanhVien.noiBo.thongBao[0].id === tin && (await gui(ban, { loai: 'go', id: tin })).status === 400,
+    'Thành viên đọc được, không tự gỡ tin');
+  const phienCu = lm.quy.phien;
+  await lam({ loai: 'ghim', id: tinMoi });
+  ktra(lm.noiBo.thongBao[0].id === tinMoi && !lm.noiBo.thongBao[1].ghim &&
+    (await gui(chu, { loai: 'go', phien: phienCu, id: tinMoi })).status === 400,
+    'Đổi ghim chỉ còn một tin ghim, không gỡ bằng phiên cũ');
+  await lam({ loai: 'boGhim', id: tinMoi });
+  await lam({ loai: 'go', id: tinMoi });
+  const moi = { loai: 'moi', den: '#' + khach.id };
+  await lam(moi);
+  ktra((await gui(khach, { loai: 'tuChoi', id: lm.noiBo.daMoi[0].id })).status === 200 &&
+    !(await xem(khach)).loiMoi.length && !(await xem(ban)).noiBo.daMoi.length, 'Từ chối lời mời');
+  await lam(moi);
+  const rut = lm.noiBo.daMoi[0].id;
+  await lam({ loai: 'rut', id: rut });
+  ktra((await gui(khach, { loai: 'nhan', id: rut })).status === 400, 'Không nhận được thư đã thu hồi');
+  await lam(moi);
+  await post(app, '/api/lmchuyen', { tk: ban.id }, chu.token);
+  ktra(!(await xem(khach)).loiMoi.length, 'Đổi chủ huỷ lời mời của chủ trước');
+  await post(app, '/api/lmduoi', { tk: chu.id }, ban.token);
+  lm = await xem(ban);
+  ktra(!(await xem(chu)).noiBo && lm.noiBo.hoatDong.roi === 1 && lm.noiBo.lichSu[0].vao === 0 &&
+    lm.noiBo.hoatDong.so === 1, 'Thành viên bị loại không xem được tin; lịch sử giữ sự kiện rời');
+  await post(app, '/api/lam', { ten: 'lmra' }, ban.token);
+  await post(app, '/api/lmtao', { ten: 'Sao Mai', tag: 'SM' }, ban.token);
+  const moiLM = await xem(ban);
+  ktra(moiLM.quy.lm === ten && moiLM.quy.id !== quy && !moiLM.noiBo.thongBao.length &&
+    moiLM.noiBo.lichSu.length === 1 && (await post(app, '/api/lmxin', { ten, maLM: quy }, khach.token)).status === 400,
+    'Lập lại cùng tên không nhận tin, lịch sử hoặc đơn gửi theo mã cũ');
+}
+
 async function kiemTraHopTac(app, token, ben, betaToken) {
   var khach = await post(app, '/api/dangky', { ten: 'khachhd', hienthi: 'Bắc Đẩu', mk: 'test-demo' });
   var nguoiMua = khach.body.token;
@@ -1019,6 +1126,11 @@ async function main() {
     ktra(luuLM.kho.tram.xong && luuLM.kho.capLM === 4 && luuLM.kho.sucChua === 25000 &&
       luuLM.quy.thue === 5 && luuLM.quy.soDu === 106 && luuLM.kho.hang.length === 2,
       'Mở lại SQLite giữ ngân sách, công nghệ, công trình, xếp hạng và cấp độ');
+    const congDong = await kiemTraCongDong(reopened);
+    await reopened.stop();
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    await moLaiCongDong(reopened, congDong);
   } finally {
     if (reopened) await reopened.stop().catch(function () {});
     if (app) await app.stop().catch(function () {});

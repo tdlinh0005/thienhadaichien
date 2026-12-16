@@ -9,6 +9,7 @@
 var G = require('./rules.js').G;
 var dinhChien = require('./hop-tac.js').dinhChien;
 var khoLM = require('./kho-lien-minh.js');
+var congDong = require('./cong-dong.js');
 var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var schedulerEvents = require('./scheduler/events.js');
@@ -492,6 +493,10 @@ TheGioi.prototype.lmDuyetVoiQuyen = function (lmTen, ungVien, chapNhan) {
   if (chapNhan) {
     var don = this.kho.q.lmXinGet.get(lmTen, ungVien);
     if (!don) return 'Đơn xin này không còn tồn tại.';
+    var dq = this.kho.q.lmDiemCu.get(ungVien);
+    if (!dq || dq.lm) return 'Ứng viên không còn đủ điều kiện.';
+    var loiTuyen = congDong.dieuKien(this.kho.q.lmGet.get(lmTen), dq.diem, false);
+    if (loiTuyen) return loiTuyen;
     var kq = this.hanhDong(ungVien, 'lmvao', { ten: lmTen });
     if (!kq.st || kq.loi) {
       /* ứng viên đã vào LM khác trong lúc phiếu mở: dọn đơn để phiếu 'dat' không ma */
@@ -756,6 +761,8 @@ TheGioi.prototype._ghiNhieu = function (ds, now, schedulerLuu) {
     var cu = kho.q.lmDiemCu.get(x.tk);
     if (cu && cu.lm === x.lm && cu.diem === x.diem) return;
     if (cu && cu.lm !== x.lm) {
+      if (cu.lm) kho.q.lmGhiTV.run(x.st.ten, now, 0, cu.lm);
+      if (x.lm) kho.q.lmGhiTV.run(x.st.ten, now, 1, x.lm);
       if (cu.lm) kho.q.lmNhatKy.run(now, x.st.ten + ' rời liên minh.', cu.lm);
       if (x.lm) kho.q.lmNhatKy.run(now, x.st.ten + ' gia nhập liên minh.', x.lm);
     }
@@ -1719,6 +1726,7 @@ TheGioi.prototype.xoaTaiKhoan = function (tk, tenHienThi, options) {
         } else lmGiaiTan = lmChu.ten;
       }
       ghiMocLM(self.kho, stateRow && stateRow.lm, Math.floor(mutation.effectiveNowMs / 1000));
+      if (stateRow?.lm) self.kho.q.lmGhiTV.run(tenHienThi, Math.floor(mutation.effectiveNowMs / 1000), 0, stateRow.lm);
       if (stateRow?.lm) self.kho.q.lmNhatKy.run(Math.floor(mutation.effectiveNowMs / 1000),
         tenHienThi + ' rời vũ trụ.', stateRow.lm);
       self.kho.q.phienXoaCua.run(tk);
@@ -1762,7 +1770,9 @@ TheGioi.prototype.xoaTaiKhoan = function (tk, tenHienThi, options) {
     }
     /* ht / hamdang / dq / phien có ON DELETE CASCADE nên xoá theo;
        bảng tran giữ lại lịch sử để đối thủ vẫn tra được trận cũ. */
-    ghiMocLM(kho, kho.q.lmDiemCu.get(tk)?.lm, now);
+    var lmCu = kho.q.lmDiemCu.get(tk)?.lm;
+    ghiMocLM(kho, lmCu, now);
+    if (lmCu) kho.q.lmGhiTV.run(tenHienThi, now, 0, lmCu);
     kho.q.phienXoaCua.run(tk);
     kho.q.tkXoa.run(tk);
     if (lmGiaiTan) kho.q.chatLMXoa.run(lmGiaiTan);
@@ -1966,7 +1976,8 @@ TheGioi.prototype.giaoDichQuy = function (tk, dl) {
 TheGioi.prototype.lmDS = function () {
   return this.kho.q.lmDS.all().map(function (r) {
     return { ten: r.ten, tag: r.tag, sl: r.sl, diem: r.diem, chu: r.chu, mota: r.mota || '',
-      maLM: r.maLM, chinhThe: r.chinhThe || 'docTai' };
+      maLM: r.maLM, chinhThe: r.chinhThe || 'docTai', tenChu: r.tenChu, tao: r.tao,
+      tuyen: r.tuyen, diemMin: r.diemMin };
   });
 };
 TheGioi.prototype.lmTao = function (tk, ten, tag, chinhThe) {
@@ -2029,12 +2040,16 @@ TheGioi.prototype.lmThanhVien = function (ten, tk) {
   });
 };
 
-TheGioi.prototype.lmXin = function (tk, ten) {
+TheGioi.prototype.lmXin = function (tk, ten, maLM) {
   ten = String(ten || '').slice(0, 48);
   var dq = this.kho.q.dqGet.get(tk);
   if (!dq) return 'Đế quốc không tồn tại.';
   if (dq.lm) return 'Đang ở trong một liên minh khác.';
-  if (!this.kho.q.lmGet.get(ten)) return 'Liên minh này không tồn tại.';
+  var lm = this.kho.q.lmGet.get(ten);
+  if (!lm || (maLM !== undefined && this.kho.q.quyGet.get(ten)?.id !== maLM))
+    return 'Liên minh này không tồn tại.';
+  var loi = congDong.dieuKien(lm, dq.diem, false);
+  if (loi) return loi;
   if (this.kho.q.lmXinGet.get(ten, tk)) return 'Đã gửi đơn tới liên minh này rồi.';
   this.kho.q.lmXinThem.run(ten, tk, this.gameNow());
   return null;
@@ -2061,6 +2076,8 @@ TheGioi.prototype.lmDuyet = function (chu, ungVien, chapNhan) {
     this.kho.q.lmXinXoaCua.run(ungVien);
     return 'Người này đã vào một liên minh khác.';
   }
+  var loi = congDong.dieuKien(lm, dq.diem, false);
+  if (loi) return loi;
   var kq = this.hanhDong(ungVien, 'lmvao', { ten: lm.ten });
   if (!kq.st || kq.loi) return kq.loi || 'Không thể cập nhật đế quốc của người xin vào.';
   this.kho.q.lmXinXoaCua.run(ungVien);

@@ -110,7 +110,7 @@
   --font-so: var(--font-display);
 }
 </style>
-<style data-source="css/style.css" data-sha256="4f5944ba502e5b5c415794f4d0eddd4c27f36bb9e9833a4939a43a7d9989c15b">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+<style data-source="css/style.css" data-sha256="c5ba40bc9c267c30072dee3bea660e5c1f7924473f3eb4cf11f3eef00753d706">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
 /* Hallmark · macrostructure: Command Workbench · genre: atmospheric · tone: technical, commanding, cinematic-restrained · anchor: amber 55° · nav: N3 rail + N13 command palette · footer: Ft2 · contrast: computed core text/key-control pass · chrome/tokens/icons/honesty: pass · slop: static-pass, viewport-pending */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Command Workbench foundation
@@ -562,6 +562,18 @@ td.c,th.c{text-align:center}
 .lm-nhanh .nut{margin-inline-start:var(--space-lg)}
 #gop-lm .hang-lm{max-height:24rem;overflow:auto}
 #tram-tien-do progress{clear:both}
+.lm-cong-dong{list-style:none;margin:0;padding:0;overflow-wrap:anywhere}
+.lm-cong-dong li{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-xs);
+  border-top:1px solid var(--color-rule);padding:var(--space-sm) 0}
+.lm-cong-dong li>div{flex:1 1 18rem;min-width:0}
+.lm-cong-dong small{display:block;color:var(--color-ink-2)}
+.lm-cong-dong p,.cd-form p{white-space:pre-wrap;margin-block:var(--space-xs)}
+.lm-cong-dong .lm-ghim{border-inline-start:3px solid var(--color-accent);padding-left:var(--space-sm);
+  background:var(--color-paper-3)}
+.lm-ghim small{font-weight:600;color:var(--color-accent)}
+.lm-cong-dong .nut,#lm-noi-bo .nut{min-height:var(--size-control)}
+.cd-form textarea{width:100%;resize:vertical;min-height:6rem}
+#lm-noi-bo h3{margin-top:var(--space-md)}
 .hang-lm{padding:0;margin:0;list-style:none}
 .hang-lm li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm);
   border-top:1px solid var(--color-rule);padding:var(--space-sm) 0;align-items:baseline}
@@ -5698,7 +5710,7 @@ G.chay = function (st, ten, dl) {
   return f(st, dl || {}) || null;
 };
 
-/* source: js/ui/core.js sha256:4e9f2852e8130e8e7582a2d14e30a21f4929dad714be6a963e1645c063df69b7 */
+/* source: js/ui/core.js sha256:1f22f8671882ebb70832773f75f1e35f8967eb3b3562f05041590ffdcbfa16d7 */
 /* UI — lõi + tiện ích hiển thị (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U = {}, APP = window.APP = window.APP || {};
@@ -6075,6 +6087,7 @@ U.tinhViecCanXuLy = function (st) {
       });
     }
     nhacHan(nhac.hopDong, 'hopDong', 'Hợp đồng từ ', 'Xem giá và kho nhận trước khi ký hoặc từ chối.');
+    nhacHan(nhac.loiMoi, 'loiMoi', 'Lời mời từ ', 'Xem hồ sơ liên minh trước khi nhận lời hoặc từ chối.');
     nhacHan(nhac.deNghi, 'deNghi', 'Đề nghị đình chiến từ ', 'Ký hoặc từ chối trước khi đề nghị hết hạn.');
     nhacHan(nhac.sapHet, 'sapHet', 'Sắp hết đình chiến với ', 'Khi hết hạn, các lệnh chiến tranh cũ có thể tiếp tục.');
   }
@@ -6824,7 +6837,7 @@ U.htmlHangCanXuLy = function (a) {
 };
 
 
-/* source: js/ui/man.js sha256:da2ce1ec60c1322879e066905a00ad1b37a3ac190cfbbb0278ce642f847919a7 */
+/* source: js/ui/man.js sha256:d0f89dc658ffd44de96e9a4877e7a86a24dce2aa3066b1e2d5d9434984d452f5 */
 /* UI — các màn hình chính (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -7944,6 +7957,7 @@ U.m_lienminh = function () {
     }
     h += '<button class="nut xoa cach-tren-xs" data-act="lm-ra">Rời liên minh</button>';
   } else {
+    if (APP.mp && U.danhBaLM) return h + U.danhBaLM() + '</div></div>';
     h += '<p class="mo">Gia nhập liên minh để nhận <b>+5% sản lượng</b> và danh nghĩa trên bảng xếp hạng. ' +
       (APP.mp ? 'Bản nhiều người còn có kênh chat riêng; chủ liên minh phải duyệt đơn trước khi thành viên được vào.' : '') + '</p>'; // lint-allow-line
     var ds = U.nguon.dsLM();
