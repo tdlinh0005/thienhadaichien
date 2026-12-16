@@ -400,9 +400,17 @@ async function chay() {
     Math.round(metal0) + ' → ' + Math.round(metal1) + ')');
   await nhan(p2, '[data-act="tab-tc"][data-tab="sieuthi"]', '/api/cho?loai=sieuthi');
   ktra((await p2.locator('#gia-khop').textContent()).includes('Chưa có giao dịch'), 'Đăng bán chưa tạo giá');
+  await p2.click('#cung-cau > summary');
+  ktra(await p2.locator('#cung-metal strong').innerText() === '900' &&
+    !await p2.locator('#cung-metal svg[role="img"]').count(), '900 đơn vị đang bán chưa tạo lượng mua');
   await p2.fill('#mua-' + idDonP1.choId, '10');
   await nhan(p2, '[data-act="mua-don"][data-id="' + idDonP1.choId + '"]', '/api/cho/mua');
   await p2.locator('#gia-khop svg rect').waitFor({ state: 'attached' });
+  ktra(await p2.locator('#cung-metal strong').innerText() === '890' &&
+    await p2.locator('#cung-metal svg[role="img"]').count() === 2 &&
+    (await p2.innerText('#cung-metal')).includes('10 đơn vị đã khớp') &&
+    (await p2.innerText('#cung-metal')).includes('1 lượt khớp'), 'Tồn chợ, lượng và số lượt khớp sau mua');
+  await chup(p2, 'cung-cau');
   await p2.click('#gia-khop > summary');
   await p2.click('#gia-metal summary');
   ktra((await p2.locator('#gia-metal li').innerText()).includes('1 GL · 10 đơn vị') &&
@@ -556,6 +564,7 @@ async function chay() {
   ktra(await p2.isHidden('#lm-tag'), 'màn Liên Minh đang mở tự đổi khỏi trạng thái chờ sau khi được duyệt');
 
   /* dữ liệu thành viên cũng được nhịp nền lấy lại từ máy chủ */
+  await p2.waitForSelector('#noidung [data-act="chuyen-galana"][data-ten="Quốc Bình"]', { timeout: 15000 });
   var tv2 = await p2.locator('#noidung table tr').evaluateAll(function (rs) {
     return rs.filter(function (r) { return r.querySelector('td'); }).map(function (r) { return r.textContent; });
   });
@@ -722,8 +731,14 @@ async function chay() {
   await nhan(p2, '[data-act="hd-gui"]', '/api/hopdong');
   await p2.waitForSelector('#hop-dong');
   ktra((await p2.innerText('#hop-dong')).includes('Trinh Nghiệm'), 'Đã gửi hợp đồng cho đúng chỉ huy');
-  await vaoMan(pNgoai, 'taichinh');
-  await nhan(pNgoai, '[data-tab="hopdong"]', '/api/hopdong');
+  await nhan(p2, '#hop-dong [data-act="hd-doi-tac"]', '/api/hopdong');
+  await p2.waitForSelector('#doi-tac');
+  await pNgoai.evaluate(() => APP.hienLai());
+  await pNgoai.waitForSelector('button[data-viec="hopdong"]');
+  ktra(await pNgoai.locator('button[data-viec="hopdong"]').count() === 1, 'Một lời nhắc cho hợp đồng đến');
+  await nhan(pNgoai, 'button[data-viec="hopdong"]', '/api/hopdong');
+  ktra(await pNgoai.evaluate(() => U.tabTC === 'hopdong' && !MP.hopDong.doiTac.length),
+    'Mở đúng hợp đồng và không lộ danh sách đối tác của bên bán');
   await pNgoai.setViewportSize({ width: 320, height: 800 });
   ktra(await pNgoai.locator('#hop-dong').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
     el.innerText.includes('24 GL')), 'Hợp đồng ở 320px hiển thị đủ giá');
@@ -731,6 +746,40 @@ async function chay() {
   await nhan(pNgoai, '[data-act="hd-ky"]', '/api/hopdong');
   ktra(await pNgoai.evaluate(() => ST.planets[0].giaoHang.some(row => row.res === 'metal' && row.so === 12) &&
     ST.soGiaoDich[0].vi === -24), 'Ký hợp đồng trừ ví và tạo chuyến hàng');
+  await pNgoai.click('#lich-su-hd > summary');
+  ktra(await pNgoai.locator('#lich-su-hd').evaluate(el => el.innerText.includes('Đã ký') &&
+    el.scrollWidth <= el.clientWidth + 1 && !ST.nhacHopTac.hopDong.length), 'Lịch sử vừa màn hình, hết nhắc khi ký');
+  await chup(pNgoai, 'hop-dong-mobile');
+  await p2.evaluate(() => APP.hienLai());
+  await p2.click('#doi-tac [data-mau]');
+  ktra(await p2.inputValue('#hd-so') === '12' && await p2.inputValue('#hd-gia') === '2' &&
+    await p2.inputValue('#hd-res') === 'metal', 'Chào lại điền đúng mẫu mà chưa gửi');
+  await nhan(p2, '[data-act="hd-gui"]', '/api/hopdong');
+  await nhan(p2, '#hop-dong [data-loai="huy"]', '/api/hopdong');
+  await p2.click('#lich-su-hd > summary');
+  ktra((await p2.innerText('#lich-su-hd')).includes('Đã rút'), 'Rút hợp đồng mới vẫn giữ lịch sử');
+  await p2.click('#doi-tac [data-mau]');
+  await p2.selectOption('#hd-nhan', 'crystal');
+  await p2.fill('#hd-gia', '5');
+  await nhan(p2, '[data-act="hd-gui"]', '/api/hopdong');
+  await pNgoai.evaluate(() => APP.hienLai());
+  await pNgoai.waitForSelector('#hop-dong');
+  ktra((await pNgoai.innerText('#hop-dong')).includes('Giao 5 Thạch Anh → Nhận 12 Kim Loại'),
+    'Bên nhận xem chiều đổi đúng với kho của mình');
+  await pNgoai.click('[data-act="hd-tra-loi"][data-loai="ky"]');
+  await nhan(pNgoai, '[data-act="hd-ky"]', '/api/hopdong');
+  await pNgoai.click('[data-tab="thuongmai"]');
+  ktra(await pNgoai.locator('#so-thuong-mai').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+    el.innerText.includes('Đổi 5 Thạch Anh lấy 12 Kim Loại') && ST.thuongMai.chi === 24 && ST.huyHieu.traoDoi),
+  'Sổ giao thương 320px ghi đổi hàng riêng với giao dịch bằng GL');
+  await p2.evaluate(() => APP.hienLai());
+  await p2.waitForFunction(() => MP.hopDong.lichSu[0]?.resDoi === 'crystal');
+  await p2.click('#doi-tac [data-mau]');
+  ktra(await p2.inputValue('#hd-nhan') === 'crystal' && await p2.inputValue('#hd-gia') === '5',
+    'Chào lại hợp đồng đổi hàng không chuyển nhầm sang GL');
+  await p2.keyboard.press('Escape');
+  await nhan(p2, '#doi-tac [data-loai="boDoiTac"]', '/api/hopdong');
+  ktra(!await p2.locator('#doi-tac').count(), 'Bỏ lưu đối tác thành công');
   await pNgoai.setViewportSize({ width: 1100, height: 800 });
   await vaoMan(pNgoai, 'lienminh', '/api/lm');
   await pNgoai.fill('#lm-tag', 'BD');
@@ -739,10 +788,13 @@ async function chay() {
   await pNgoai.selectOption('#uoc-ben', { label: TEN_LM });
   await pNgoai.click('[data-act="uoc-mo"][data-loai="gui"]');
   await nhan(pNgoai, '[data-act="uoc-xac-nhan"]', '/api/hiepuoc');
-  await vaoMan(p1, 'lienminh', '/api/lm');
+  await vaoMan(p1, 'tongquan');
+  await p1.evaluate(() => APP.hienLai());
+  await nhan(p1, 'button[data-alert-key^="deNghi:"]', '/api/lm');
   await p1.click('[data-act="uoc-mo"][data-loai="ky"]');
   await nhan(p1, '[data-act="uoc-xac-nhan"]', '/api/hiepuoc');
   await p1.waitForFunction(() => MP.lm.hoSo.thanhTich.hiepUoc === 1);
+  ktra(await p1.evaluate(() => !ST.nhacHopTac.deNghi.length), 'Đã ký đình chiến không còn nhắc');
   await p1.click('#nhat-ky-lm > summary');
   ktra((await p1.innerText('#nhat-ky-lm')).includes('Ký đình chiến 7 ngày với [BD] Bắc Đẩu') &&
     (await p1.innerText('#thanh-tich-lm')).includes('1.000 GL'), 'Hiệp ước và thành tích hiện trong hồ sơ');
@@ -840,8 +892,8 @@ async function chay() {
   await chonMan(p1, 'taikhoan');
   await nhan(p1, '[data-act="dangxuat"]', '/api/dangxuat');
   var daDonCache = await p1.evaluate('MP.chat === null && MP.lm === null && U.mp === null && U.man === "tongquan" && ' +
-    '!document.querySelector("#noidung").textContent && !document.querySelector("#dn-mk").value && ' +
-    '!document.querySelector("#dk-mk").value && ' +
+    'MP.hopDong === null && !document.querySelector("#noidung").textContent && ' +
+    '!document.querySelector("#dn-mk").value && !document.querySelector("#dk-mk").value && ' +
     'getComputedStyle(document.querySelector("#form-dn")).display !== "none"'
   );
   ktra(daDonCache, 'đăng xuất xoá cache, mật khẩu DOM và reset về form đăng nhập');
@@ -1005,6 +1057,63 @@ async function chay() {
   }
   await p3.setViewportSize({ width: 390, height: 844 });
   await chup(p3, 'mobile-tongquan');
+  await p3.setViewportSize({ width: 320, height: 800 });
+  await p3.evaluate(() => U.denMan('taichinh'));
+  await nhan(p3, '[data-tab="tudo"]', '/api/cho?loai=tudo');
+  await p3.click('[data-act="dat-mua"]');
+  await p3.selectOption('#dat-res', 'food');
+  await p3.fill('#dat-so', '10');
+  await p3.fill('#dat-gia', '4');
+  await p3.selectOption('#dat-han', '24');
+  ktra((await p3.innerText('#dat-tong')).includes('40 GL'), 'Báo trước số tiền tối đa');
+  await nhan(p3, '[data-act="xac-nhan-mua"]', '/api/cho/dat-mua');
+  ktra(await p3.locator('#so-lenh').evaluate(el => el.innerText.includes('Còn giữ 40 GL') &&
+    el.scrollWidth <= el.clientWidth + 1), 'Lệnh mua tại 320px hiển thị tiền đã giữ');
+  await vaoMan(p1, 'taichinh');
+  await nhan(p1, '[data-tab="tudo"]', '/api/cho?loai=tudo');
+  ktra((await p1.innerText('.gia-mua')).includes('4 GL'), 'Bên bán thấy giá mua tốt nhất');
+  ktra(await p3.isVisible('#lenh-cua-ta time'), 'Hiện đếm ngược của lệnh mua có hạn');
+  await p1.click('#do-sau > summary');
+  ktra((await p1.innerText('#sau-food .sau-mua')).includes('Cộng 10') &&
+    (await p1.innerText('#sau-food .sau-ban')).includes('Chưa có lệnh'), 'Độ sâu tách hai chiều mua bán');
+  await p1.click('[data-act="gia-mo"]');
+  await p1.selectOption('#canh-res', 'food');
+  await p1.selectOption('#canh-ben', 'ban');
+  await p1.fill('#canh-nguong', '4');
+  await nhan(p1, '[data-act="gia-luu"]', '/api/cho/canh-gia');
+  ktra((await p1.innerText('#canh-gia')).includes('Đạt ngưỡng'), 'Cảnh báo ở đúng ngưỡng mua tốt nhất');
+  await vaoMan(p1, 'tongquan');
+  await nhan(p1, 'button[data-alert-key="gia:tudo:ban:food"]', '/api/cho?loai=tudo');
+  ktra(await p1.evaluate(() => U.man === 'taichinh' && U.tabTC === 'tudo'), 'Lời nhắc mở đúng chợ');
+  await nhan(p1, '[data-act="gia-bo"]', '/api/cho/canh-gia');
+  ktra(await p1.evaluate(() => !ST.nhacGia.length && !ST.canhGia.length), 'Ngừng theo dõi xoá cả lời nhắc');
+  await p1.selectOption('#ban-han', '6');
+  await p1.fill('#ban-food', '6');
+  await p1.fill('#ban-gia', '3');
+  await nhan(p1, '[data-act="dang-ban"]', '/api/cho');
+  await p3.evaluate(() => APP.hienLai());
+  await p3.waitForFunction(() => MP.cho.lenhMua[0]?.so === 4);
+  ktra((await p3.innerText('#lenh-cua-ta')).includes('Còn giữ 16 GL'), 'Tự cập nhật lệnh khớp một phần');
+  await nhan(p3, '[data-act="huy-mua"]', '/api/cho/huy-mua');
+  ktra(await p3.evaluate(() => !MP.cho.lenhMua.length && ST.soGiaoDich[0].vi === 16), 'Huỷ hoàn đúng số GL');
+  await p3.click('[data-tab="thuongmai"]');
+  ktra((await p3.innerText('#so-thuong-mai')).includes('Chi 24 GL'), 'Sổ chỉ tính chi đã khớp');
+  ktra(await p3.locator('#bao-cao-cho').evaluate(el => el.querySelectorAll('dl').length === 3 &&
+    el.scrollWidth <= el.clientWidth + 1 && el.innerText.includes('Tháng này')), 'Ba kỳ báo cáo ở 320px');
+  await p1.fill('#ban-food', '2');
+  await p1.fill('#ban-gia', '5');
+  await p1.selectOption('#ban-han', '24');
+  await nhan(p1, '[data-act="dang-ban"]', '/api/cho');
+  ktra(await p1.evaluate(() => ST.choDon.some(row => row.res === 'food' && row.han - row.taoAt === 86400)),
+    'Hạn của đơn bán tính từ khi đăng');
+  await nhan(p3, '[data-tab="tudo"]', '/api/cho?loai=tudo');
+  await p3.click('#do-sau > summary');
+  ktra(await p3.locator('#sau-food').evaluate(el => el.innerText.includes('5 GL') &&
+    el.scrollWidth <= el.clientWidth + 1), 'Độ sâu tại 320px hiển thị giá chào bán');
+  await vaoMan(p1, 'xephang', '/api/xephang');
+  await nhan(p1, '[data-act="xh-loai"][data-loai="cho"]', '/api/xephang?loai=cho');
+  ktra((await p1.innerText('#hang-thuong-nhan')).includes('22 GL') &&
+    (await p1.innerText('#hang-thuong-nhan')).includes('Lê Vũ (ta)'), 'Thương nhân chỉ xếp theo chợ công khai');
 
   /* ---------- 9. save một người: slot localStorage v6, state v3 → v7 ---------- */
   var ctxSolo = await browser.newContext({ viewport: { width: 1100, height: 800 }, locale: 'vi-VN' });
@@ -1147,7 +1256,11 @@ async function chay() {
   await pSolo.fill('#mua-npc-metal', '5');
   await pSolo.click('[data-act="mua-don"][data-id="npc-metal"]');
   await pSolo.click('#gia-khop > summary');
+  await pSolo.click('#cung-cau > summary');
   await pSolo.setViewportSize({ width: 320, height: 800 });
+  ktra(await pSolo.locator('#cung-metal').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+    el.innerText.includes('5 đơn vị đã khớp') && el.querySelector('strong').textContent ===
+      G.so(Math.floor(ST.npcCho.metal.con))), 'Chợ solo hiển thị kho NPC và lượng khớp riêng tại 320px');
   ktra(await pSolo.locator('.bieu-gia svg').evaluate(el => el.getBoundingClientRect().right <= innerWidth + 1 &&
     el.querySelector('title').textContent.includes('1 GL · 5 đơn vị')), 'Giá NPC với chữ lớn ở 320px');
   await pSolo.setViewportSize({ width: 1100, height: 800 });

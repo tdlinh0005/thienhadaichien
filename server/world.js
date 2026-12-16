@@ -8,6 +8,7 @@
 'use strict';
 var G = require('./rules.js').G;
 var dinhChien = require('./hop-tac.js').dinhChien;
+var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var schedulerEvents = require('./scheduler/events.js');
 
@@ -304,6 +305,12 @@ TheGioi.prototype.veHook = function () {
     npcMoi: function (n) { W.npcGhi(n); },
     pheLieu: function (key) { return W.plLay(key); },
     xepHang: function (st, loai) { return W.xepHangCho(st, loai); },
+    donHetHan: function (now) {
+      const tk = W.chuHienTai();
+      if (!tk || !W.kho.transactionDepth) throw new Error('CHO_EXPIRY_CONTEXT');
+      W.kho.q.donHetBan.run(tk, now);
+      W.kho.q.donHetMua.run(tk, now);
+    },
     kiemTraGui: function (st, p, den, mission) { return W.kiemTraGui(st, p, den, mission); },
     kiemTraGiu: function (st, f, o) { return W.kiemTraGiu(st, f, o); },
     danhNguoi: function (st, f, o, veNha) { W.danhNguoi(st, f, o, veNha); },
@@ -543,127 +550,19 @@ TheGioi.prototype.mocHoacGio = function () {
   return this._schedulerMutation ? Math.floor(this._schedulerMutation.effectiveNowMs / 1000) : this.gameNow();
 };
 
-/* Người chơi đăng bán: luật kiểm tra trên state thật rồi mirror xuống bảng `cho`. */
-TheGioi.prototype.choDangBan = function (tk, pi, loai, res, so, gia) {
-  var d = this.nap(tk);
-  if (!d) return 'Đế quốc không tồn tại.';
-  if (this.dangTick.has(tk))
-    return 'Đế quốc đang được xử lý, thử lại sau một nhịp.';
-  this.batDau();
-  this.dangTick.add(tk); this.chuStack.push(tk);
-  try {
-    G.tick(d.st, this.mocHoacGio());
-    var loi = G.dangBan(d.st, Math.max(0, Math.floor(+pi || 0)), loai === 'tudo' ? 'tudo' : 'sieuthi',
-      String(res || '').slice(0, 10), so, gia);
-    if (loi) { this.ketThuc(false); this.chuStack.pop(); this.dangTick.delete(tk); return loi; }
-    var donMoi = d.st.choDon[d.st.choDon.length - 1];
-    if (donMoi) {
-      donMoi.pi = Math.max(0, Math.floor(+pi || 0));   // nhớ hành tinh để huỷ hoàn đúng kho
-      var self1 = this;
-      this.choChay(function () {
-        self1.kho.q.choThem.run(loai === 'tudo' ? 'tudo' : 'sieuthi', tk,
-          donMoi.res, donMoi.soConLai, donMoi.gia, d.st.now);
-        donMoi.choId = Number(self1.kho.db.prepare('SELECT last_insert_rowid() AS i').get().i);
-      });
-    }
-    this.luu(tk, d.st);
-    this.chuStack.pop(); this.dangTick.delete(tk);
-    this.ketThuc();
-    return null;
-  } catch (e) { try { this.ketThuc(false); } catch (e2) { } this.chuStack.pop(); this.dangTick.delete(tk); throw e; }
+TheGioi.prototype.choDangBan = function (tk, pi, loai, res, so, gia, gio) {
+  return thuongMai.giaoDich(this, tk, 'ban', { pi, loai, res, so, gia, gio });
 };
 
-/* Mua đơn của người khác: unit-of-work bọc cả hai đế quốc. */
-TheGioi.prototype.choMua = function (tkA, choId, so, pi = 0) {
-  choId = Math.floor(+choId);
-  var hang = this.kho.q.choGet.get(choId);
-  if (!hang || hang.so <= 0) return 'Đơn này vừa hết hàng hoặc đã bị huỷ.';
-  if (hang.tk === tkA) return 'Không thể tự mua đơn của chính mình.';
-  so = Math.max(1, Math.floor(+so || 0));
-  if (so > hang.so) so = hang.so;
-
-  if (this.dangTick.has(hang.tk) || this.dangTick.has(tkA))
-    return 'Một trong hai đế quốc đang được xử lý, thử lại sau một nhịp.';
-  var a = this.nap(tkA), b = this.nap(hang.tk);
-  if (!a || !b) return 'Một trong hai đế quốc không còn trong vũ trụ.';
-  this.batDau();
-  try {
-    /* Khoá ĐỐI XỨNG: tick state của ai thì chủ state đó phải nằm trên chuStack,
-     * vì mọi hook luật (danhNguoi/doThamNguoi/luu phản bội…) tra chuHienTai()
-     * để biết "đang xử lý của ai". Tick theo thứ tự id tăng để tránh khoá chéo.
-     * chuStack push/pop CỤC BỘ quanh từng lệnh G.tick (như danhNguoi): tick của
-     * ai thì đỉnh chuStack phải là chủ state đó, không phải id còn lại. */
-    var capTk = [tkA, hang.tk].sort(function (x, y) { return x - y; });
-    for (var k = 0; k < capTk.length; k++) this.dangTick.add(capTk[k]);
-    var gio = this.mocHoacGio();
-    for (k = 0; k < capTk.length; k++) {
-      var dK = capTk[k] === tkA ? a : b;
-      this.chuStack.push(capTk[k]);
-      try { G.tick(dK.st, gio); }
-      finally { this.chuStack.pop(); }
-    }
-    /* tìm đơn tương ứng trong st.choDon của người bán */
-    var donBan = null, i;
-    for (i = 0; i < b.st.choDon.length; i++)
-      if (b.st.choDon[i].choId === choId) { donBan = b.st.choDon[i]; break; }
-    if (!donBan || donBan.soConLai <= 0) { this.ketThuc(false); return 'Đơn này vừa hết hàng.'; }
-    if (donBan.soConLai < so) so = donBan.soConLai;
-    var tongGL = Math.ceil(so * donBan.gia);
-    var thue = donBan.loai === 'sieuthi' ? G.KINH_TE_V1.thueSieuThi : G.KINH_TE_V1.thueTuDo;
-    if (a.st.galana < tongGL) { this.ketThuc(false); return 'Cần ' + G.so(tongGL) + ' Galana.'; }
-    var pa = a.st.planets[pi];
-    if (!Number.isInteger(pi) || !pa) { this.ketThuc(false); return 'Hành tinh nhận không tồn tại.'; }
-    a.st.galana -= tongGL;
-    G.ghiSo(a.st, 'mua', -tongGL);
-    G.ghiSo(b.st, 'ban', Math.floor(tongGL * (1 - thue)));
-    if (hang.loai === 'sieuthi') G.ghiThueDauTu(b.st, tongGL - Math.floor(tongGL * (1 - thue)));
-    b.st.galana += Math.floor(tongGL * (1 - thue));       // người bán nhận sau thuế
-    donBan.soConLai -= so;
-    donBan.daBan = (donBan.daBan || 0) + so;
-    donBan.thuNhap = (donBan.thuNhap || 0) + Math.floor(tongGL * (1 - thue));
-    var resTen = G.byId(G.RES, donBan.res).ten;
-    if (hang.loai === 'sieuthi') {
-      pa.res[donBan.res] = (pa.res[donBan.res] || 0) + so;
-    } else {
-      pa.giaoHang = pa.giaoHang || [];
-      pa.giaoHang.push({ res: donBan.res, so: so, xongAt: a.st.now + G.KINH_TE_V1.giaoHangGiay });
-    }
-    var self2 = this;
-    this.choChay(function () {
-      var ngay = G.ngayVN(gio);
-      self2.kho.q.choTru.run(so, choId);
-      self2.kho.q.giaKhop.run(ngay, hang.loai, donBan.res, so, tongGL);
-      self2.kho.q.giaDonCu.run(ngay - 29);
-    });
-    if (donBan.soConLai <= 0) {
-      /* đơn cạn: xoá khỏi bảng chung VÀ khỏi projection state người bán */
-      this.choChay(function () { self2.kho.q.choXoaId.run(choId); });
-      var idx = b.st.choDon.indexOf(donBan);
-      if (idx >= 0) b.st.choDon.splice(idx, 1);
-    }
-    G.tin(b.st, 'tiepte', 'Bán được ' + G.so(so) + ' ' + resTen,
-      'Nhận ' + G.so(Math.floor(tongGL * (1 - thue))) + ' Galana sau thuế từ ' + a.st.ten + '.');
-    G.tin(a.st, 'tiepte', 'Mua ' + G.so(so) + ' ' + resTen + ' từ ' + b.st.ten,
-      'Trả ' + G.so(tongGL) + ' Galana' +
-      (hang.loai === 'tudo' ? '; hàng về sau 6 giờ.' : '.'));
-    this.luu(tkA, a.st);
-    this.luu(hang.tk, b.st);
-    this.ketThuc();
-    return null;
-  } catch (e) {
-    try { this.ketThuc(false); } catch (e2) { }
-    throw e;
-  } finally {
-    this.dangTick.delete(tkA);
-    this.dangTick.delete(hang.tk);
-  }
+TheGioi.prototype.choMua = function (tk, id, so, pi = 0) {
+  return thuongMai.giaoDich(this, tk, 'ngay', { id, so, pi });
 };
 
 /* Huỷ đơn: hoàn tài nguyên còn lại trong state, xoá khỏi bảng chung. */
 TheGioi.prototype.choHuy = function (tk, choId) {
   choId = Math.floor(+choId);
   var hang = this.kho.q.choGet.get(choId);
-  if (!hang || hang.tk !== tk) return 'Không có đơn này của ta.';
+  if (!hang || hang.tk !== tk || (hang.han && hang.han <= this.mocHoacGio())) return 'Không có đơn này của ta.';
   var d = this.nap(tk);
   if (!d) return 'Đế quốc không tồn tại.';
   this.batDau();
@@ -685,9 +584,9 @@ TheGioi.prototype.choHuy = function (tk, choId) {
 };
 
 /* Danh sách đơn mở một loại cho /api/cho. */
-TheGioi.prototype.choDS = function (loai) {
+TheGioi.prototype.choDS = function (loai, now = this.mocHoacGio()) {
   var loaiChuan = loai === 'tudo' ? 'tudo' : 'sieuthi';
-  return { loai: loaiChuan, don: this.kho.q.choMoLoai.all(loaiChuan) };
+  return { loai: loaiChuan, don: this.kho.q.choMoLoai.all(loaiChuan, now) };
 };
 
 TheGioi.prototype.laDongMinh = function (tkA, tkD) {
@@ -1548,6 +1447,11 @@ function moTaRes(o) {
 
 /* ------------------------------------------------------------- bảng xếp hạng */
 TheGioi.prototype.xepHangCho = function (st, loai) {
+  if (loai === 'cho') {
+    return this.kho.q.hangCho.all().map(function (row, index) {
+      return { ...row, hang: index + 1, ta: !!st && st.ten === row.ten };
+    });
+  }
   if (loai === 'lm') {
     var ngay = G.ngayVN(this.gameNow());
     return this.kho.q.lmDS.all().slice(0, 200).map(function (row, index) {

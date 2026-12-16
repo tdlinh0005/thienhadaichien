@@ -358,6 +358,35 @@ U.tinhViecCanXuLy = function (st) {
   }
 
   /* P2 — ngưỡng sức chứa và hàng đợi. */
+  if (APP.mp && st.nhacHopTac) {
+    var nhac = st.nhacHopTac;
+    function nhacHan(ds, nguon, tieuDe, noiDung) {
+      var laHD = nguon === 'hopDong';
+      (ds || []).forEach(function (row) {
+        if (row.han <= st.now) return;
+        var khoa = nguon + ':' + row.id;
+        them({
+          id: khoa, source: nguon, priority: 2, severity: nguon === 'sapHet' ? 'warning' : 'info',
+          scope: laHD ? 'Giao dịch riêng' : 'Ngoại giao', title: tieuDe + row.ten,
+          consequence: noiDung, etaAt: row.han, dedupeKey: khoa,
+          action: { label: laHD ? 'Mở Hợp đồng' : 'Mở Liên Minh', man: laHD ? 'taichinh' : 'lienminh' }
+        });
+      });
+    }
+    nhacHan(nhac.hopDong, 'hopDong', 'Hợp đồng từ ', 'Xem giá và kho nhận trước khi ký hoặc từ chối.');
+    nhacHan(nhac.deNghi, 'deNghi', 'Đề nghị đình chiến từ ', 'Ký hoặc từ chối trước khi đề nghị hết hạn.');
+    nhacHan(nhac.sapHet, 'sapHet', 'Sắp hết đình chiến với ', 'Khi hết hạn, các lệnh chiến tranh cũ có thể tiếp tục.');
+  }
+  if (APP.mp) (st.nhacGia || []).forEach(function (row) {
+    var mua = row.ben === 'mua', khoa = 'gia:' + row.loai + ':' + row.ben + ':' + row.res;
+    them({
+      id: khoa, dedupeKey: khoa, source: row.loai, priority: 2, severity: 'info',
+      scope: row.loai === 'tudo' ? 'Thị Trường Tự Do' : 'Siêu Thị',
+      title: (mua ? 'Mua ' : 'Bán ') + G.byId(G.RES, row.res).ten + ' với giá ' + G.so(row.tot) + ' GL',
+      consequence: 'Đạt ngưỡng ' + (mua ? '≤ ' : '≥ ') + G.so(row.gia) + ' GL. Giá có thể đổi khi đặt lệnh.',
+      action: { label: 'Mở chợ', man: 'taichinh' }
+    });
+  });
   for (i = 0; i < ps.length; i++) {
     var p2 = ps[i], key2 = U.keyHanhTinh(p2) || 'pi-' + i;
     var cap = null, maxRatio = 0, maxRes = null;
@@ -433,7 +462,7 @@ U.tinhViecCanXuLy = function (st) {
   var thuTu = {
     npc_inbound_attack: 0, pvp_inbound_attack: 0,
     maintenance_debt: 10, food_deficit: 20, power_deficit: 30, research_retry: 40,
-    low_stock: 41, maintenance_risk: 42,
+    low_stock: 41, maintenance_risk: 42, hopDong: 45, deNghi: 45, sapHet: 45, sieuthi: 46, tudo: 46,
     storage_capacity: 50, build_queue_capacity: 60, land_capacity: 65, population_capacity: 66, fleet_capacity: 70,
     friendly_inbound: 80, unread_messages: 90
   };
@@ -447,6 +476,7 @@ U.tinhViecCanXuLy = function (st) {
     var sa = thuTu[a.source] === undefined ? 999 : thuTu[a.source];
     var sb = thuTu[b.source] === undefined ? 999 : thuTu[b.source];
     if (sa !== sb) return sa - sb;
+    if (sa === 45 && a.etaAt !== b.etaAt) return a.etaAt - b.etaAt;
     if (a.scope !== b.scope) return a.scope < b.scope ? -1 : 1;
     return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
   });
@@ -561,6 +591,9 @@ U.sigTrangThaiUI = function (st) {
     tietKiem: tongQuanLive ? Math.floor(st.nganHang?.soDu || 0) : null,
     ngayCho: (U.man === 'taichinh' || U.man === 'bangtin') && G.ngayVN ? G.ngayVN(st.now) : null,
     donSolo: xemCho && !APP.mp ? st.choDon : null,
+    canhGia: xemCho && APP.mp ? st.canhGia : null,
+    giaoThuong: APP.mp && (tongQuanLive || U.man === 'taichinh') ?
+      [st.thuongMai?.luot, st.thuongMai?.luotDoi] : null,
     empire: [ps.length, (st.msgs || []).length, (st.fleets || []).length, (st.toi || []).length,
       bt.cycle || 0, bt.missStreak || 0, bt.arrearsGalana > 0, (st.nk || []).length,
       (st.nk && st.nk[0]) ? [st.nk[0].t || 0, st.nk[0].s || ''] : null, st.lm ? st.lm.ten : ''],

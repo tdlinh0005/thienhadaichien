@@ -110,7 +110,7 @@
   --font-so: var(--font-display);
 }
 </style>
-<style data-source="css/style.css" data-sha256="e08bb8c36947796861944a3ba37b8847f34bb7df3be641c1afd2ec75a4bc3a34">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+<style data-source="css/style.css" data-sha256="d2e54b5b86ec94632744a87d1f07855f0e0099bcc205b14ab5b4645b8b52e547">/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
 /* Hallmark · macrostructure: Command Workbench · genre: atmospheric · tone: technical, commanding, cinematic-restrained · anchor: amber 55° · nav: N3 rail + N13 command palette · footer: Ft2 · contrast: computed core text/key-control pass · chrome/tokens/icons/honesty: pass · slop: static-pass, viewport-pending */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Command Workbench foundation
@@ -129,6 +129,10 @@ html.chu-lon{font-size:112.5%}
 .muc-tieu progress,.bieu-gia svg{display:block;width:100%;accent-color:var(--color-accent)}
 .bieu-gia svg{background:var(--color-paper);border-bottom:1px solid var(--color-rule)}
 .bieu-gia ol{max-height:14rem;overflow:auto;font-variant-numeric:tabular-nums}
+.nhip-cho>div{padding:var(--space-sm);background:var(--color-paper-3);overflow-wrap:anywhere}
+.nhip-cho svg{display:block;width:100%;background:var(--color-paper);margin-block:var(--space-xs)}
+.nhip-cho small{display:block;font-variant-numeric:tabular-nums}
+.nhip-cho .sz{color:var(--color-ink);margin-top:var(--space-sm)}
 body{
   color:var(--color-ink-2);
   font:var(--text-base)/1.6 var(--font-body);
@@ -503,6 +507,35 @@ td.c,th.c{text-align:center}
 .de-nghi li>div{min-width:0}
 .de-nghi small{display:block;color:var(--color-ink-2);font-variant-numeric:tabular-nums}
 .de-nghi b{display:block;font:600 var(--text-md)/1.5 var(--font-display)}
+.so-lenh{border-block:1px solid var(--color-rule);padding-block:var(--space-md);overflow-wrap:anywhere}
+.so-lenh h3{margin:0}
+.so-lenh button{min-height:var(--size-control)}
+.han-cho{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;margin-block:var(--space-sm)}
+.han-cho select{max-width:100%;min-height:var(--size-control)}
+.cap-gia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-xs);
+  padding-block:var(--space-sm);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.cap-gia h4{grid-column:1/-1;text-align:center;margin:0}
+.cap-gia strong,.cap-gia b{color:var(--tint-gia)}
+.sau-mua{--tint-gia:var(--color-success);text-align:right}
+.sau-ban{--tint-gia:var(--color-warning)}
+.cap-gia li{position:relative;isolation:isolate;padding:var(--space-xs);border-block-end:1px solid var(--color-rule)}
+.cap-gia li>*{display:block}
+.cap-gia li i{position:absolute;z-index:-1;inset-block:var(--space-3xs);background:var(--tint-gia);opacity:.12}
+.sau-mua li i{right:0}
+.sau-ban li i{left:0}
+.cap-gia li small{color:var(--color-ink-2)}
+#bao-cao-cho .luoi>div{background:var(--color-paper-3);padding:var(--space-sm);overflow-wrap:anywhere}
+#bao-cao-cho dl>div{display:flex;flex-wrap:wrap;gap:var(--space-2xs);justify-content:space-between}
+#bao-cao-cho dl>div:nth-child(3){border-top:1px solid var(--color-rule-strong);color:var(--color-ink)}
+#bao-cao-cho dd{margin:0}
+.gia-mua,.dong-tien{list-style:none;padding:0;display:grid;gap:var(--space-xs);font-variant-numeric:tabular-nums}
+.gia-mua li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-xs);
+  background:var(--color-paper-3);border-left:3px solid var(--color-success);padding:var(--space-xs)}
+.gia-mua b{color:var(--color-success)}
+.dong-tien{grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));overflow-wrap:anywhere}
+.dong-tien>div{padding:var(--space-sm);border-block-start:2px solid var(--color-rule-strong)}
+.dong-tien>div:last-child{border-color:var(--color-accent)}
+.dong-tien dd{margin:0;font:600 var(--text-lg)/1.5 var(--font-display)}
 #uoc-ben{max-width:100%;min-width:0;min-height:44px}
 #thanh-tich-lm{overflow-wrap:anywhere}
 .quy-lenh b{margin-right:auto;color:var(--color-accent);font-size:var(--text-xl);overflow-wrap:anywhere}
@@ -2288,7 +2321,7 @@ G.nangCapState = function (st, activatedAt) {
   return st;
 };
 
-/* source: js/engine.js sha256:9bead47a2610bd0c735945c992c92fcce8f56b21947ec0b63e4a7af2458cc745 */
+/* source: js/engine.js sha256:8c590ba124ecf34d8744851713a9c67d85bd96d5da398d018babc7fe50f87624 */
 /* THIÊN HÀ ĐẠI CHIẾN — lõi mô phỏng
  * Toàn bộ game chạy theo mốc thời gian thực: state chỉ lưu các mốc, mỗi lần
  * tick (hoặc mở lại game sau nhiều giờ) engine tua lại từng sự kiện theo
@@ -3195,7 +3228,7 @@ G.ghiThueNgay = function (st, tu, den, moiGio) {
 };
 
 G.ghiSo = function (st, loai, vi, gui, luc) {
-  G.ghiThuChi(st, loai, vi + (gui || 0), luc);
+  if (loai !== 'giuCho' && loai !== 'hoanCho') G.ghiThuChi(st, loai, vi + (gui || 0), luc);
   var ds = st.soGiaoDich || (st.soGiaoDich = []);
   ds.unshift({ t: luc ?? st.now, loai: loai, vi: vi, gui: gui || 0, soDu: st.nganHang.soDu });
   if (ds.length > 60) ds.length = 60;
@@ -3238,7 +3271,7 @@ G.ghi = function (st, s) {
   if (st.nk.length > 120) st.nk.length = 120;
 };
 
-/* source: js/thitruong.js sha256:2b22f597508da7424163623eabaab6847e3c934dd2e113677d8f83d1b346cf0b */
+/* source: js/thitruong.js sha256:76e9cd38450c4b57d03a3fc4b29e7c69e7ea4b9065e66e63e4316335c9c59a47 */
 /* =========================================================================
  * THIÊN HÀ ĐẠI CHIẾN — Thị trường v7 (Siêu Thị Thiên Hà & Thị Trường Tự Do)
  * -------------------------------------------------------------------------
@@ -3419,6 +3452,32 @@ G.khoHoanDon = function (st, don) {
   return st.planets.find(function (planet) { return G.tdKey(planet.c) === don.noiBan; }) || st.planets[0];
 };
 
+G.hanCho = function (st) {
+  var han = Infinity;
+  for (var don of st.choDon || []) if (don.han > 0) han = Math.min(han, don.han);
+  for (var mua of st.giuCho || []) han = Math.min(han, mua.han);
+  return han;
+};
+
+G.hoanLenh = function (st) {
+  st.choDon = st.choDon.filter(function (don) {
+    if (!don.han || don.han > st.now) return true;
+    var kho = G.khoHoanDon(st, don);
+    kho.res[don.res] += don.soConLai;
+    G.tin(st, 'tiepte', 'Đơn bán #' + don.choId + ' hết hạn', 'Hoàn ' + G.so(don.soConLai) + ' ' +
+      G.byId(G.RES, don.res).ten + ' về ' + kho.ten + '.');
+    return false;
+  });
+  if (st.giuCho) st.giuCho = st.giuCho.filter(function (don) {
+    if (don.han > st.now) return true;
+    st.galana += don.tien;
+    G.ghiSo(st, 'hoanCho', don.tien);
+    G.tin(st, 'tiepte', 'Lệnh mua #' + don.id + ' hết hạn', 'Hoàn ' + G.so(don.tien) + ' GL vào ví.');
+    return false;
+  });
+  if (G.HOOK?.donHetHan) G.HOOK.donHetHan(st.now);
+};
+
 G.ghiThueDauTu = function (st, thue) {
   var quy = st.dauTuST;
   if (quy && quy.von > 0 && st.now < quy.ketThucAt) quy.thue = (quy.thue || 0) + thue;
@@ -3481,7 +3540,7 @@ G.tickCho = function (st, t) {
   }
 };
 
-/* source: js/fleet.js sha256:026114f2c4cbe91a669978c0073f6c08fd8b9175880d72695e2b74095d9be90c */
+/* source: js/fleet.js sha256:50e5b90ae4f392489379a1bdd8d1811381f167beb8808858fbfc377237a7fa2f */
 /* THIÊN HÀ ĐẠI CHIẾN — hạm đội, nhiệm vụ, bảo trì, dòng thời gian
  * Hai cơ chế lấy nguyên từ bản gốc:
  *   1) Hạm đội được ĐỔI MỤC TIÊU NGAY KHI ĐANG BAY (trả phí Galana).
@@ -4745,6 +4804,9 @@ function nextTimelineCandidate(st, ownerAccountId, options, localOnly) {
   }
   if (isFinite(giaoLuc)) best = candidate('LOCAL_EVENT', giaoLuc, 0, 0,
     'market-delivery', null, function () { G.nhanHangCho(st, st.now); });
+  var hanCho = G.hanCho(st);
+  if (finiteDue(hanCho)) best = betterCandidate(candidate('LOCAL_EVENT', hanCho, 0, 3,
+    'market-expiry', null, function () { G.hoanLenh(st); }), best);
   if (st.dauTuST && st.dauTuST.von > 0 && finiteDue(st.dauTuST.ketThucAt))
     best = betterCandidate(candidate('LOCAL_EVENT', st.dauTuST.ketThucAt, 0, 1,
       'market-investment', null, function () { G.daoHanST(st); }), best);
@@ -5616,7 +5678,7 @@ G.chay = function (st, ten, dl) {
   return f(st, dl || {}) || null;
 };
 
-/* source: js/ui/core.js sha256:6e388c9027a39997c8b717979390daad58430e73051b726683a1b3170dea5f45 */
+/* source: js/ui/core.js sha256:4e9f2852e8130e8e7582a2d14e30a21f4929dad714be6a963e1645c063df69b7 */
 /* UI — lõi + tiện ích hiển thị (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U = {}, APP = window.APP = window.APP || {};
@@ -5977,6 +6039,35 @@ U.tinhViecCanXuLy = function (st) {
   }
 
   /* P2 — ngưỡng sức chứa và hàng đợi. */
+  if (APP.mp && st.nhacHopTac) {
+    var nhac = st.nhacHopTac;
+    function nhacHan(ds, nguon, tieuDe, noiDung) {
+      var laHD = nguon === 'hopDong';
+      (ds || []).forEach(function (row) {
+        if (row.han <= st.now) return;
+        var khoa = nguon + ':' + row.id;
+        them({
+          id: khoa, source: nguon, priority: 2, severity: nguon === 'sapHet' ? 'warning' : 'info',
+          scope: laHD ? 'Giao dịch riêng' : 'Ngoại giao', title: tieuDe + row.ten,
+          consequence: noiDung, etaAt: row.han, dedupeKey: khoa,
+          action: { label: laHD ? 'Mở Hợp đồng' : 'Mở Liên Minh', man: laHD ? 'taichinh' : 'lienminh' }
+        });
+      });
+    }
+    nhacHan(nhac.hopDong, 'hopDong', 'Hợp đồng từ ', 'Xem giá và kho nhận trước khi ký hoặc từ chối.');
+    nhacHan(nhac.deNghi, 'deNghi', 'Đề nghị đình chiến từ ', 'Ký hoặc từ chối trước khi đề nghị hết hạn.');
+    nhacHan(nhac.sapHet, 'sapHet', 'Sắp hết đình chiến với ', 'Khi hết hạn, các lệnh chiến tranh cũ có thể tiếp tục.');
+  }
+  if (APP.mp) (st.nhacGia || []).forEach(function (row) {
+    var mua = row.ben === 'mua', khoa = 'gia:' + row.loai + ':' + row.ben + ':' + row.res;
+    them({
+      id: khoa, dedupeKey: khoa, source: row.loai, priority: 2, severity: 'info',
+      scope: row.loai === 'tudo' ? 'Thị Trường Tự Do' : 'Siêu Thị',
+      title: (mua ? 'Mua ' : 'Bán ') + G.byId(G.RES, row.res).ten + ' với giá ' + G.so(row.tot) + ' GL',
+      consequence: 'Đạt ngưỡng ' + (mua ? '≤ ' : '≥ ') + G.so(row.gia) + ' GL. Giá có thể đổi khi đặt lệnh.',
+      action: { label: 'Mở chợ', man: 'taichinh' }
+    });
+  });
   for (i = 0; i < ps.length; i++) {
     var p2 = ps[i], key2 = U.keyHanhTinh(p2) || 'pi-' + i;
     var cap = null, maxRatio = 0, maxRes = null;
@@ -6052,7 +6143,7 @@ U.tinhViecCanXuLy = function (st) {
   var thuTu = {
     npc_inbound_attack: 0, pvp_inbound_attack: 0,
     maintenance_debt: 10, food_deficit: 20, power_deficit: 30, research_retry: 40,
-    low_stock: 41, maintenance_risk: 42,
+    low_stock: 41, maintenance_risk: 42, hopDong: 45, deNghi: 45, sapHet: 45, sieuthi: 46, tudo: 46,
     storage_capacity: 50, build_queue_capacity: 60, land_capacity: 65, population_capacity: 66, fleet_capacity: 70,
     friendly_inbound: 80, unread_messages: 90
   };
@@ -6066,6 +6157,7 @@ U.tinhViecCanXuLy = function (st) {
     var sa = thuTu[a.source] === undefined ? 999 : thuTu[a.source];
     var sb = thuTu[b.source] === undefined ? 999 : thuTu[b.source];
     if (sa !== sb) return sa - sb;
+    if (sa === 45 && a.etaAt !== b.etaAt) return a.etaAt - b.etaAt;
     if (a.scope !== b.scope) return a.scope < b.scope ? -1 : 1;
     return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
   });
@@ -6180,6 +6272,9 @@ U.sigTrangThaiUI = function (st) {
     tietKiem: tongQuanLive ? Math.floor(st.nganHang?.soDu || 0) : null,
     ngayCho: (U.man === 'taichinh' || U.man === 'bangtin') && G.ngayVN ? G.ngayVN(st.now) : null,
     donSolo: xemCho && !APP.mp ? st.choDon : null,
+    canhGia: xemCho && APP.mp ? st.canhGia : null,
+    giaoThuong: APP.mp && (tongQuanLive || U.man === 'taichinh') ?
+      [st.thuongMai?.luot, st.thuongMai?.luotDoi] : null,
     empire: [ps.length, (st.msgs || []).length, (st.fleets || []).length, (st.toi || []).length,
       bt.cycle || 0, bt.missStreak || 0, bt.arrearsGalana > 0, (st.nk || []).length,
       (st.nk && st.nk[0]) ? [st.nk[0].t || 0, st.nk[0].s || ''] : null, st.lm ? st.lm.ten : ''],
@@ -6243,7 +6338,7 @@ U.sigTrangThaiUI = function (st) {
 };
 
 
-/* source: js/ui/khung.js sha256:a0b85b1dc6710bd8d729e3b5aa7d7899a4f91f9d4ba3c8ebe8cb49ced9267339 */
+/* source: js/ui/khung.js sha256:ffc0691f862547e9738fda20db987a7526428b49d0bb6f272d22429e5b0cd526 */
 /* UI — khung: thanh tài nguyên, menu, cảnh báo (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -6527,6 +6622,7 @@ U.denMan = function (id, options) {
 U.denViec = function (man, pi, viec) {
   var options = { chuDong: true };
   if (man === 'taichinh') U.tabTC = viec === 'cho' ? 'sieuthi' : 'nganhang';
+  if (man === 'taichinh' && APP.mp && ['hopdong', 'tudo', 'sieuthi'].includes(viec)) U.tabTC = viec;
   if (Number.isInteger(pi) && pi >= 0) options.pi = pi;
   return U.denMan(man, options);
 };
@@ -6591,6 +6687,8 @@ U.htmlNutDenViec = function (a, themClass) {
   var tenDayDu = a.action.label + ': ' + a.title + ' — ' + a.scope;
   return '<button type="button" class="nut nho' + (themClass ? ' ' + themClass : '') + '" data-act="den-viec"' +
     (laNutDau ? ' id="nut-tinh-hinh-chinh" data-focus-slot="situation-primary"' : '') +
+    (a.source === 'hopDong' ? ' data-viec="hopdong"' : '') +
+    (['sieuthi', 'tudo'].includes(a.source) ? ' data-viec="' + a.source + '"' : '') +
     ' data-man="' + U.esc(a.action.man) + '"' + (Number.isInteger(pi) && pi >= 0 ? ' data-pi="' + pi + '"' : '') +
     ' data-alert-key="' + U.esc(a.dedupeKey) + '" aria-label="' + U.esc(tenDayDu) + '">' + U.esc(a.action.label) + '</button>'; // lint-allow-line
 };
@@ -6706,7 +6804,7 @@ U.htmlHangCanXuLy = function (a) {
 };
 
 
-/* source: js/ui/man.js sha256:9dcc98158ae3a108a4f390ab30e07aad5ae7705f846229fcdb38c5be32a0f77e */
+/* source: js/ui/man.js sha256:da2ce1ec60c1322879e066905a00ad1b37a3ac190cfbbb0278ce642f847919a7 */
 /* UI — các màn hình chính (tách từ ui.js) */
 'use strict';
 var G = window.G, U = window.U, APP = window.APP;
@@ -6761,6 +6859,8 @@ U.bangHuyHieu = function (st) {
     ['tichLuy', 'Nhà tiết kiệm', 'Nhận lãi ngân hàng'],
     ['dauTu', 'Nhà đầu tư', 'Hoàn tất một kỳ đầu tư']
   ];
+  if (APP.mp) moc.push(['thuongDoan', 'Thương đoàn', 'Khớp 10 lượt mua hoặc bán bằng Galana'],
+    ['traoDoi', 'Đổi hàng', 'Hoàn thành hợp đồng đổi tài nguyên đầu tiên']);
   var so = 0;
   var hang = moc.map(function (item) {
     var luc = daDat[item[0]], dat = luc !== undefined || item[3];
@@ -7858,6 +7958,7 @@ U.idDonHuy = function (don) {
 U.soGiaoDich = function (st) {
   var ds = st.soGiaoDich || [];
   var ten = { diemDanh: 'Điểm danh', nhiemVu: 'Thưởng nhiệm vụ',
+    giuCho: 'Giữ tiền đặt mua', hoanCho: 'Giải phóng tiền đặt mua',
     gopQuy: 'Góp quỹ liên minh', nhanQuy: 'Nhận từ quỹ liên minh',
     gui: 'Gửi tiền', rut: 'Rút tiền', lai: 'Nhập lãi', dauTu: 'Đầu tư', daoHan: 'Đáo hạn',
     ban: 'Bán sau thuế', mua: 'Mua hàng', baoTri: 'Bảo trì', thuong: 'Thưởng', chuyen: 'Chuyển đi', nhan: 'Nhận tiền' };
@@ -7878,6 +7979,19 @@ U.soGiaoDich = function (st) {
 
 U.ngayThang = function (day) {
   return new Date(day * 86400000).toISOString().slice(5, 10).split('-').reverse().join('/');
+};
+
+U.kyGiaoThuong = function (ds, ngay) {
+  var dauTuan = ngay - (ngay + 3) % 7;
+  var dauThang = ngay - new Date(ngay * 86400000).getUTCDate() + 1;
+  return [['Hôm nay', ngay], ['Tuần này', dauTuan], ['Tháng này', dauThang]].map(function (ky) {
+    var tong = { ten: ky[0], tu: ky[1], thu: 0, chi: 0, lai: 0, luot: 0, doi: 0 };
+    for (var row of ds) {
+      if (row.ngay < tong.tu || row.ngay > ngay) continue;
+      for (var cot of ['thu', 'chi', 'lai', 'luot', 'doi']) tong[cot] += row[cot];
+    }
+    return tong;
+  });
 };
 
 U.baoCaoNgay = function (st) {
@@ -7916,6 +8030,47 @@ U.banTinGia = function (ds, ngay) {
     '</div></section>';
 };
 
+function giaoDichCho(ds, ngay, loai, key) {
+  return ds.filter(function (row) {
+    return row.loai === loai && row.res === key && row.so > 0 && row.ngay > ngay - 30 && row.ngay <= ngay;
+  }).sort(function (trai, phai) { return trai.ngay - phai.ngay; });
+}
+
+U.cungCau = function (ds, ngay, loai, don) {
+  var cung = {};
+  don.forEach(function (row) {
+    if (row.loai && row.loai !== loai) return;
+    cung[row.res] = (cung[row.res] || 0) + (row.soConLai ?? row.so);
+  });
+  var tran = Math.max(1, ...Object.values(cung));
+  var html = '<details class="so-de-quoc" id="cung-cau"><summary>Hàng đang bán và lượng đã khớp</summary>' +
+    '<p>Thanh ngang: hàng còn trên chợ, kể cả đơn của bạn. Cột theo ngày: lượng đã mua và số lượt khớp. ' +
+    'Không tính nhu cầu chưa giao dịch.</p><div class="luoi nhip-cho">';
+  G.RES_HANH_TINH.forEach(function (key) {
+    var res = G.byId(G.RES, key), ton = cung[key] || 0;
+    var rows = giaoDichCho(ds, ngay, loai, key);
+    function cotNgay(chiso, donVi, mau) {
+      var dinh = Math.max(...rows.map(function (row) { return row[chiso]; }));
+      var tong = rows.reduce(function (sum, row) { return sum + row[chiso]; }, 0);
+      var nhan = G.so(tong) + ' ' + donVi;
+      return '<div class="sz">' + nhan + '</div><svg viewBox="0 0 300 48" role="img" aria-label="' +
+        U.esc(res.ten) + ': ' + nhan + ' trong 30 ngày">' + rows.map(function (row) {
+          var cao = 46 * row[chiso] / dinh;
+          return '<rect x="' + (292 - (ngay - row.ngay) * 10) + '" y="' + (47 - cao) + '" width="7" height="' +
+            cao + '" fill="' + mau + '"><title>' + U.ngayThang(row.ngay) + ': ' + G.so(row[chiso]) + ' ' +
+            donVi + '</title></rect>';
+        }).join('') + '</svg><small>Đỉnh ngày: ' + G.so(dinh) + '</small>';
+    }
+    html += '<div id="cung-' + key + '"><b>' + U.esc(res.ten) + '</b> · Đang bán: <strong class="sz">' +
+      G.so(ton) + '</strong><svg viewBox="0 0 300 6" aria-hidden="true"><rect width="' + (300 * ton / tran) +
+      '" height="6" fill="' + res.mau + '"></rect></svg>' + (rows.length ?
+        cotNgay('so', 'đơn vị đã khớp', res.mau) + cotNgay('luot', 'lượt khớp', 'var(--color-info)') :
+        '<small>Chưa khớp trong 30 ngày.</small>') + '</div>';
+  });
+  return html + '</div><small>' + U.ngayThang(ngay - 29) + ' → ' + U.ngayThang(ngay) +
+    ' · Mỗi biểu đồ cột có thang riêng. Xem từng ngày trong Giá khớp lệnh.</small></details>';
+};
+
 U.bangGia = function (ds, ngay, loai) {
   var html = '<details class="so-de-quoc" id="gia-khop"><summary>Giá khớp lệnh · 30 ngày</summary>' +
     '<p>Galana mỗi đơn vị, bình quân theo khối lượng. Ngày không có giao dịch để trống.</p>';
@@ -7924,9 +8079,7 @@ U.bangGia = function (ds, ngay, loai) {
   var cot = '';
   G.RES_HANH_TINH.forEach(function (key) {
     var res = G.byId(G.RES, key);
-    var rows = ds.filter(function (row) {
-      return row.loai === loai && row.res === key && row.so > 0 && row.ngay > ngay - 30 && row.ngay <= ngay;
-    }).sort(function (trai, phai) { return trai.ngay - phai.ngay; });
+    var rows = giaoDichCho(ds, ngay, loai, key);
     if (!rows.length) return;
     var max = Math.max(...rows.map(function (row) { return row.triGia / row.so; }));
     var cuoi = rows[rows.length - 1];
@@ -7936,6 +8089,7 @@ U.bangGia = function (ds, ngay, loai) {
     rows.forEach(function (row) {
       var value = row.triGia / row.so, cao = value / max * 72;
       var nhan = ngayThang(row.ngay) + ': ' + gia(value) + ' GL · ' + G.so(row.so) + ' đơn vị';
+      nhan += ' · ' + G.so(row.luot) + ' lượt khớp';
       cot += '<rect x="' + (292 - (ngay - row.ngay) * 10) + '" y="' + (74 - cao) + '" width="7" height="' +
         cao + '" fill="' + res.mau + '"><title>' + nhan + '</title></rect>';
       bang += '<li>' + nhan + '</li>';
@@ -7953,6 +8107,7 @@ U.m_taichinh = function () {
   var tab = U.tabTC || 'nganhang';
   var tenTab = { nganhang: 'Ngân Hàng Vũ Trụ', sieuthi: 'Siêu Thị Thiên Hà', tudo: 'Thị Trường Tự Do' };
   if (APP.mp) tenTab.hopdong = 'Hợp đồng';
+  if (APP.mp) tenTab.thuongmai = 'Sổ giao thương';
   var h = '<div class="panel"><h2>Tài Chính Đế Quốc</h2><div class="noi">';
   h += '<div class="gal-dh">';
   for (var tb in tenTab)
@@ -7960,6 +8115,7 @@ U.m_taichinh = function () {
   h += '</div>';
 
   if (tab === 'hopdong' && APP.mp) return h + U.hopDong() + '</div></div>';
+  if (tab === 'thuongmai' && APP.mp) return h + U.soThuongMai(st.thuongMai) + '</div></div>';
   if (tab === 'nganhang') {
     var laiNgay = G.laiNganHangNgay(st.nganHang.soDu);
     var duChi = U.duBaoBaoTri(st), con = duChi.con;
@@ -8009,8 +8165,11 @@ U.m_taichinh = function () {
     else if (U.nguon.choDonNgoai) donNgoai = U.nguon.choDonNgoai(tab);
     var lichSu = APP.mp ? U.nguon.lichSuGia(tab) : st.lichSuGia || [];
     if (!APP.mp) h += U.banTinGia(lichSu, G.ngayVN(st.now));
+    if (lichSu) h += U.cungCau(lichSu, G.ngayVN(st.now), tab,
+      APP.mp ? U.nguon.cungCho(tab) : donNgoai.concat(st.choDon || []));
     h += lichSu ? U.bangGia(lichSu, G.ngayVN(st.now), tab) : '<p>Đang tải lịch sử giá…</p>';
     h += '<p>Kho nhận: <b>' + U.esc(p.ten) + '</b> ' + G.tdStr(p.c) + '</p>';
+    if (APP.mp && lichSu) h += U.lenhMua(tab);
     h += '<h4 class="cach-tren-sm">' + (tab === 'sieuthi' ? 'Hàng đang bán (giá gốc, giao ngay)' : 'Đơn chào bán (tự định giá, hàng về sau 6 giờ)') + '</h4>'; // lint-allow-line
     h += '<div class="bang-cuon"><table><tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá GL/đơn vị</th><th class="r">Mua số lượng</th><th></th></tr>'; // lint-allow-line
     for (var i = 0; i < donNgoai.length; i++) {
@@ -8023,31 +8182,35 @@ U.m_taichinh = function () {
     }
     h += '</table></div>';
     /* đơn của ta */
-    var donTa = (st.choDon || []).filter(function (x) { return !x.npc; });
+    var donTa = (st.choDon || []).filter(function (x) { return !x.npc && x.loai === tab; });
     if (donTa.length) {
       h += '<h4 class="cach-tren-sm">Đơn đang mở của ta</h4><div class="bang-cuon"><table>' +
         '<tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá</th><th class="r">' +
-        (donTa[0].daBan ? 'Đã bán / Thu nhập sau thuế' : '') + '</th><th></th></tr>';
+        (donTa.some(don => don.daBan) ? 'Đã bán / Thu nhập sau thuế' : '') + '</th><th></th></tr>';
       for (var j = 0; j < donTa.length; j++) {
         var dj = donTa[j];
-        if (dj.loai !== tab) continue;
         var idHuy = U.idDonHuy(dj);
         h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, dj.res)) + U.esc(G.byId(G.RES, dj.res).ten) + '</span></td>' + // lint-allow-line
           '<td class="r sz">' + G.so(dj.soConLai) + '</td><td class="r sz">' + G.so(dj.gia) + '</td>' +
-          '<td class="r sz">' + (dj.daBan ? G.so(dj.daBan) + ' / ' + G.so(dj.thuNhap || 0) : '') + '</td>' +
+          '<td class="r sz">' + (dj.daBan ? G.so(dj.daBan) + ' / ' + G.so(dj.thuNhap || 0) : '') +
+          (dj.han ? '<br>Hết hạn sau ' + U.dem(dj.han) : '') + '</td>' +
           '<td class="r"><button class="nut nho xoa" data-act="huy-don" data-id="' + U.esc(String(idHuy)) + '">Huỷ</button></td></tr>'; // lint-allow-line
       }
       h += '</table></div>';
     }
     /* đăng bán */
-    h += '<h4 class="cach-tren-sm">Đăng bán từ ' + U.esc(p.ten) + '</h4><table><tr>';
+    h += '<h4 class="cach-tren-sm">Đăng bán từ ' + U.esc(p.ten) + '</h4>';
+    if (APP.mp) h += '<p>Khớp ngay với giá mua cao nhất đủ điều kiện. Chỉ phần còn lại được đăng bán.</p>';
+    if (APP.mp) h += U.thoiHanCho('ban-han');
+    h += '<div class="bang-cuon"><table><tr>';
     for (var r2 = 0; r2 < G.RES_HANH_TINH.length; r2++) {
       var resId = G.RES_HANH_TINH[r2];
       h += '<td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, resId)) + U.esc(G.byId(G.RES, resId).ky) +
         '</span>: <input id="ban-' + resId + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, resId).ten) + ' đăng bán" type="number" min="0" style="width:90px"></td>'; // lint-allow-line
     }
     if (tab === 'tudo') h += '<td>Giá GL: <input id="ban-gia" aria-label="Giá Galana mỗi đơn vị" type="number" min="1" style="width:90px"></td>'; // lint-allow-line
-    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab + '">Đăng bán</button></td></tr></table>'; // lint-allow-line
+    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab +
+      '">Đăng bán</button></td></tr></table></div>';
     if (tab === 'tudo') {
       h += '<p class="mo">Thuế 5%. Hàng đến tay người mua sau 6 giờ — đúng nhịp bảo trì của bản gốc.</p>';
     }
@@ -8075,6 +8238,7 @@ U.XH_LOAI = [
   { id: 'nc', ten: 'Nghiên cứu' },
   { id: 'ham', ten: 'Hạm đội' },
   { id: 'lm', ten: 'Liên minh' },
+  { id: 'cho', ten: 'Thương nhân' },
   { id: 'thu', ten: 'Phòng thủ' }
 ];
 U.xhLoai = 'tong';
@@ -8085,11 +8249,21 @@ U.m_xephang = function () {
   h += '<div class="gal-dh xh-loc">Xếp theo: ';
   for (var t = 0; t < U.XH_LOAI.length; t++) {
     var L = U.XH_LOAI[t];
-    if (L.id === 'lm' && !APP.mp) continue;
+    if ((L.id === 'lm' || L.id === 'cho') && !APP.mp) continue;
     h += '<button class="nut nho ' + (U.xhLoai === L.id ? 'oke' : '') + '" data-act="xh-loai" data-loai="' + L.id + '">' + // lint-allow-line
       L.ten + '</button>';
   }
   h += '</div>';
+  if (U.xhLoai === 'cho' && APP.mp) {
+    h += '<p>Xếp theo thu sau thuế đủ điều kiện. Mỗi cặp chỉ huy được tính tối đa 100.000 GL/ngày, ' +
+      'gộp cả hai chiều. Không tính hợp đồng riêng và giao dịch trên 10 lần giá gốc. Ví vẫn nhận đủ sau thuế.</p>';
+    if (!xh.length) h += '<p>Chưa có chỉ huy bán được hàng trên chợ.</p>';
+    return h + '<ol class="hang-lm" id="hang-thuong-nhan">' + xh.map(function (row) {
+      return '<li><b>#' + row.hang + '</b><div>' + U.esc(row.ten) + (row.ta ? ' (ta)' : '') +
+        '</div><div><b class="sz">' + G.so(row.thu) + ' GL</b><small>' + G.so(row.luot) +
+        ' lượt bán</small></div></li>';
+    }).join('') + '</ol></div></div>';
+  }
   if (U.xhLoai === 'lm') {
     function chenhlech(so) { return (so > 0 ? '+' : '') + G.so(so); }
     h += '<p>Tổng điểm hiện tại của các thành viên. Thay đổi từ 00:00 giờ Việt Nam tính cả người vào và rời.</p>';

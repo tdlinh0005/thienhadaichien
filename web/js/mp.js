@@ -12,12 +12,14 @@
   var MP = window.MP = { he: null, xh: null, lm: null, bt: null, chat: null, sv: null, ten: null, lienLac: null };
   MP._giuProjection = function (stMoi, stCu) {
     if (!stMoi || !stCu) return stMoi;
-    var khoa = ['pvpToi', 'pvpGiu'];
+    var khoa = ['pvpToi', 'pvpGiu', 'nhacHopTac', 'nhacGia'];
     for (var i = 0; i < khoa.length; i++) {
       var k = khoa[i];
       if (!Object.prototype.hasOwnProperty.call(stMoi, k) &&
           Object.prototype.hasOwnProperty.call(stCu, k)) stMoi[k] = stCu[k];
     }
+    if (stMoi.lm?.ten !== stCu.lm?.ten && stMoi.nhacHopTac === stCu.nhacHopTac && stMoi.nhacHopTac)
+      stMoi.nhacHopTac = { hopDong: stMoi.nhacHopTac.hopDong, deNghi: [], sapHet: [] };
     return stMoi;
   };
   G.MO_PHONG_NHE = true;
@@ -161,6 +163,7 @@
       if (U.man === 'chat') taiChat(false).catch(function () { });
       if (U.man === 'lienminh') taiLienMinh(false).catch(function () { });
       if (U.man === 'taichinh' && U.tabTC === 'hopdong') taiHopDong();
+      if (U.man === 'taichinh' && ['sieuthi', 'tudo'].includes(U.tabTC)) taiCho(U.tabTC);
     }, function (e) {
       if (e && e.message === 'Phiên đã thay đổi.') return;
       if (++demLoiDongBo >= 2) {
@@ -190,6 +193,7 @@
     duocBau: function () { return !!(MP.lm && MP.lm.duocBau); },
     phieuDS: function () { return (MP.lm && MP.lm.phieu) || []; },
     lichSuGia: function (loai) { return MP.cho && MP.cho.loai === loai ? MP.cho.lichSuGia || [] : null; },
+    cungCho: function (loai) { return MP.cho?.loai === loai ? MP.cho.cung || [] : []; },
     choDonNgoai: function (loai) {
       if (!MP.cho || MP.cho.loai !== loai) return [];
       var ds = (MP.cho && MP.cho.don) || [];
@@ -375,11 +379,118 @@
 
   U.nguon.thanhVien = function () { return (MP.lm && MP.lm.tv) || []; };
 
+  function matHang(res, so) {
+    return G.so(so) + ' ' + G.byId(G.RES, res).ten;
+  }
+
+  U.thoiHanCho = function (id) {
+    return '<label class="han-cho">Thời hạn <select id="' + id + '"><option value="0">Đến khi huỷ</option>' +
+      '<option value="6">6 giờ</option><option value="24">1 ngày</option><option value="72">3 ngày</option>' +
+      '<option value="168">7 ngày</option></select></label>';
+  };
+
+  function doSauCho(ds) {
+    var html = '<details id="do-sau" class="so-de-quoc"><summary>Độ sâu thị trường</summary>' +
+      '<p>10 mức giá tốt nhất mỗi bên, không tính lệnh của bạn. Thanh dài hơn nghĩa là có nhiều hàng hơn ' +
+      'tính từ giá tốt nhất đến mức đó. Hai bên dùng chung thang đo cho từng tài nguyên.</p>';
+    var cot = ds.filter(row => row.mua.length || row.ban.length).map(function (row) {
+      var tong = dsGia => dsGia.reduce((sum, muc) => sum + muc.so, 0);
+      var tran = Math.max(tong(row.mua), tong(row.ban));
+      function ben(loai, ten) {
+        var cong = 0;
+        return '<div class="sau-' + loai + '"><strong>' + ten + '</strong><ol>' + row[loai].map(function (muc) {
+          cong += muc.so;
+          return '<li><i aria-hidden="true" style="width:' + (cong * 100 / tran) + '%"></i><b>' +
+            G.so(muc.gia) + ' GL</b><span>' + G.so(muc.so) + ' đơn vị</span><small>Cộng ' + G.so(cong) +
+            '</small></li>';
+        }).join('') + '</ol>' + (cong ? '' : '<small>Chưa có lệnh</small>') + '</div>';
+      }
+      return '<section class="cap-gia" id="sau-' + row.res + '"><h4>' + U.chamRes(G.byId(G.RES, row.res)) +
+        G.byId(G.RES, row.res).ten + '</h4>' + ben('mua', 'Đặt mua') + ben('ban', 'Chào bán') + '</section>';
+    });
+    return html + (cot.length ? '<div class="luoi">' + cot.join('') + '</div>' :
+      '<p>Chưa có lệnh của người khác tại chợ này.</p>') + '</details>';
+  }
+
+  function nguongGia(loai) {
+    var ds = (U.st().canhGia || []).filter(row => row.loai === loai);
+    var nhac = U.st().nhacGia || [];
+    return '<div id="canh-gia"><ul class="de-nghi">' + ds.map(function (row) {
+      var trung = nhac.find(muc => muc.res === row.res && muc.loai === loai && muc.ben === row.ben);
+      return '<li><div><b>' + G.byId(G.RES, row.res).ten + (row.ben === 'mua' ? ' · Mua ≤ ' : ' · Bán ≥ ') +
+        G.so(row.gia) + ' GL</b><small>' + (trung ? 'Đạt ngưỡng · ' + G.so(trung.tot) + ' GL' : 'Đang theo dõi') +
+        '</small></div><button class="nut nho" data-act="gia-bo" data-loai="' + loai + '" data-res="' +
+        row.res + '" data-ben="' + row.ben + '">Bỏ theo dõi</button></li>';
+    }).join('') + '</ul><button class="nut nho" data-act="gia-mo" data-loai="' + loai +
+      '">Đặt cảnh báo giá</button></div>';
+  }
+
+  U.lenhMua = function (loai) {
+    var ds = MP.cho.lenhMua, cau = MP.cho.cau;
+    var html = '<section class="so-lenh" id="so-lenh"><h3>Lệnh mua</h3>' +
+      '<p>Người khác đang tìm mua · Tổng lượng và giá cao nhất mỗi đơn vị</p>';
+    if (!cau.length) html += '<p class="mo">Chưa có người khác đặt mua.</p>';
+    else html += '<ul class="gia-mua">' + cau.map(function (row) {
+      return '<li>' + U.chamRes(G.byId(G.RES, row.res)) + '<span>' + matHang(row.res, row.so) +
+        '</span><b class="sz">' + G.so(row.gia) + ' GL</b></li>';
+    }).join('') + '</ul>';
+    if (ds.length) html += '<h4>Đang giữ ' + G.so(ds.reduce(function (tong, row) {
+      return tong + row.so * row.gia;
+    }, 0)) + ' GL tại chợ này</h4><ul class="de-nghi" id="lenh-cua-ta">' + ds.map(function (row) {
+      return '<li><div><b>' + matHang(row.res, row.so) + ' × ' + G.so(row.gia) + ' GL</b><small>Kho [' +
+        U.esc(row.kho) + '] · Còn giữ ' + G.so(row.so * row.gia) + ' GL' +
+        (row.han ? ' · Hết hạn sau ' + U.dem(row.han) : '') + '</small></div>' +
+        '<button class="nut nho" data-act="huy-mua" data-id="' + row.id + '">Huỷ mua</button></li>';
+    }).join('') + '</ul>';
+    return html + '<button class="nut oke" data-act="dat-mua" data-loai="' + loai + '">Đặt lệnh mua</button>' +
+      doSauCho(MP.cho.doSau) + nguongGia(loai) + '</section>';
+  };
+
+  function baoCaoCho(ds) {
+    var ngay = G.ngayVN(U.st().now);
+    var ky = U.kyGiaoThuong(ds, ngay);
+    return '<section id="bao-cao-cho"><h4>Báo cáo giao thương · Giờ Việt Nam</h4>' +
+      '<p>Tuần bắt đầu thứ Hai. Chỉ tổng hợp từ khi mở báo cáo.</p><div class="luoi">' + ky.map(function (row) {
+        var ngayDau = row.tu === ngay ? '' : U.ngayThang(row.tu) + ' → ';
+        return '<div><b>' + row.ten + '</b> · ' + ngayDau + U.ngayThang(ngay) +
+          '<dl>' + [['Thu sau thuế', row.thu], ['Chi mua', row.chi], ['Ròng', row.thu - row.chi],
+          ['Lãi ước tính', row.lai]].map(function (muc) {
+            return '<div><dt>' + muc[0] + '</dt><dd class="sz ' + (muc[1] < 0 ? 'do' : '') + '">' +
+              G.so(muc[1]) + ' GL</dd></div>';
+          }).join('') + '</dl><small>' + G.so(row.luot) + ' lượt mua bán · ' + G.so(row.doi) + ' lần đổi</small></div>';
+      }).join('') + '</div></section>';
+  }
+
+  U.soThuongMai = function (so) {
+    if (!so) return '<p>Chưa có giao dịch. Mua, bán hoặc đổi hàng để bắt đầu ghi sổ.</p>';
+    var cho = { sieuthi: 'Siêu Thị', tudo: 'Tự Do', hopdong: 'Hợp đồng' };
+    var html = '<section id="so-thuong-mai"><h3>Giao thương từ khi mở sổ</h3><dl class="dong-tien">';
+    var tong = [['Thu bán sau thuế', so.thu], ['Chi mua', so.chi], ['Dòng tiền ròng', so.thu - so.chi],
+      ['Lãi bán lại ước tính', so.lai]];
+    html += tong.map(function (row) {
+      return '<div><dt>' + row[0] + '</dt><dd class="sz ' + (row[1] < 0 ? 'do' : '') + '">' +
+        G.so(row[1]) + ' GL</dd></div>';
+    }).join('') + '</dl><p>' + G.so(so.luot) + ' lượt mua bán · ' + G.so(so.luotDoi) + ' lần đổi hàng.</p>' +
+      '<p class="mo">Lãi ước tính theo giá mua bình quân từng tài nguyên, chỉ tính phần có giá vốn. ' +
+      'Không theo dõi hàng đã tiêu dùng, khai thác hay đổi trực tiếp. Không tính tiền đang giữ.</p>' +
+      baoCaoCho(so.theoNgay || []) + '<h4>60 giao dịch gần nhất</h4><ol class="de-nghi">';
+    return html + so.ds.map(function (row) {
+      var ban = row.ben === 'ban', doi = row.ben === 'doi';
+      var noi = (doi ? 'Đổi ' : ban ? 'Bán ' : 'Mua ') + matHang(row.res, row.so);
+      noi += doi ? ' lấy ' + matHang(row.resDoi, row.soDoi) : ' × ' + G.so(row.gia) + ' GL';
+      var tien = doi ? '' : ban ? 'Thu ' + G.so(row.thu) + ' GL sau thuế' : 'Chi ' + G.so(row.tong) + ' GL';
+      if (row.banLai) tien += ' · Lãi ' + G.so(row.banLai) + ' đơn vị: ' + G.so(row.lai) + ' GL';
+      if (row.diem < row.thu) tien += ' · Tính vào xếp hạng: ' + G.so(row.diem) + ' GL';
+      return '<li><div><small>' + G.gio(row.khi * 1000) + ' · ' + cho[row.loai] + ' · ' + U.esc(row.ten) +
+        '</small><b>' + noi + '</b><small>' + tien + '</small></div></li>';
+    }).join('') + '</ol></section>';
+  };
+
   function taiHopDong() {
     var lan = MP.lanHD = (MP.lanHD || 0) + 1;
     return api('/api/hopdong').then(function (r) {
-      if (lan !== MP.lanHD || JSON.stringify(r.ds) === JSON.stringify(MP.hopDong)) return;
-      MP.hopDong = r.ds;
+      if (lan !== MP.lanHD || JSON.stringify(r) === JSON.stringify(MP.hopDong)) return;
+      MP.hopDong = r;
       if (U.man === 'taichinh' && U.tabTC === 'hopdong') U.ve();
     }, function (err) {
       if (lan === MP.lanHD) U.toast(err.message, 'loi');
@@ -391,23 +502,62 @@
       '" data-id="' + id + '">' + ten + '</button>';
   }
 
+  function nutDoiTac(tk, daLuu) {
+    return '<button class="nut nho" data-act="hd-doi-tac" data-tk="' + tk + '" data-loai="' +
+      (daLuu ? 'boDoiTac' : 'luuDoiTac') + '">' + (daLuu ? 'Bỏ lưu' : 'Lưu đối tác') + '</button>';
+  }
+
+  function chaoLai(tk, ten, hd) {
+    return '<button class="nut nho" data-act="hd-mo" data-tk="' + tk + '" data-ten="' + U.esc(ten) + '"' +
+      (hd ? ' data-mau="' + hd.id + '">Chào lại #' + hd.id : '>Chào bán') + '</button>';
+  }
+
+  function dieuKhoan(hd, ban) {
+    var hang = matHang(hd.res, hd.so);
+    if (!hd.resDoi) return hang + ' × ' + G.so(hd.gia) + ' GL = ' + G.so(hd.so * hd.gia) + ' GL';
+    var doi = matHang(hd.resDoi, hd.soDoi);
+    return 'Giao ' + (ban ? hang : doi) + ' → Nhận ' + (ban ? doi : hang);
+  }
+
   U.hopDong = function () {
     var h = '<h3 class="cach-tren-md">Hợp đồng riêng</h3><p>Chọn Chào bán bên cạnh một chỉ huy trên ' +
       '<button class="nut nho" data-act="man" data-man="thienha">Bản đồ Thiên Hà</button>.</p>' +
-      '<p class="mo">Đề nghị có hạn 24 giờ, không giữ hàng. Khi ký, mua trọn lô, bên bán chịu thuế 5%. ' +
+      '<p class="mo">Đề nghị có hạn 24 giờ, không giữ hàng. Bán bằng GL chịu thuế 5%. Đổi hàng không tính GL. ' +
       'Hàng về sau 6 giờ. Kho nhận: <b>' + U.esc(U.ht().ten) + '</b> ' + G.tdStr(U.ht().c) + '.</p>';
     if (!MP.hopDong) return h + '<p>Đang tải hợp đồng…</p>';
-    if (!MP.hopDong.length) return h + '<p>Không có đề nghị đang chờ.</p>';
-    return h + '<ul class="de-nghi" id="hop-dong">' + MP.hopDong.map(function (hd) {
+    var so = MP.hopDong, luu = new Set(so.doiTac.map(function (row) { return row.id; }));
+    h += '<h4>Đang chờ · ' + so.ds.length + '/20</h4>';
+    if (!so.ds.length) h += '<p>Không có đề nghị đang chờ.</p>';
+    else h += '<ul class="de-nghi" id="hop-dong">' + so.ds.map(function (hd) {
       var ban = hd.ban === MP.tk;
+      var tk = ban ? hd.mua : hd.ban;
       var nut = ban ? nutDeNghi('hd-tra-loi', 'huy', hd.id, 'Rút đề nghị') :
-        nutDeNghi('hd-tra-loi', 'ky', hd.id, 'Mua ' + G.so(hd.so * hd.gia) + ' GL', true) +
+        nutDeNghi('hd-tra-loi', 'ky', hd.id, hd.resDoi ? 'Đổi hàng' : 'Mua ' + G.so(hd.so * hd.gia) + ' GL', true) +
         nutDeNghi('hd-tra-loi', 'tuChoi', hd.id, 'Từ chối');
+      if (!luu.has(tk)) nut += nutDoiTac(tk, false);
       return '<li><div><small>#' + hd.id + ' · ' + (ban ? 'Gửi tới ' : 'Nhận từ ') +
-        U.esc(ban ? hd.tenMua : hd.tenBan) + ' · Còn ' + U.dem(hd.han) + '</small><b>' + G.so(hd.so) + ' ' +
-        G.byId(G.RES, hd.res).ten + ' × ' + G.so(hd.gia) + ' GL</b><small>Kho bán [' + U.esc(hd.kho) +
-        '] · Tổng ' + G.so(hd.so * hd.gia) + ' GL</small></div><div class="quy-lenh">' + nut + '</div></li>';
+        U.esc(ban ? hd.tenMua : hd.tenBan) + ' · Còn ' + U.dem(hd.han) + '</small><b>' + dieuKhoan(hd, ban) +
+        '</b><small>Kho bên gửi [' + U.esc(hd.kho) + ']</small></div><div class="quy-lenh">' + nut + '</div></li>';
     }).join('') + '</ul>';
+    h += '<h4>Đối tác yêu thích · ' + so.doiTac.length + '/20</h4>';
+    if (!so.doiTac.length) h += '<p class="mo">Lưu đối tác từ một đề nghị hoặc từ lịch sử để chào bán nhanh.</p>';
+    else h += '<ul class="de-nghi" id="doi-tac">' + so.doiTac.map(function (row) {
+      var mau = so.lichSu.find(function (hd) { return hd.mua === row.id && hd.ban === MP.tk; });
+      return '<li><b>' + U.esc(row.ten) + '</b><div class="quy-lenh">' + chaoLai(row.id, row.ten, mau) +
+        nutDoiTac(row.id, true) + '</div></li>';
+    }).join('') + '</ul>';
+    var ketQua = { ky: 'Đã ký', huy: 'Đã rút', tuChoi: 'Đã từ chối', hetHan: 'Hết hạn' };
+    h += '<details class="so-de-quoc" id="lich-su-hd"><summary>Lịch sử hợp đồng · ' + so.lichSu.length +
+      '</summary><p>30 hợp đồng gần nhất của bạn. Tổng giá trị tính trước thuế.</p>';
+    if (!so.lichSu.length) return h + '<p>Chưa có hợp đồng kết thúc.</p></details>';
+    return h + '<ol class="de-nghi">' + so.lichSu.map(function (hd) {
+      var ban = hd.ban === MP.tk, tk = ban ? hd.mua : hd.ban, ten = ban ? hd.tenMua : hd.tenBan;
+      var nut = ban ? chaoLai(tk, ten, hd) : '';
+      if (!luu.has(tk)) nut += nutDoiTac(tk, false);
+      return '<li><div><small>#' + hd.id + ' · ' + G.gio(hd.khi * 1000) + '</small><b>' + ketQua[hd.ketQua] +
+        ' · ' + (ban ? 'Gửi tới ' : 'Nhận từ ') + U.esc(ten) + '</b><small>' + dieuKhoan(hd, ban) +
+        '</small></div><div class="quy-lenh">' + nut + '</div></li>';
+    }).join('') + '</ol></details>';
   };
 
   function bangQuy(quy) {
@@ -573,11 +723,25 @@
 
   /* -------------------------------------------------- hành động riêng -- */
   function soO2(e) { return e ? Math.max(0, Math.floor(+e.value || 0)) : 0; }
+  function luuGia(el, dl) {
+    el.disabled = true;
+    api('/api/cho/canh-gia', dl).then(function (r) {
+      apDung(r);
+      if (dl.gia !== null && el.isConnected) U.dongHop();
+      U.ve();
+      U.toast(dl.gia === null ? 'Đã bỏ theo dõi.' : 'Đã lưu cảnh báo giá.', 'ok');
+    }, function (err) { el.disabled = false; U.toast(err.message, 'loi'); });
+  }
   var tabTCCu = APP.ACT['tab-tc'];
   function xuLyHD(el, dl) {
     el.disabled = true;
     api('/api/hopdong', dl).then(function (r) {
       if (r.st) apDung(r);
+      if (r.nhacHopTac) U.st().nhacHopTac = r.nhacHopTac;
+      if (dl.loai === 'luuDoiTac' || dl.loai === 'boDoiTac') {
+        U.toast(dl.loai === 'luuDoiTac' ? 'Đã lưu đối tác.' : 'Đã bỏ lưu đối tác.', 'ok');
+        return taiHopDong();
+      }
       if (el.isConnected) U.dongHop();
       MP.hopDong = null;
       U.tabTC = 'hopdong';
@@ -600,6 +764,7 @@
     MP._choDangTai = loai;
     var yeuCau = api('/api/cho?loai=' + loai).then(function (r) {
       if (MP._phienCho !== phienCho) return r;
+      if (!lamMoi && JSON.stringify(MP.cho) === JSON.stringify(r)) return r;
       MP.cho = r;
       if (U.man === 'taichinh' && U.tabTC === loai) U.ve();
       return r;
@@ -638,29 +803,135 @@
   /* [v7] MP: ba thao tác chợ phải đi qua /api/cho* để server ghi bảng chung;
      gọi lam('dangBan'…) sẽ chỉ chạy luật trên state local, đơn vô hình với người khác. */
   APP.themACT({
+    'gia-mo': function (el) {
+      var loai = el.dataset.loai;
+      U.hop('Cảnh báo giá · ' + (loai === 'tudo' ? 'Tự Do' : 'Siêu Thị'),
+        '<div class="quy-form"><label>Tài nguyên<select id="canh-res">' + G.RES_HANH_TINH.map(function (res) {
+          return '<option value="' + res + '">' + G.byId(G.RES, res).ten + '</option>';
+        }).join('') + '</select></label><label>Nhắc khi<select id="canh-ben">' +
+        '<option value="mua">Có thể mua với giá ≤</option><option value="ban">Có thể bán với giá ≥</option>' +
+        '</select></label><label>GL mỗi đơn vị<input id="canh-nguong" type="number" min="1" max="1000000" ' +
+        'step="1" required></label><p>Hiện ở Tổng Quan khi có lệnh phù hợp. Lưu lại để thay ngưỡng cũ.</p>' +
+        '<button class="nut oke" data-act="gia-luu" data-loai="' + loai + '">Lưu cảnh báo</button></div>');
+      function capNhat() {
+        var res = document.getElementById('canh-res').value, ben = document.getElementById('canh-ben').value;
+        var daCo = (U.st().canhGia || []).find(row => row.loai === loai && row.res === res && row.ben === ben);
+        document.getElementById('canh-nguong').value = daCo?.gia ?? '';
+      }
+      document.getElementById('canh-res').addEventListener('change', capNhat);
+      document.getElementById('canh-ben').addEventListener('change', capNhat);
+      capNhat();
+    },
+    'gia-luu': function (el) {
+      var gia = document.getElementById('canh-nguong');
+      if (gia.reportValidity()) luuGia(el, { loai: el.dataset.loai, res: document.getElementById('canh-res').value,
+        ben: document.getElementById('canh-ben').value, gia: gia.valueAsNumber });
+    },
+    'gia-bo': function (el) {
+      luuGia(el, { loai: el.dataset.loai, res: el.dataset.res, ben: el.dataset.ben, gia: null });
+    },
+    'dat-mua': function (el) {
+      var loai = el.dataset.loai, tuDo = loai === 'tudo';
+      U.hop('Đặt mua · ' + (tuDo ? 'Tự Do' : 'Siêu Thị'),
+        '<div class="quy-form"><b>Kho nhận: ' + U.esc(U.ht().ten) + ' ' + G.tdStr(U.ht().c) + '</b>' +
+        '<label>Tài nguyên<select id="dat-res">' + G.RES_HANH_TINH.map(function (res) {
+          return '<option value="' + res + '">' + G.byId(G.RES, res).ten +
+            (tuDo ? '' : ' · ' + G.giaGoc(res) + ' GL') + '</option>';
+        }).join('') + '</select></label>' +
+        '<label>Số lượng<input id="dat-so" type="number" min="1" step="1" required></label>' +
+        (tuDo ? '<label>Giá tối đa mỗi đơn vị (GL)<input id="dat-gia" type="number" min="1" ' +
+          'max="1000000" step="1" required></label>' : '') +
+        U.thoiHanCho('dat-han') + '<p>Khớp giá thấp nhất trước. Hoàn phần chưa khớp khi hết hạn hoặc huỷ. ' +
+        (tuDo ? 'Giao sau 6 giờ.' : 'Giao ngay.') + '</p><p id="dat-tong" aria-live="polite"></p>' +
+        '<button class="nut oke" data-act="xac-nhan-mua" data-loai="' + loai + '" data-kho="' +
+        G.tdKey(U.ht().c) + '">Xác nhận đặt mua</button></div>');
+      var res = document.getElementById('dat-res'), so = document.getElementById('dat-so');
+      var gia = document.getElementById('dat-gia');
+      function tong() {
+        var tien = so.valueAsNumber * (tuDo ? gia.valueAsNumber : G.giaGoc(res.value));
+        document.getElementById('dat-tong').textContent = tien > 0 ? 'Tối đa ' + G.so(tien) + ' GL' : '';
+      }
+      [res, so, gia].forEach(function (o) { if (o) o.addEventListener('input', tong); });
+    },
+    'xac-nhan-mua': function (el) {
+      var so = document.getElementById('dat-so'), gia = document.getElementById('dat-gia');
+      if (!so.reportValidity() || (gia && !gia.reportValidity())) return;
+      var pi = U.st().planets.findIndex(planet => G.tdKey(planet.c) === el.dataset.kho);
+      el.disabled = true;
+      api('/api/cho/dat-mua', { loai: el.dataset.loai, pi: pi, kho: el.dataset.kho,
+        gio: +document.getElementById('dat-han').value,
+        res: document.getElementById('dat-res').value, so: so.valueAsNumber, gia: gia?.valueAsNumber })
+        .then(function (r) {
+          apDung(r);
+          if (el.isConnected) U.dongHop();
+          U.toast('Đã đặt mua. Xem phần đã khớp trong Sổ giao thương.', 'ok');
+          taiCho(U.tabTC, true);
+        }, function (err) { el.disabled = false; U.toast(err.message, 'loi'); });
+    },
+    'huy-mua': function (el) {
+      el.disabled = true;
+      api('/api/cho/huy-mua', { choId: +el.dataset.id }).then(function (r) {
+        apDung(r); U.toast('Đã hoàn tiền cho phần chưa khớp.', 'ok'); taiCho(U.tabTC, true);
+      }, function (err) { el.disabled = false; U.toast(err.message, 'loi'); });
+    },
+    'hd-doi-tac': function (el) {
+      xuLyHD(el, { loai: el.dataset.loai, doiTac: +el.dataset.tk });
+    },
     'hd-mo': function (el) {
       var kho = U.ht();
+      var mau = el.dataset.mau && MP.hopDong?.lichSu.find(function (hd) {
+        return hd.id === +el.dataset.mau && hd.ban === MP.tk && hd.mua === +el.dataset.tk;
+      });
+      if (el.dataset.mau && !mau) return U.toast('Không còn mẫu hợp đồng. Hãy mở lại danh sách.', 'loi');
       U.hop('Chào bán cho ' + el.dataset.ten,
         '<div class="quy-form"><b>' + U.esc(kho.ten) + ' ' + G.tdStr(kho.c) + '</b>' +
         '<label>Tài nguyên<select id="hd-res">' + G.RES_HANH_TINH.map(function (res) {
           return '<option value="' + res + '">' + G.byId(G.RES, res).ten + ' · Có ' + G.so(kho.res[res]) + '</option>';
         }).join('') + '</select></label>' +
         '<label>Số lượng<input id="hd-so" type="number" min="1" step="1" required></label>' +
-        '<label>GL mỗi đơn vị<input id="hd-gia" type="number" min="1" max="1000000" step="1" required></label>' +
-        '<p>Đề nghị có hiệu lực 24 giờ. Chỉ trừ hàng khi bên mua ký. Thuế 5%, giao sau 6 giờ.</p>' +
+        '<label>Nhận lại<select id="hd-nhan"><option value="gl">Galana · thuế 5%</option>' +
+        G.RES_HANH_TINH.map(function (res) {
+          return '<option value="' + res + '">' + G.byId(G.RES, res).ten + ' · đổi hàng</option>';
+        }).join('') + '</select></label>' +
+        '<label><span id="hd-nhan-nhan">GL mỗi đơn vị</span><input id="hd-gia" type="number" ' +
+        'min="1" max="1000000" step="1" required></label>' +
+        '<p>Đề nghị có hiệu lực 24 giờ. Khi ký, hai bên giao trọn lô. Hàng về sau 6 giờ.</p>' +
         '<button class="nut oke" data-act="hd-gui" data-tk="' + el.dataset.tk + '" data-kho="' +
         G.tdKey(kho.c) + '">Gửi hợp đồng</button></div>');
+      var nhan = document.getElementById('hd-nhan');
+      function doiKieu() {
+        var gl = nhan.value === 'gl', gia = document.getElementById('hd-gia');
+        document.getElementById('hd-nhan-nhan').textContent = gl ? 'GL mỗi đơn vị' : 'Tổng số lượng nhận lại';
+        gia.max = gl ? 1000000 : 1e12;
+        gia.value = '';
+      }
+      nhan.addEventListener('change', doiKieu);
+      if (mau) {
+        document.getElementById('hd-res').value = mau.res;
+        document.getElementById('hd-so').value = mau.so;
+        nhan.value = mau.resDoi || 'gl';
+        doiKieu();
+        document.getElementById('hd-gia').value = mau.soDoi || mau.gia;
+      }
     },
     'hd-gui': function (el) {
       var so = document.getElementById('hd-so'), gia = document.getElementById('hd-gia');
       if (!so.reportValidity() || !gia.reportValidity()) return;
-      xuLyHD(el, { loai: 'gui', mua: +el.dataset.tk, kho: el.dataset.kho,
-        res: document.getElementById('hd-res').value, so: so.valueAsNumber, gia: gia.valueAsNumber });
+      var nhan = document.getElementById('hd-nhan').value;
+      var dl = { loai: 'gui', mua: +el.dataset.tk, kho: el.dataset.kho,
+        res: document.getElementById('hd-res').value, so: so.valueAsNumber };
+      if (nhan === 'gl') dl.gia = gia.valueAsNumber;
+      else { dl.resDoi = nhan; dl.soDoi = gia.valueAsNumber; }
+      xuLyHD(el, dl);
     },
     'hd-tra-loi': function (el) {
-      var id = +el.dataset.id, hd = MP.hopDong.find(function (row) { return row.id === id; });
+      var id = +el.dataset.id, hd = MP.hopDong?.ds.find(function (row) { return row.id === id; });
       if (!hd) return;
       if (el.dataset.loai !== 'ky') return xuLyHD(el, { loai: el.dataset.loai, id: id });
+      if (hd.resDoi) return U.hop('Đổi hàng với ' + hd.tenBan, '<p><b>' + dieuKhoan(hd, false) +
+        '</b></p><p>Trừ ngay tại ' + U.esc(U.ht().ten) + ' ' + G.tdStr(U.ht().c) +
+        '. Hai bên nhận hàng sau 6 giờ, không trừ GL.</p><button class="nut oke" data-act="hd-ky" data-id="' +
+        id + '" data-kho="' + G.tdKey(U.ht().c) + '">Xác nhận đổi</button>');
       U.hop('Ký hợp đồng #' + id, '<p>Trả <b>' + G.so(hd.so * hd.gia) + ' GL</b> cho ' + U.esc(hd.tenBan) +
         ' để nhận ' + G.so(hd.so) + ' ' + G.byId(G.RES, hd.res).ten + ' tại ' + U.esc(U.ht().ten) + ' ' +
         G.tdStr(U.ht().c) + ' sau 6 giờ.</p><button class="nut oke" data-act="hd-ky" data-id="' + id +
@@ -673,7 +944,7 @@
       var loai = el.getAttribute('data-tab');
       tabTCCu(el);
       if (loai === 'hopdong') return taiHopDong();
-      if (loai === 'nganhang') {
+      if (loai === 'nganhang' || loai === 'thuongmai') {
         MP._phienCho = (MP._phienCho || 0) + 1; MP._choDangTai = null; MP._choPromise = null;
         return;
       }
@@ -681,8 +952,10 @@
     },
     'dang-ban': function (el) {
       var loai = el.getAttribute('data-loai'), dl = { pi: U.pi, loai: loai }, co = false;
+      dl.gio = +document.getElementById('ban-han').value;
       for (var i = 0; i < G.RES_HANH_TINH.length; i++) {
         var r = G.RES_HANH_TINH[i], v = soO2(document.getElementById('ban-' + r));
+        if (co && v > 0) return U.toast('Mỗi lần chỉ đăng bán một loại tài nguyên.', 'loi');
         if (v > 0) { dl.res = r; dl.so = v; co = true; }
       }
       if (!co) { U.toast('Nhập số lượng cần bán cho một loại tài nguyên.', 'loi'); return; }
@@ -691,11 +964,13 @@
         if (!g || !(Number(g.value) > 0)) { U.toast('Nhập giá Galana cho Thị Trường Tự Do.', 'loi'); return; }
         dl.gia = Number(g.value);
       }
+      el.disabled = true;
       api('/api/cho', dl).then(function (r) {
         apDung(r);
+        el.disabled = false;
         U.toast('Đã đăng bán.', 'ok');
         return taiCho(loai, true);
-      }, function (e) { U.toast(e.message, 'loi'); U.ve(); });
+      }, function (e) { el.disabled = false; U.toast(e.message, 'loi'); U.ve(); });
     },
     'mua-don': function (el) {
       var id = el.getAttribute('data-id');
@@ -737,7 +1012,8 @@
     'uoc-xac-nhan': function (el) {
       el.disabled = true;
       api('/api/hiepuoc', { loai: el.dataset.loai, id: +el.dataset.id, nhan: +el.dataset.nhan,
-        ben: +el.dataset.ben }).then(function () {
+        ben: +el.dataset.ben }).then(function (r) {
+        U.st().nhacHopTac = r.nhacHopTac;
         if (el.isConnected) U.dongHop();
         MP.he = null;
         U.toast('Đã cập nhật ngoại giao.', 'ok');

@@ -904,7 +904,7 @@ G.ghiThueNgay = function (st, tu, den, moiGio) {
 };
 
 G.ghiSo = function (st, loai, vi, gui, luc) {
-  G.ghiThuChi(st, loai, vi + (gui || 0), luc);
+  if (loai !== 'giuCho' && loai !== 'hoanCho') G.ghiThuChi(st, loai, vi + (gui || 0), luc);
   var ds = st.soGiaoDich || (st.soGiaoDich = []);
   ds.unshift({ t: luc ?? st.now, loai: loai, vi: vi, gui: gui || 0, soDu: st.nganHang.soDu });
   if (ds.length > 60) ds.length = 60;

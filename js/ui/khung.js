@@ -281,6 +281,7 @@ U.denMan = function (id, options) {
 U.denViec = function (man, pi, viec) {
   var options = { chuDong: true };
   if (man === 'taichinh') U.tabTC = viec === 'cho' ? 'sieuthi' : 'nganhang';
+  if (man === 'taichinh' && APP.mp && ['hopdong', 'tudo', 'sieuthi'].includes(viec)) U.tabTC = viec;
   if (Number.isInteger(pi) && pi >= 0) options.pi = pi;
   return U.denMan(man, options);
 };
@@ -345,6 +346,8 @@ U.htmlNutDenViec = function (a, themClass) {
   var tenDayDu = a.action.label + ': ' + a.title + ' — ' + a.scope;
   return '<button type="button" class="nut nho' + (themClass ? ' ' + themClass : '') + '" data-act="den-viec"' +
     (laNutDau ? ' id="nut-tinh-hinh-chinh" data-focus-slot="situation-primary"' : '') +
+    (a.source === 'hopDong' ? ' data-viec="hopdong"' : '') +
+    (['sieuthi', 'tudo'].includes(a.source) ? ' data-viec="' + a.source + '"' : '') +
     ' data-man="' + U.esc(a.action.man) + '"' + (Number.isInteger(pi) && pi >= 0 ? ' data-pi="' + pi + '"' : '') +
     ' data-alert-key="' + U.esc(a.dedupeKey) + '" aria-label="' + U.esc(tenDayDu) + '">' + U.esc(a.action.label) + '</button>'; // lint-allow-line
 };

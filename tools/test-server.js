@@ -8,6 +8,7 @@ var path = require('node:path');
 var PassThrough = require('node:stream').PassThrough;
 var taoUngDung = require('../server/app.js').taoUngDung;
 var Kho = require('../server/db.js').Kho;
+var hopTac = require('../server/hop-tac.js');
 var runMaintenanceCutover = require('../server/scheduler/cutover.js').runMaintenanceCutover;
 
 var kiemTra = 0;
@@ -18,7 +19,7 @@ function ktra(dieuKien, ten) {
 
 function clockCoDinh() {
   var nowMs = 1700000000000;
-  return {nowMs: function () { return nowMs; }};
+  return {nowMs: function () { return nowMs; }, tua: giay => { nowMs += giay * 1000; }};
 }
 
 function loggerImLang(records) {
@@ -100,20 +101,50 @@ async function kiemTraHopTac(app, token, ben, betaToken) {
   var td = require('../server/rules.js').G.tdKey;
   var gui = { loai: 'gui', mua, kho: td(cu.planets[0].c), res: 'metal', so: 10, gia: 4 };
   var hd = (dl, auth) => post(app, '/api/hopdong', dl, auth);
+  var so = async auth => (await get(app, '/api/hopdong', auth)).body;
+  var nhac = async auth => (await get(app, '/api/state', auth)).body.st.nhacHopTac;
+  var luu = { loai: 'luuDoiTac', doiTac: mua, tk: mua };
+  ktra((await hd({ ...luu, doiTac: ban }, token)).status === 400 &&
+    (await hd({ ...luu, doiTac: 99999 }, token)).status === 400, 'Không lưu chính mình hoặc chỉ huy không có thật');
+  ktra((await hd(luu, token)).status === 200 && (await hd(luu, token)).status === 200 &&
+    (await so(token)).doiTac.length === 1 && !(await so(nguoiMua)).doiTac.length,
+    'Lưu đối tác không trùng, chỉ chủ phiên xem được');
+  await hd({ loai: 'boDoiTac', doiTac: mua, tk: ban }, betaToken);
+  ktra((await so(token)).doiTac[0].id === mua, 'Không thể xoá thay đối tác người khác');
+  ktra((await hd({ loai: 'boDoiTac', doiTac: mua }, token)).status === 200 && !(await so(token)).doiTac.length,
+    'Bỏ lưu đúng đối tác');
+  await hd(luu, token);
   ktra((await hd({ ...gui, gia: 0 }, token)).status === 400 &&
     (await hd({ ...gui, mua: ban }, token)).status === 400, 'Chặn tự bán và đơn giá sai');
   ktra((await hd(gui, token)).status === 200 && (await hd(gui, token)).status === 400 &&
     stateCua(app, ban).planets[0].res.metal === cu.planets[0].res.metal, 'Không khóa hàng hoặc tạo bản sao');
   var deNghi = (await get(app, '/api/hopdong', nguoiMua)).body.ds[0];
+  var nhanHD = await nhac(nguoiMua);
+  ktra(nhanHD.hopDong.length === 1 && nhanHD.hopDong[0].id === deNghi.id && !(await nhac(token)).hopDong.length &&
+    JSON.stringify(nhanHD) === JSON.stringify(await nhac(nguoiMua)) && !stateCua(app, mua).nhacHopTac,
+    'Nhắc hợp đồng đúng bên nhận, không lặp hoặc ghi vào state');
   var ky = { loai: 'ky', id: deNghi.id, kho: td(khach.body.nha), so: 999, gia: 1 };
   ktra(deNghi.han === cu.now + 86400 && !(await get(app, '/api/hopdong', betaToken)).body.ds.length &&
     (await hd(ky, betaToken)).status === 400, 'Người thứ ba không đọc hay ký được hợp đồng');
   ktra((await hd({ ...ky, kho: 'sai' }, nguoiMua)).status === 400, 'Chặn kho nhận không thuộc bên mua');
+  var hoanTac = await app.scheduler.runCommand({ name: 'test-rollback-contract', accountId: mua,
+    run: function () {
+      var loi = hopTac.hopDong(app.tg, mua, ky);
+      if (loi) throw new Error(loi);
+      throw new Error('TEST_ROLLBACK_CONTRACT');
+    }
+  }).catch(error => error.message);
+  var sauLoi = await so(nguoiMua);
+  ktra(hoanTac === 'TEST_ROLLBACK_CONTRACT' && !sauLoi.lichSu.length && sauLoi.ds[0].id === deNghi.id &&
+    stateCua(app, mua).galana === viMua && stateCua(app, ban).galana === cu.galana,
+    'Hoàn tác lệnh ký khôi phục đề nghị, hai ví và lịch sử');
   var daKy = await hd(ky, nguoiMua);
   var sau = stateCua(app, ban);
   ktra(daKy.status === 200 && sau.galana === cu.galana + 38 && daKy.body.st.galana === viMua - 40 &&
     sau.planets[0].res.metal === cu.planets[0].res.metal - 10, 'Dùng giá đã chốt, khấu trừ đúng 5%');
   var hang = daKy.body.st.planets[0].giaoHang[0];
+  ktra(!daKy.body.st.nhacHopTac.hopDong.length && (await so(nguoiMua)).lichSu[0].ketQua === 'ky',
+    'Ký xong xoá nhắc và thêm vào lịch sử');
   ktra(hang.so === 10 && hang.xongAt === cu.now + 21600 && (await hd(ky, nguoiMua)).status === 400 &&
     stateCua(app, mua).galana === viMua - 40, 'Giao hàng sau 6 giờ và chặn ký lại');
   var ton = Math.floor(sau.planets[0].res.metal);
@@ -129,6 +160,16 @@ async function kiemTraHopTac(app, token, ben, betaToken) {
   var quaHan = (await get(app, '/api/hopdong', nguoiMua)).body.ds[0];
   app.kho.db.prepare('UPDATE hop_dong SET han=? WHERE id=?').run(cu.now, quaHan.id);
   ktra((await hd({ ...ky, id: quaHan.id }, nguoiMua)).status === 400, 'Không ký lại đề nghị hết hạn');
+  ktra((await so(nguoiMua)).lichSu[0].ketQua === 'hetHan' && !(await nhac(nguoiMua)).hopDong.length,
+    'Hết hạn hiển thị ngay cả khi chưa dọn đơn');
+  await hd(gui, token);
+  var moi = (await so(nguoiMua)).ds[0];
+  ktra((await hd({ loai: 'huy', id: moi.id }, nguoiMua)).status === 400 &&
+    (await hd({ loai: 'huy', id: moi.id }, token)).status === 200, 'Chỉ bên bán được rút');
+  var lichSu = (await so(nguoiMua)).lichSu;
+  ktra(lichSu.map(row => row.ketQua).join() === 'huy,hetHan,tuChoi,ky' && lichSu[1].id === quaHan.id &&
+    lichSu[1].khi === cu.now && JSON.stringify(lichSu) === JSON.stringify((await so(token)).lichSu) &&
+    !(await so(betaToken)).lichSu.length, 'Hai bên xem đủ bốn kết quả sau dọn đơn, người ngoài không thấy');
   var doiTac = await post(app, '/api/lmtao', { ten: 'Bắc Đẩu', tag: 'BD' }, nguoiMua);
   var benKia = (await get(app, '/api/lm', nguoiMua)).body.quy.id;
   var uoc = (dl, auth) => post(app, '/api/hiepuoc', dl, auth);
@@ -140,10 +181,22 @@ async function kiemTraHopTac(app, token, ben, betaToken) {
   ktra((await uoc(deXuat, token)).status === 200 && app.tg.quyenDanh(ban, mua, cu.now).duoc &&
     (await uoc({ loai: 'gui', ben: benKia, nhan: ben.id }, nguoiMua)).status === 400, 'Chặn đề nghị ngược chiều');
   var choKy = (await get(app, '/api/lm', nguoiMua)).body.hoSo.uoc[0];
+  ktra((await nhac(nguoiMua)).deNghi[0].id === choKy.id && !(await nhac(token)).deNghi.length,
+    'Chỉ nhắc đề nghị cho chủ bên nhận');
   var kyUoc = { loai: 'ky', id: choKy.id, ben: benKia };
   ktra((await uoc({ ...kyUoc, ben: ben.id }, token)).status === 400 &&
     (await uoc(kyUoc, nguoiMua)).status === 200, 'Chỉ bên nhận được ký');
   var hoSo = (await get(app, '/api/lm', betaToken)).body.hoSo;
+  var nhacUoc = luc => hopTac.nhacHopTac(app.kho.q, ban, luc, ben.lm).sapHet;
+  var thanhVien = app.kho.q.tkTheoTen.get('durablebeta').id;
+  var cuoi = cu.now + 604799;
+  ktra(hopTac.nhacHopTac(app.kho.q, thanhVien, cuoi, ben.lm).sapHet[0].ten === doiTac.body.st.lm.ten &&
+    hopTac.nhacHopTac(app.kho.q, mua, cuoi, doiTac.body.st.lm.ten).sapHet[0].ten === ben.lm &&
+    !hopTac.nhacHopTac(app.kho.q, thanhVien, cuoi, null).sapHet.length,
+    'Thành viên hai phía thấy đúng tên đối tác, người ngoài không nhận nhắc');
+  ktra(!(await nhac(nguoiMua)).deNghi.length && !nhacUoc(cu.now + 518399).length &&
+    nhacUoc(cu.now + 518400)[0].id === choKy.id && !nhacUoc(cu.now + 604800).length,
+    'Nhắc đúng 24 giờ cuối của hiệp ước, hết hạn tự biến mất');
   ktra(hoSo.thanhTich.hiepUoc === 1 && hoSo.thanhTich.gop === 1000 && hoSo.thanhTich.hoTro === 250 &&
     hoSo.nhatKy.some(row => row.noi.includes('đình chiến')), 'Thành tích và nhật ký phản ánh hoạt động chung');
   ktra(!app.tg.quyenDanh(ban, mua, cu.now + 604799).duoc && app.tg.quyenDanh(ban, mua, cu.now + 604800).duoc &&
@@ -151,7 +204,242 @@ async function kiemTraHopTac(app, token, ben, betaToken) {
     'Đình chiến hai chiều và khôi phục lệnh cũ đúng hạn');
 }
 
+async function kiemTraHanMuc(app, tk) {
+  await app.scheduler.runCommand({ name: 'test-contract-limits', accountId: tk, run: function () {
+    var kho = app.kho.q, now = app.tg.mocHoacGio(), ds = [];
+    for (var stt = 1; stt <= 20; stt++) {
+      var ten = 'doitac' + stt;
+      var id = kho.tkThem.run(ten, ten, '', '', now, now).lastInsertRowid;
+      kho.dqThem.run(id, '{}', 0, 0, 0, 0, 0, now, now + 3600, null, 0, now);
+      ds.push(id);
+    }
+    var luu = doiTac => hopTac.hopDong(app.tg, tk, { loai: 'luuDoiTac', doiTac });
+    for (var doiTac of ds.slice(0, 19)) luu(doiTac);
+    ktra(!luu(ds[0]) && luu(ds[19]).includes('20') && kho.doiTacDS.all(tk).length === 20,
+      'Đủ 20 đối tác vẫn cho lưu lại cùng người, không thêm người thứ 21');
+    for (var so = 1; so <= 31; so++) {
+      var ma = kho.hdMoi.run(tk, ds[0], '1:1:1', 'metal', so, 1, now + 86400).lastInsertRowid;
+      var loi = hopTac.hopDong(app.tg, tk, { loai: 'huy', id: ma });
+      if (loi) throw new Error(loi);
+    }
+    var lichSu = hopTac.soCaNhan(kho, tk, now).lichSu;
+    ktra(lichSu.length === 30 && lichSu[0].so === 31 && lichSu[29].so === 2,
+      'Chỉ lấy 30 hợp đồng gần nhất, phân thứ tự theo mã khi kết thúc cùng giây');
+    for (var maTK of ds) kho.tkXoa.run(maTK);
+    var conLai = hopTac.soCaNhan(kho, tk, now);
+    ktra(conLai.doiTac.length === 1 && conLai.lichSu.length === 4, 'Xoá tài khoản dọn đúng sổ và đối tác liên quan');
+  } });
+}
+
+async function kiemTraDoi(app, chu, khach, ban) {
+  const hd = (ai, dl) => post(app, '/api/hopdong', dl, ai.token);
+  const doc = async () => (await get(app, '/api/hopdong', khach.token)).body;
+  const gui = { loai: 'gui', mua: khach.id, kho: chu.kho, res: 'food', so: 10, resDoi: 'deut', soDoi: 7 };
+  ktra((await hd(chu, { ...gui, resDoi: 'food' })).status === 400 &&
+    (await hd(chu, { ...gui, gia: 2 })).status === 400 && (await hd(chu, { ...gui, soDoi: -7 })).status === 400,
+    'Chặn đổi cùng loại, trộn tiền và số âm');
+  await hd(chu, { ...gui, soDoi: 1000 });
+  const ma = (await doc()).ds[0].id;
+  ktra((await hd(khach, { loai: 'ky', id: ma, kho: khach.kho })).status === 400 &&
+    chu.st().planets[0].res.food === 1200, 'Không trừ một chiều nếu kho đối tác thiếu');
+  await hd(chu, { loai: 'huy', id: ma });
+  await hd(chu, gui);
+  const ky = { loai: 'ky', id: (await doc()).ds[0].id, kho: khach.kho, soDoi: 1 };
+  ktra((await hd(ban, ky)).status === 400 && (await hd(khach, ky)).status === 200 &&
+    (await hd(khach, ky)).status === 400, 'Chỉ bên nhận ký, không ký hai lần');
+  const guiSau = chu.st(), nhanSau = khach.st();
+  ktra(guiSau.planets[0].res.food === 1190 && nhanSau.planets[0].res.deut === 193 &&
+    guiSau.planets[0].giaoHang.at(-1).so === 7 && nhanSau.planets[0].giaoHang.at(-1).so === 10 &&
+    guiSau.planets[0].giaoHang.at(-1).xongAt === guiSau.now + 21600 && nhanSau.galana === 2964,
+    'Đổi đúng lượng đã cam kết, hai chuyến giao sau 6 giờ, không trừ GL');
+  const lichSu = (await doc()).lichSu;
+  ktra(lichSu[0].resDoi === 'deut' && lichSu[1].soDoi === 1000 && guiSau.huyHieu.traoDoi &&
+    nhanSau.thuongMai.ds[0].resDoi === 'food', 'Lịch sử hai chiều, huy hiệu và mẫu bị rút');
+  const xh = (await get(app, '/api/xephang?loai=cho', chu.token)).body.ds;
+  ktra(xh[0].ta && xh[0].thu === guiSau.thuongMai.thu && xh[0].luot === 5 &&
+    !xh.some(row => row.ten === 'khachcho' || 'ds' in row || 'lai' in row), 'Xếp hạng chỉ tính bán công khai');
+}
+
+async function kiemTraCho(app) {
+  async function tao(ten) {
+    const r = await post(app, '/api/dangky', { ten, hienthi: ten, mk: 'test-demo' });
+    const id = app.kho.q.tkTheoTen.get(ten).id;
+    return { id, token: r.body.token, kho: require('../server/rules.js').G.tdKey(r.body.nha),
+      st: () => stateCua(app, id) };
+  }
+  const chu = await tao('chucho'), khach = await tao('khachcho'), ban = await tao('banchung');
+  const doc = async ai => (await get(app, '/api/cho?loai=tudo', ai.token)).body;
+  const lenh = { loai: 'tudo', res: 'metal', pi: 0, so: 10, gia: 5 };
+  const mua = (ai, dl) => post(app, '/api/cho/dat-mua', { ...lenh, ...dl }, ai.token);
+  const dang = (ai, dl) => post(app, '/api/cho', { ...lenh, ...dl }, ai.token);
+  const huy = (ai, choId) => post(app, '/api/cho/huy-mua', { choId }, ai.token);
+  for (const sai of [{ so: 1.5 }, { gia: 0 }, { gia: '5' }, { pi: -1 }, { res: 'gl' }, { so: 99999 }]) {
+    ktra((await mua(khach, sai)).status === 400, 'Chặn lệnh mua sai ' + JSON.stringify(sai));
+  }
+  await mua(khach, {});
+  const cho = await doc(khach), id = cho.lenhMua[0].id, ngoai = await doc(chu);
+  ktra(khach.st().galana === 2950 && !khach.st().thuongMai && !cho.cau.length &&
+    !ngoai.lenhMua.length && ngoai.cau[0].so === 10 && !('kho' in ngoai.cau[0]), 'Giữ GL, không lộ kho');
+  ktra((await huy(chu, id)).status === 400 && khach.st().galana === 2950, 'Chặn huỷ lệnh mua của người khác');
+  await dang(khach, { gia: 2 });
+  ktra(!khach.st().thuongMai && khach.st().choDon.length === 1, 'Không khớp lệnh hai chiều của chính mình');
+  await post(app, '/api/cho/huy', { choId: khach.st().choDon[0].choId }, khach.token);
+  await mua(ban, { so: 3, gia: 7 });
+  const loi = await app.scheduler.runCommand({ name: 'test-market-rollback', accountId: chu.id, run: function () {
+    const err = app.tg.choDangBan(chu.id, 0, 'tudo', 'metal', 6, 4);
+    if (err) throw new Error(err);
+    throw new Error('TEST_MARKET_ROLLBACK');
+  } }).catch(err => err.message);
+  ktra(loi === 'TEST_MARKET_ROLLBACK' && !chu.st().thuongMai && !ban.st().thuongMai &&
+    (await doc(chu)).cau[0].so === 13 && chu.st().planets[0].res.metal === 1500,
+    'Hoàn tác cả ba tài khoản, tài nguyên, lịch sử và lệnh mua');
+  await dang(chu, { so: 6, gia: 4 });
+  ktra(chu.st().galana === 3033 && !chu.st().choDon.length && chu.st().thuongMai.ds[1].gia === 7 &&
+    chu.st().thuongMai.ds[0].gia === 5 && (await doc(khach)).lenhMua[0].so === 7,
+    'Ưu tiên giá mua cao, khớp đúng giá treo và thuế từng lượt');
+  ktra(khach.st().galana === 2950 && khach.st().thuongMai.chi === 15 && khach.st().thuChiNgay[0].chi === 15 &&
+    khach.st().planets[0].giaoHang[0].so === 3, 'Không tính trùng khoản giữ trước, giao chậm đúng lượng');
+  const phienKhac = await post(app, '/api/dangnhap', { ten: 'khachcho', mk: 'test-demo' });
+  const huyDoi = await Promise.all([huy(khach, id), huy({ token: phienKhac.body.token }, id)]);
+  ktra(huyDoi.map(row => row.status).sort().join() === '200,400' && khach.st().galana === 2985,
+    'Huỷ đồng thời chỉ hoàn một lần phần 7 đơn vị còn lại');
+  await dang(chu, { so: 5, gia: 4 });
+  await dang(ban, { so: 3, gia: 2 });
+  await dang(chu, { so: 3, gia: 2 });
+  await mua(khach, { so: 5, gia: 3 });
+  ktra(khach.st().galana === 2975 && !ban.st().choDon.length && chu.st().choDon[1].soConLai === 1 &&
+    chu.st().choDon[0].soConLai === 5, 'Giá bán thấp trước, cùng giá theo mã lệnh, không vượt giá trần');
+  ktra(ban.st().thuongMai.lai === -16 && ban.st().thuongMai.ds[0].banLai === 3 &&
+    chu.st().thuongMai.lai === 0, 'Chỉ ghi lãi lỗ trên lượng mua lại có giá vốn, sau thuế');
+  await mua(khach, { so: 4, gia: 3 });
+  ktra(khach.st().galana === 2964 && (await doc(khach)).lenhMua[0].so === 3,
+    'Khớp ngay giá tốt, chỉ giữ giá trần cho lượng còn lại');
+  await mua(ban, { loai: 'sieuthi', res: 'crystal', gia: 99 });
+  await dang(chu, { loai: 'sieuthi', res: 'crystal', so: 12 });
+  ktra(ban.st().planets[0].res.crystal === 810 && ban.st().thuongMai.ds[0].gia === 2 &&
+    chu.st().choDon.at(-1).soConLai === 2, 'Siêu thị ép giá gốc, giao ngay và treo phần bán còn lại');
+  await kiemTraDoi(app, chu, khach, ban);
+  const lenhMo = (await doc(khach)).lenhMua[0];
+  await app.scheduler.runCommand({ name: 'test-limit-buy', accountId: ban.id, run: function () {
+    const phien = require('../server/thuong-mai.js');
+    const them = () => phien.giaoDich(app.tg, ban.id, 'mua', { ...lenh, so: 1, res: 'deut', gia: 1 });
+    const vi = app.tg.layStateNoiBo(ban.id).galana;
+    for (let lan = 0; lan < 20; lan++) {
+      const loi = them();
+      if (loi) throw new Error(loi);
+    }
+    ktra(them().includes('20') && app.tg.layStateNoiBo(ban.id).galana === vi - 20 &&
+      app.kho.q.muaDem.get(ban.id).sl === 20, 'Lệnh mua thứ 21 không giữ thêm tiền');
+  } });
+  const nhieuLenh = await dang(chu, { so: 10, res: 'deut', gia: 1 });
+  ktra(nhieuLenh.status === 200 && nhieuLenh.body.st.huyHieu.thuongDoan && ban.st().huyHieu.thuongDoan &&
+    (await doc(ban)).lenhMua.length === 10, 'Khớp nhiều lệnh cùng chủ, giữ đủ các lượt và trao huy hiệu');
+  return { id: khach.id, ma: lenhMo.id, vi: khach.st().galana, tien: lenhMo.so * lenhMo.gia };
+}
+
+function kiemTraGiaVon() {
+  const { ghiKhop } = require('../server/thuong-mai.js');
+  const nguoi = { ten: 'Chủ', now: 10 }, khac = { ten: 'Khác', now: 10 };
+  ghiKhop(nguoi, khac, 'tudo', 'metal', 2, 3, 5);
+  ghiKhop(nguoi, khac, 'tudo', 'metal', 1, 4, 3);
+  ghiKhop(khac, nguoi, 'tudo', 'metal', 1, 6, 5);
+  ktra(nguoi.thuongMai.lai === 2 && nguoi.thuongMai.von.metal.gl === 7, 'Giá vốn chia lẻ giữ phần dư');
+  ghiKhop(khac, nguoi, 'tudo', 'metal', 4, 5, 19);
+  const so = nguoi.thuongMai;
+  ktra(so.lai === 4 && so.ds[0].banLai === 2 && so.von.metal.gl === 0 && !so.von.metal.so,
+    'Chỉ phân bổ tiền thu cho phần có giá vốn và tất toán số vốn còn lại');
+  for (let lan = 0; lan < 65; lan++) ghiKhop(nguoi, khac, 'sieuthi', 'deut', 1, 4, 3);
+  ktra(so.luot === 69 && so.ds.length === 60 && so.chi === 270 && so.thu === 24 && so.lai === 4,
+    'Giới hạn sổ ở 60 dòng không mất tổng tích luỹ');
+  ktra(so.theoNgay[0].luot === 69 && so.theoNgay[0].lai === 4, 'Tổng ngày không bị giới hạn 60 dòng');
+  nguoi.now = Date.parse('2027-01-01T00:00:00+07:00') / 1000;
+  ghiKhop(nguoi, khac, 'sieuthi', 'deut', 1, 4, 3);
+  ktra(so.theoNgay.length === 1 && so.theoNgay[0].ngay === Date.UTC(2027, 0, 1) / 86400000 &&
+    so.theoNgay[0].chi === 4, 'Đổi ngày UTC+7 và bỏ dữ liệu quá 31 ngày');
+}
+
+async function taoLenhHan(app, khach) {
+  const chu = (await post(app, '/api/dangnhap', { ten: 'chucho', mk: 'test-demo' })).body.token;
+  const ban = (await post(app, '/api/dangnhap', { ten: 'banchung', mk: 'test-demo' })).body.token;
+  const dl = { loai: 'tudo', res: 'food', so: 10, gia: 4, gio: 6 };
+  const mua = (tk, lenh) => post(app, '/api/cho/dat-mua', { ...dl, ...lenh }, tk);
+  const dang = (tk, lenh) => post(app, '/api/cho', { ...dl, ...lenh }, tk);
+  const canh = (tk, lenh) => post(app, '/api/cho/canh-gia', { ...dl, ben: 'mua', ...lenh }, tk);
+  const cho = async tk => (await get(app, '/api/cho?loai=tudo', tk)).body;
+  ktra((await mua(chu, { gio: -6 })).status === 400 && (await dang(chu, { gio: '6' })).status === 400,
+    'Từ chối thời hạn ngoài lựa chọn');
+  ktra((await canh(chu, { gia: -1 })).status === 400 && (await canh(chu, { ben: 'sai' })).status === 400,
+    'Ngưỡng giá và chiều giao dịch hợp lệ');
+  await dang(chu, { gia: 9 });
+  await dang(chu, { gia: 8 });
+  await dang(ban, { gia: 8, so: 3 });
+  await mua(khach, {});
+  await mua(ban, { gia: 3, so: 6 });
+  const xem = await cho(chu);
+  const sau = xem.doSau.find(row => row.res === 'food');
+  ktra(sau.mua[0].gia === 4 && sau.mua[1].gia === 3 && sau.ban.length === 1 && sau.ban[0].so === 3,
+    'Độ sâu xếp đúng hai chiều và trừ lệnh của mình');
+  const sach = (await cho(khach)).doSau.find(row => row.res === 'food');
+  ktra(sach.ban[0].so === 13 && sach.ban[0].gia === 8 && sach.ban[1].gia === 9 &&
+    Object.keys(sach.ban[0]).length === 2, 'Gộp từng mức giá, không lộ người mua');
+  const canhMua = await canh(khach, { gia: 8 });
+  const canhBan = await canh(chu, { ben: 'ban', gia: 4 });
+  ktra(canhMua.body.st.nhacGia[0].tot === 8 && canhBan.body.st.nhacGia[0].tot === 4 &&
+    !(await get(app, '/api/state', ban)).body.st.nhacGia.length, 'Giá chạm ngưỡng chỉ nhắc đúng chủ');
+  ktra(!(await canh(khach, { gia: 7 })).body.st.nhacGia.length &&
+    !(await canh(khach, { gia: null })).body.st.canhGia.length, 'Sửa một ngưỡng và xoá không để lại cảnh báo');
+  await dang(chu, { so: 6 });
+  await mua(khach, { so: 4, gia: 8 });
+  const lenh = (await cho(khach)).lenhMua[0];
+  const don = (await cho(chu)).don.find(row => row.res === 'food' && row.gia === 8 && row.so === 6);
+  ktra(lenh.so === 4 && don.han === lenh.han && lenh.han === canhBan.body.st.now + 21600,
+    'Khớp một phần không đổi thời hạn hai phía');
+  const so = (await get(app, '/api/state', khach)).body.st.thuongMai;
+  ktra(so.theoNgay[0].chi === so.chi && so.theoNgay[0].doi === 1 && so.theoNgay[0].luot === so.luot,
+    'Tổng theo ngày gồm hợp đồng và chợ, loại khoản giữ trước');
+  return { chu, khach, id: lenh.id, ma: don.id, han: lenh.han };
+}
+
+async function kiemTraHangCho(app, hen) {
+  const ban = app.kho.q.tkTheoTen.get('chucho').id, mua = app.kho.q.tkTheoTen.get('khachcho').id;
+  const xh = () => app.kho.q.hangCho.all().find(row => row.ten === 'chucho').thu;
+  const truoc = xh();
+  const ngay = require('../server/rules.js').G.ngayVN;
+  const daTinh = stateCua(app, ban).thuongMai.ds.filter(row => row.ten === 'khachcho' &&
+    row.ben === 'ban' && row.loai !== 'hopdong' && ngay(row.khi) === ngay(hen.han))
+    .reduce((tong, row) => tong + row.thu, 0);
+  const conLai = 100000 - daTinh;
+  const giao = async (gui, nhan, gia, so) => {
+    const lenh = { loai: 'tudo', pi: 0, res: 'crystal', so, gia };
+    const dang = await post(app, '/api/cho', lenh, gui);
+    const choId = dang.body.st.choDon.find(row => row.loai === 'tudo' && row.res === 'crystal').choId;
+    const daMua = await post(app, '/api/cho/mua', { choId, so }, nhan);
+    if (daMua.status !== 200) throw new Error(daMua.body.loi);
+  };
+  const vi = stateCua(app, ban).galana;
+  await giao(hen.chu, hen.khach, 21, 10);
+  ktra(xh() === truoc && stateCua(app, ban).galana === vi + 199 &&
+    stateCua(app, ban).thuongMai.ds[0].diem === 0, 'Giá trên 10 lần giá gốc không tăng hạng, vẫn trả đủ tiền');
+  await app.scheduler.runCommand({ name: 'test-ranking-setup', accountId: ban, run: function () {
+    for (const tk of [ban, mua]) {
+      const st = app.tg.layStateNoiBo(tk);
+      st.galana = 200000;
+      st.planets[0].res.crystal = 10000;
+      app.tg.luu(tk, st);
+    }
+  } });
+  await giao(hen.chu, hen.khach, 20, 5000);
+  await giao(hen.chu, hen.khach, 20, 1000);
+  const diem = stateCua(app, ban).thuongMai.ds[0];
+  ktra(daTinh > 0 && xh() === truoc + conLai && diem.thu === 19000 && diem.diem === conLai - 95000,
+    'Tách lô vẫn áp trần cặp, chỉ tính phần còn đủ điều kiện');
+  await giao(hen.khach, hen.chu, 20, 1);
+  ktra(stateCua(app, mua).thuongMai.ds[0].diem === 0 && xh() === truoc + conLai,
+    'Giao dịch chiều ngược dùng chung hạn mức');
+}
+
 async function main() {
+  kiemTraGiaVon();
   var directory = fs.mkdtempSync(path.join(os.tmpdir(), 'thdc-server-durable-'));
   var dbPath = path.join(directory, 'game.sqlite');
   var clock = clockCoDinh();
@@ -263,12 +551,26 @@ async function main() {
     }), 'cho tu do giao sau 6 gio');
     ktra(app.kho.q.choGet.get(maDon).so === 7, 'con 7 sau khi mua');
     var sauMua = await get(app, '/api/cho?loai=tudo', betaToken);
+    ktra(sauMua.body.cung.length === 1 && sauMua.body.cung[0].so === 7 &&
+      sauMua.body.lichSuGia.at(-1).so === 3, 'Tách hàng đang bán khỏi lượng đã mua');
     ktra(sauMua.body.don.some(function (don) { return don.id === maDon && don.so === 7; }), 'cho hien dung so con lai');
     ktra(sauMua.body.lichSuGia.length === 2 && sauMua.body.lichSuGia[0].ngay === ngayCho - 29 &&
       sauMua.body.lichSuGia[1].ngay === ngayCho && app.kho.q.giaTheoNgay.all(0, ngayCho - 30).length === 0,
       'Giữ đúng 30 ngày theo giờ Việt Nam và dọn ngày cũ khi khớp');
     var huy = await post(app, '/api/cho/huy', { choId: String(maDon) }, alphaToken);
     ktra(huy.status === 200 && !app.kho.q.choGet.get(maDon), 'huy phan con lai');
+    var themDon = [];
+    await app.scheduler.runCommand({ name: 'test-market-depth', accountId: alpha.id, run: function () {
+      for (var stt = 0; stt < 61; stt++) {
+        themDon.push(app.kho.q.choThem.run('tudo', alpha.id, 'metal', 2, 1, mua.body.st.now).lastInsertRowid);
+      }
+    } });
+    var choDay = (await get(app, '/api/cho?loai=tudo', betaToken)).body;
+    ktra(choDay.don.length === 60 && choDay.cung[0].so === 122 && choDay.lichSuGia.at(-1).so === 3,
+      'Không cắt tổng cung ở 60 đơn hiển thị hay tính đơn đã huỷ');
+    await app.scheduler.runCommand({ name: 'test-market-clear', accountId: alpha.id, run: function () {
+      for (var id of themDon) app.kho.q.choXoaId.run(id);
+    } });
     var sieuThi = await post(app, '/api/cho', { pi: 0, loai: 'sieuthi', res: 'metal', so: 10 }, alphaToken);
     var maST = sieuThi.body.st.choDon.find(function (don) { return don.choId; }).choId;
     var nhan = await post(app, '/api/cho/mua', { choId: maST, so: 10 }, betaToken);
@@ -391,6 +693,7 @@ async function main() {
     } finally { app.tg.gameNow = gioCu; }
 
     await kiemTraHopTac(app, alphaLogin.body.token, quyMoi, betaToken);
+    await kiemTraHanMuc(app, alpha.id);
     var passwordChange = await post(app, '/api/doimk', {
       cu: 'alpha-secret', moi: 'alpha-secret-new'
     }, alphaToken);
@@ -428,6 +731,9 @@ async function main() {
     var daNhan = await post(reopened, '/api/lam', { ten: 'diemDanh' }, reopenedLogin.body.token);
     ktra(!!daNhan.body.loi && daNhan.body.st.diemDanh.chuoi === 1, 'Khởi động lại không mất điểm danh');
     var giaMoLai = (await get(reopened, '/api/bangtin', reopenedLogin.body.token)).body.lichSuGia;
+    var soMoLai = (await get(reopened, '/api/hopdong', reopenedLogin.body.token)).body;
+    ktra(soMoLai.lichSu.map(row => row.ketQua).join() === 'huy,hetHan,tuChoi,ky' &&
+      soMoLai.doiTac[0].ten === 'Bắc Đẩu', 'Khởi động lại giữ lịch sử hợp đồng và đối tác');
     ktra(JSON.stringify(giaMoLai) === JSON.stringify(giaBangTin), 'Giữ giá sau xoá tài khoản và khởi động lại');
     var quyCu = (await get(reopened, '/api/lm', reopenedLogin.body.token)).body.quy;
     var hoSoCu = (await get(reopened, '/api/lm', reopenedLogin.body.token)).body.hoSo;
@@ -448,6 +754,43 @@ async function main() {
     ktra(lapLaiLM.status === 200 && quyLapLai.id !== quyCu.id && !quyLapLai.soDu &&
       (await post(reopened, '/api/lmquy', lenhGop, reopenedLogin.body.token)).status === 400,
       'Lập lại cùng tên không thừa kế quỹ, lịch sử hay lệnh chờ');
+    var giu = await kiemTraCho(reopened);
+    await reopened.stop();
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    var khachMoi = await post(reopened, '/api/dangnhap', { ten: 'khachcho', mk: 'test-demo' });
+    var choMoi = await get(reopened, '/api/cho?loai=tudo', khachMoi.body.token);
+    var thuongMai = stateCua(reopened, giu.id).thuongMai;
+    ktra(choMoi.body.lenhMua[0].id === giu.ma && stateCua(reopened, giu.id).galana === giu.vi &&
+      thuongMai.ds[0].ben === 'doi' && thuongMai.luotDoi === 1 && thuongMai.chi === 27,
+      'Sau khởi động lại giữ đúng tiền, lệnh mua, sổ cá nhân và lần đổi hàng');
+    var boMua = await post(reopened, '/api/cho/huy-mua', { choId: giu.ma }, khachMoi.body.token);
+    ktra(boMua.body.st.galana === giu.vi + giu.tien && boMua.body.st.thuongMai.chi === 27,
+      'Huỷ sau khởi động lại không tính khoản hoàn vào lãi');
+    var hangMoi = (await get(reopened, '/api/xephang?loai=cho', khachMoi.body.token)).body.ds;
+    ktra(hangMoi[0].ten === 'chucho' && hangMoi[0].luot === 15, 'Bảng thương nhân còn sau khởi động lại');
+    var hen = await taoLenhHan(reopened, khachMoi.body.token);
+    await reopened.stop();
+    clock.tua(21600);
+    reopened = taoAppDurable(dbPath, clock, reopenedRecords);
+    await reopened.start();
+    const denHan = Date.now() + 5000;
+    while (!reopened.scheduler.getStatus().ready && Date.now() < denHan) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    await reopened.nhip();
+    var het = stateCua(reopened, giu.id);
+    ktra(!reopened.kho.q.muaTim.get(hen.id, giu.id) && !reopened.kho.q.choGet.get(hen.ma) &&
+      het.soGiaoDich.some(row => row.loai === 'hoanCho' && row.vi === 16 && row.t === hen.han),
+      'Scheduler hoàn lệnh đúng thời hạn khi không đăng nhập sau khởi động');
+    var trang = (await get(reopened, '/api/state', hen.chu)).body.st;
+    ktra(trang.canhGia.length === 1 && !trang.nhacGia.length && !trang.choDon.some(don => don.res === 'food') &&
+      trang.msgs.some(row => row.t === hen.han && row.nd.includes('Hoàn 6 Thực Phẩm')),
+      'Hoàn phần bán còn lại, giữ tuỳ chọn, dừng nhắc khi hết lệnh');
+    ktra((await post(reopened, '/api/cho/huy-mua', { choId: hen.id }, hen.khach)).status === 400 &&
+      (await post(reopened, '/api/cho/mua', { choId: hen.ma, so: 1 }, hen.khach)).status === 400 &&
+      stateCua(reopened, giu.id).galana === het.galana, 'Không khớp hay hoàn lần hai ở biên hết hạn');
+    await kiemTraHangCho(reopened, hen);
   } finally {
     if (reopened) await reopened.stop().catch(function () {});
     if (app) await app.stop().catch(function () {});

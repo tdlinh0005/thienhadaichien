@@ -178,6 +178,32 @@ G.khoHoanDon = function (st, don) {
   return st.planets.find(function (planet) { return G.tdKey(planet.c) === don.noiBan; }) || st.planets[0];
 };
 
+G.hanCho = function (st) {
+  var han = Infinity;
+  for (var don of st.choDon || []) if (don.han > 0) han = Math.min(han, don.han);
+  for (var mua of st.giuCho || []) han = Math.min(han, mua.han);
+  return han;
+};
+
+G.hoanLenh = function (st) {
+  st.choDon = st.choDon.filter(function (don) {
+    if (!don.han || don.han > st.now) return true;
+    var kho = G.khoHoanDon(st, don);
+    kho.res[don.res] += don.soConLai;
+    G.tin(st, 'tiepte', 'Đơn bán #' + don.choId + ' hết hạn', 'Hoàn ' + G.so(don.soConLai) + ' ' +
+      G.byId(G.RES, don.res).ten + ' về ' + kho.ten + '.');
+    return false;
+  });
+  if (st.giuCho) st.giuCho = st.giuCho.filter(function (don) {
+    if (don.han > st.now) return true;
+    st.galana += don.tien;
+    G.ghiSo(st, 'hoanCho', don.tien);
+    G.tin(st, 'tiepte', 'Lệnh mua #' + don.id + ' hết hạn', 'Hoàn ' + G.so(don.tien) + ' GL vào ví.');
+    return false;
+  });
+  if (G.HOOK?.donHetHan) G.HOOK.donHetHan(st.now);
+};
+
 G.ghiThueDauTu = function (st, thue) {
   var quy = st.dauTuST;
   if (quy && quy.von > 0 && st.now < quy.ketThucAt) quy.thue = (quy.thue || 0) + thue;

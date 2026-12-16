@@ -2,6 +2,7 @@
 var G = require('../server/rules.js').G;
 var soSanhKinhTe = require('./kinh-te-90-ngay.js').soSanh;
 var doiChieuKinhTe = require('./kinh-te-90-ngay.js').doiChieu;
+var sucMua = require('./kinh-te-90-ngay.js').sucMua;
 
 var loi = 0, ok = 0;
 function ktra(dk, ten) { if (dk) { ok++; } else { loi++; console.log('  ✗ ' + ten); } }
@@ -19,6 +20,17 @@ ktra(cauHinhGoc === G.KINH_TE_V1 && !G.CHO_SOLO && doiChieuNam[4].guiDeu === bao
   'Đối chiếu không thay đổi cấu hình hay kết quả gốc');
 ktra(doiChieuNam[4].gui30 > doiChieuNam[9].gui30 && doiChieuNam[9].gui30 > doiChieuNam[14].gui30 &&
   doiChieuNam[4].xay30 === doiChieuNam[14].xay30, 'Trần lãi chỉ tác động kịch bản có gửi tiền');
+var choGoc = G.CHO_NPC, nhipGoc = G.nhipMuaNPC, cau = sucMua();
+ktra(cau.length === 15 && JSON.stringify(cau) === JSON.stringify(sucMua(true)),
+  'Năm mức sức mua ở 90, 180 và 365 ngày tái lập sau lưu/nạp');
+ktra(G.nhipMuaNPC === nhipGoc && G.CHO_NPC === choGoc && !G.CHO_SOLO &&
+  cau.filter(row => row.tyLe === choGoc.MUA_GIO).every(row => doiChieuNam.slice(0, 5).some(moc =>
+    moc.ngay === row.ngay && moc.gui30 === row.gui30 && moc.xay30 === row.xay30)),
+  'Mức mua gốc trùng đối chứng, không thay đổi luật sau mô phỏng');
+ktra(cau[2].dayXay === 344 && cau[2].dayGui === 344 && cau[2].tonXay === cau[0].tonXay &&
+  cau[2].tonGui === cau[0].tonGui, 'Không có người mua: 20 đơn giữ nguyên, tính đủ ngày nghẽn');
+ktra(cau[4].gui30 < cau[4].xay30 && cau[5].gui30 > cau[5].xay30 && cau[5].dayXay > cau[5].dayGui &&
+  cau[11].gui30 < cau[11].xay30, 'Sức mua yếu đảo thứ tự hai chiến lược về cuối năm');
 ktra(JSON.stringify(baoCaoNam) === JSON.stringify(soSanhKinhTe(true, 365)),
   '365 ngày: tua từng ngày và chia nhịp 6 giờ kèm lưu/nạp cho cùng kết quả');
 ktra(baoCaoNam.flat().every(function (moc) {

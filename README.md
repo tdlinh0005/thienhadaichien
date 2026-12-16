@@ -23,12 +23,56 @@ phiên bản phát hành.
 
 ## Theo dõi đế quốc
 
+- **Tài Chính → Siêu Thị / Thị Trường Tự Do → Đặt lệnh mua** (nhiều người): chọn
+  tài nguyên, số lượng và giá tối đa mỗi đơn vị. Siêu Thị luôn dùng giá gốc. Lệnh
+  mua chọn giá bán thấp nhất trước; khi đăng bán, người trả cao nhất mua trước.
+  Cùng giá thì ưu tiên lệnh cũ, không tự mua của mình. Mỗi lần khớp dùng giá của
+  lệnh đã có trên chợ. Lệnh có thể khớp từng phần với nhiều người.
+- **Tiền giữ và huỷ mua**: cần đủ ví cho cả lệnh theo giá tối đa. Chỉ giữ tiền
+  cho phần chưa khớp, hoàn đúng phần này khi huỷ. Ví dụ đặt 10 đơn vị giá tối đa
+  4 GL, khớp ngay 6 ở giá 3 GL: chi 18 GL, giữ 16 GL, còn 6 GL chênh lệch trong ví.
+  Mở tối đa 20 lệnh mua ngoài 20 đơn bán. Nếu bỏ kho trước lúc khớp, hàng mua sẽ
+  chuyển về hành tinh mẹ. Siêu Thị giao ngay, chợ Tự Do giao sau 6 giờ.
+- **Thời hạn lệnh**: chọn 6 giờ, 1 ngày, 3 ngày, 7 ngày hoặc *Đến khi huỷ* (mặc
+  định). Hết hạn, tiền hoặc hàng chưa khớp tự trở về ví hoặc kho kể cả khi bạn
+  ngoại tuyến. Kiểm tra Tin Nhắn để biết phần đã hoàn. Lệnh cũ không bị đổi hạn.
+- **Độ sâu thị trường**: hai bên mua và bán hiển thị tối đa 10 mức giá tốt nhất
+  mỗi bên, không tính lệnh của bạn. Mỗi hàng có lượng riêng tại mức giá đó và
+  thanh biểu diễn lượng cộng dồn từ giá tốt nhất. Chẳng hạn, 5 đơn vị giá 3 GL
+  và 7 đơn vị giá 4 GL cho tổng 12 đơn vị có thể mua với giá tối đa 4 GL.
+- **Đặt cảnh báo giá**: chọn mua ở giá thấp hơn hoặc bằng ngưỡng, hay bán ở giá
+  cao hơn hoặc bằng ngưỡng. Khi đồng bộ, **Tổng Quan** nhắc nếu có lệnh phù hợp
+  của người khác. Bấm *Mở chợ* để xem. Cảnh báo không đặt lệnh hoặc giữ giá.
+  Mỗi chợ, tài nguyên và chiều giao dịch có một ngưỡng riêng, sửa hoặc bỏ bất cứ lúc nào.
+- **Tài Chính → Sổ giao thương**: xem riêng 60 lượt gần nhất và tổng tích luỹ từ
+  khi mở sổ. Dòng tiền ròng là thu bán sau thuế trừ chi mua. Lãi bán lại là **ước
+  tính** theo giá vốn bình quân của lượng từng mua cùng loại, không tính lãi cho
+  phần bán vượt số đó. Sổ không theo dõi hàng mua đã dùng hay hàng đang trên đường;
+  hàng đổi trực tiếp không quy ra GL. Tiền đang giữ chưa tính là chi.
+  Báo cáo hôm nay, tuần này (từ thứ Hai) và tháng này dùng giờ Việt Nam, tính từ
+  khi có tính năng và không phụ thuộc giới hạn 60 dòng của sổ chi tiết.
+- **Xếp Hạng → Thương nhân**: chỉ tính thu sau thuế từ hai chợ công khai. Giá trên
+  10 lần giá gốc không tính hạng. Mỗi cặp chỉ huy được tính tối đa 100.000 GL/ngày
+  gộp hai chiều, mọi tài nguyên và cả hai chợ. Ví vẫn nhận đủ tiền sau thuế.
+  Số lượt không dùng để phân hạng. Mở **Tổng Quan → Huy hiệu** để xem *Thương đoàn*
+  (10 lượt khớp bằng GL, kể cả hợp đồng) và *Đổi hàng* (lần trao đổi đầu tiên).
+- **Hợp đồng đổi hàng**: khi chào bán, ở *Nhận lại* chọn một tài nguyên khác thay
+  vì Galana rồi nhập **tổng số lượng** muốn nhận. Khi ký, mỗi bên xuất hàng tại
+  kho của mình và nhận hàng đối ứng ở đó sau 6 giờ. Không trừ GL. Nếu một kho
+  thiếu hàng thì cả hai bên giữ nguyên tài nguyên và đề nghị vẫn chờ.
 - **Thiên Hà → Chào bán** (nhiều người): chọn chỉ huy bên mua trên bản đồ, chọn
   tài nguyên, số lượng và đơn giá. Kho bán là hành tinh đang chọn. Đề nghị có hạn
   24 giờ, không giữ hàng. Mở **Tài Chính → Hợp đồng** để xem, rút hoặc từ chối.
   Khi bên mua ký, máy chủ kiểm tra lại hàng và tiền, giao trọn lô về hành tinh đã
   chọn sau 6 giờ, bên bán nhận tiền trừ 5% thuế ngay. Hợp đồng riêng không đưa
   vào biểu đồ giá công khai. Mỗi chỉ huy có tối đa 20 đề nghị đang chờ cả hai chiều.
+- **Tài Chính → Hợp đồng**: xem 30 hợp đồng gần nhất đã ký, đã rút, bị từ chối hoặc
+  hết hạn. Lưu tối đa 20 đối tác yêu thích từ đề nghị hoặc lịch sử. *Chào lại* điền
+  sẵn tài nguyên, lượng và giá từ lần bạn chào bán; kiểm tra kho đang chọn và bấm
+  *Gửi hợp đồng* để gửi. Nếu chưa có mẫu trong lịch sử, dùng *Chào bán*.
+- **Tổng Quan → Cần xử lý**: nhắc bên mua khi nhận hợp đồng và chủ liên minh khi
+  nhận đề nghị đình chiến. Trong 24 giờ cuối của hiệp ước, thành viên hai bên đều
+  được nhắc. Mục ưu tiên nhất nằm trên dải tình hình, không lặp lại trong danh sách.
 - **Liên Minh → Ngoại giao**: chủ liên minh chọn đối tác và đề nghị đình chiến.
   Trong 24 giờ, bên gửi được rút, chủ bên nhận có thể từ chối hoặc ký. Sau khi ký,
   đình chiến hai chiều có hiệu lực ngay trong 7 ngày, không thể huỷ giữa kỳ. Lệnh cũ
@@ -57,6 +101,10 @@ phiên bản phát hành.
   trước thuế chia cho số đơn vị đã giao dịch, theo từng tài nguyên và từng chợ trong
   30 ngày (UTC+7). Mở *Số liệu từng ngày* để đọc giá và khối lượng. Đơn chưa khớp không
   tạo giá, ngày không có giao dịch để trống. Mỗi tài nguyên có thang giá riêng.
+- **Hàng đang bán và lượng đã khớp**: thanh ngang so sánh hàng còn trên chợ lúc tải,
+  gồm cả đơn của bạn, kể cả ngoài 60 đơn mới nhất. Hai biểu đồ cột cho biết lượng
+  đã mua và số lượt khớp mỗi ngày trong 30 ngày. Đây là giao dịch đã thực hiện,
+  không ước lượng nhu cầu chưa khớp. Bản solo tính cả hàng NPC ở Siêu Thị.
 - **Tổng Quan → Mục tiêu dài hạn**: theo dõi 100 công trình, 3 hành tinh kể cả thủ phủ,
   25 cấp nghiên cứu và số dư 100.000 Galana. Tính theo trạng thái hiện tại, không cộng
   thưởng; chẳng hạn, rút tiền có thể đưa quỹ xuống dưới mốc.
@@ -173,6 +221,7 @@ node tools/smoke.js          # luật: migration v3→v4→v5→v6, sản xuất
                              #   NPC đánh lại, tua offline 30 ngày, kinh tế 90 ngày, lưu/nạp JSON
 node tools/kinh-te-90-ngay.js 365 # 5 kịch bản, chọn 90 (mặc định), 180 hoặc 365 ngày
 node tools/kinh-te-90-ngay.js --doi-chieu # 3 trần lãi, gửi tiền và tái đầu tư, không đổi luật chơi
+node tools/kinh-te-90-ngay.js --suc-mua # 5 mức mua NPC ở mốc 90, 180 và 365 ngày
 node tools/test-server.js    # gọi API trong tiến trình, dùng SQLite tạm: tài khoản, giao dịch,
                              #   liên minh, điểm danh, bảng tin và dữ liệu sau khi khởi động lại
 npm run test:scheduler       # scheduler và xử lý sự kiện theo thời gian

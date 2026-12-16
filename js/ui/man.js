@@ -52,6 +52,8 @@ U.bangHuyHieu = function (st) {
     ['tichLuy', 'Nhà tiết kiệm', 'Nhận lãi ngân hàng'],
     ['dauTu', 'Nhà đầu tư', 'Hoàn tất một kỳ đầu tư']
   ];
+  if (APP.mp) moc.push(['thuongDoan', 'Thương đoàn', 'Khớp 10 lượt mua hoặc bán bằng Galana'],
+    ['traoDoi', 'Đổi hàng', 'Hoàn thành hợp đồng đổi tài nguyên đầu tiên']);
   var so = 0;
   var hang = moc.map(function (item) {
     var luc = daDat[item[0]], dat = luc !== undefined || item[3];
@@ -1149,6 +1151,7 @@ U.idDonHuy = function (don) {
 U.soGiaoDich = function (st) {
   var ds = st.soGiaoDich || [];
   var ten = { diemDanh: 'Điểm danh', nhiemVu: 'Thưởng nhiệm vụ',
+    giuCho: 'Giữ tiền đặt mua', hoanCho: 'Giải phóng tiền đặt mua',
     gopQuy: 'Góp quỹ liên minh', nhanQuy: 'Nhận từ quỹ liên minh',
     gui: 'Gửi tiền', rut: 'Rút tiền', lai: 'Nhập lãi', dauTu: 'Đầu tư', daoHan: 'Đáo hạn',
     ban: 'Bán sau thuế', mua: 'Mua hàng', baoTri: 'Bảo trì', thuong: 'Thưởng', chuyen: 'Chuyển đi', nhan: 'Nhận tiền' };
@@ -1169,6 +1172,19 @@ U.soGiaoDich = function (st) {
 
 U.ngayThang = function (day) {
   return new Date(day * 86400000).toISOString().slice(5, 10).split('-').reverse().join('/');
+};
+
+U.kyGiaoThuong = function (ds, ngay) {
+  var dauTuan = ngay - (ngay + 3) % 7;
+  var dauThang = ngay - new Date(ngay * 86400000).getUTCDate() + 1;
+  return [['Hôm nay', ngay], ['Tuần này', dauTuan], ['Tháng này', dauThang]].map(function (ky) {
+    var tong = { ten: ky[0], tu: ky[1], thu: 0, chi: 0, lai: 0, luot: 0, doi: 0 };
+    for (var row of ds) {
+      if (row.ngay < tong.tu || row.ngay > ngay) continue;
+      for (var cot of ['thu', 'chi', 'lai', 'luot', 'doi']) tong[cot] += row[cot];
+    }
+    return tong;
+  });
 };
 
 U.baoCaoNgay = function (st) {
@@ -1207,6 +1223,47 @@ U.banTinGia = function (ds, ngay) {
     '</div></section>';
 };
 
+function giaoDichCho(ds, ngay, loai, key) {
+  return ds.filter(function (row) {
+    return row.loai === loai && row.res === key && row.so > 0 && row.ngay > ngay - 30 && row.ngay <= ngay;
+  }).sort(function (trai, phai) { return trai.ngay - phai.ngay; });
+}
+
+U.cungCau = function (ds, ngay, loai, don) {
+  var cung = {};
+  don.forEach(function (row) {
+    if (row.loai && row.loai !== loai) return;
+    cung[row.res] = (cung[row.res] || 0) + (row.soConLai ?? row.so);
+  });
+  var tran = Math.max(1, ...Object.values(cung));
+  var html = '<details class="so-de-quoc" id="cung-cau"><summary>Hàng đang bán và lượng đã khớp</summary>' +
+    '<p>Thanh ngang: hàng còn trên chợ, kể cả đơn của bạn. Cột theo ngày: lượng đã mua và số lượt khớp. ' +
+    'Không tính nhu cầu chưa giao dịch.</p><div class="luoi nhip-cho">';
+  G.RES_HANH_TINH.forEach(function (key) {
+    var res = G.byId(G.RES, key), ton = cung[key] || 0;
+    var rows = giaoDichCho(ds, ngay, loai, key);
+    function cotNgay(chiso, donVi, mau) {
+      var dinh = Math.max(...rows.map(function (row) { return row[chiso]; }));
+      var tong = rows.reduce(function (sum, row) { return sum + row[chiso]; }, 0);
+      var nhan = G.so(tong) + ' ' + donVi;
+      return '<div class="sz">' + nhan + '</div><svg viewBox="0 0 300 48" role="img" aria-label="' +
+        U.esc(res.ten) + ': ' + nhan + ' trong 30 ngày">' + rows.map(function (row) {
+          var cao = 46 * row[chiso] / dinh;
+          return '<rect x="' + (292 - (ngay - row.ngay) * 10) + '" y="' + (47 - cao) + '" width="7" height="' +
+            cao + '" fill="' + mau + '"><title>' + U.ngayThang(row.ngay) + ': ' + G.so(row[chiso]) + ' ' +
+            donVi + '</title></rect>';
+        }).join('') + '</svg><small>Đỉnh ngày: ' + G.so(dinh) + '</small>';
+    }
+    html += '<div id="cung-' + key + '"><b>' + U.esc(res.ten) + '</b> · Đang bán: <strong class="sz">' +
+      G.so(ton) + '</strong><svg viewBox="0 0 300 6" aria-hidden="true"><rect width="' + (300 * ton / tran) +
+      '" height="6" fill="' + res.mau + '"></rect></svg>' + (rows.length ?
+        cotNgay('so', 'đơn vị đã khớp', res.mau) + cotNgay('luot', 'lượt khớp', 'var(--color-info)') :
+        '<small>Chưa khớp trong 30 ngày.</small>') + '</div>';
+  });
+  return html + '</div><small>' + U.ngayThang(ngay - 29) + ' → ' + U.ngayThang(ngay) +
+    ' · Mỗi biểu đồ cột có thang riêng. Xem từng ngày trong Giá khớp lệnh.</small></details>';
+};
+
 U.bangGia = function (ds, ngay, loai) {
   var html = '<details class="so-de-quoc" id="gia-khop"><summary>Giá khớp lệnh · 30 ngày</summary>' +
     '<p>Galana mỗi đơn vị, bình quân theo khối lượng. Ngày không có giao dịch để trống.</p>';
@@ -1215,9 +1272,7 @@ U.bangGia = function (ds, ngay, loai) {
   var cot = '';
   G.RES_HANH_TINH.forEach(function (key) {
     var res = G.byId(G.RES, key);
-    var rows = ds.filter(function (row) {
-      return row.loai === loai && row.res === key && row.so > 0 && row.ngay > ngay - 30 && row.ngay <= ngay;
-    }).sort(function (trai, phai) { return trai.ngay - phai.ngay; });
+    var rows = giaoDichCho(ds, ngay, loai, key);
     if (!rows.length) return;
     var max = Math.max(...rows.map(function (row) { return row.triGia / row.so; }));
     var cuoi = rows[rows.length - 1];
@@ -1227,6 +1282,7 @@ U.bangGia = function (ds, ngay, loai) {
     rows.forEach(function (row) {
       var value = row.triGia / row.so, cao = value / max * 72;
       var nhan = ngayThang(row.ngay) + ': ' + gia(value) + ' GL · ' + G.so(row.so) + ' đơn vị';
+      nhan += ' · ' + G.so(row.luot) + ' lượt khớp';
       cot += '<rect x="' + (292 - (ngay - row.ngay) * 10) + '" y="' + (74 - cao) + '" width="7" height="' +
         cao + '" fill="' + res.mau + '"><title>' + nhan + '</title></rect>';
       bang += '<li>' + nhan + '</li>';
@@ -1244,6 +1300,7 @@ U.m_taichinh = function () {
   var tab = U.tabTC || 'nganhang';
   var tenTab = { nganhang: 'Ngân Hàng Vũ Trụ', sieuthi: 'Siêu Thị Thiên Hà', tudo: 'Thị Trường Tự Do' };
   if (APP.mp) tenTab.hopdong = 'Hợp đồng';
+  if (APP.mp) tenTab.thuongmai = 'Sổ giao thương';
   var h = '<div class="panel"><h2>Tài Chính Đế Quốc</h2><div class="noi">';
   h += '<div class="gal-dh">';
   for (var tb in tenTab)
@@ -1251,6 +1308,7 @@ U.m_taichinh = function () {
   h += '</div>';
 
   if (tab === 'hopdong' && APP.mp) return h + U.hopDong() + '</div></div>';
+  if (tab === 'thuongmai' && APP.mp) return h + U.soThuongMai(st.thuongMai) + '</div></div>';
   if (tab === 'nganhang') {
     var laiNgay = G.laiNganHangNgay(st.nganHang.soDu);
     var duChi = U.duBaoBaoTri(st), con = duChi.con;
@@ -1300,8 +1358,11 @@ U.m_taichinh = function () {
     else if (U.nguon.choDonNgoai) donNgoai = U.nguon.choDonNgoai(tab);
     var lichSu = APP.mp ? U.nguon.lichSuGia(tab) : st.lichSuGia || [];
     if (!APP.mp) h += U.banTinGia(lichSu, G.ngayVN(st.now));
+    if (lichSu) h += U.cungCau(lichSu, G.ngayVN(st.now), tab,
+      APP.mp ? U.nguon.cungCho(tab) : donNgoai.concat(st.choDon || []));
     h += lichSu ? U.bangGia(lichSu, G.ngayVN(st.now), tab) : '<p>Đang tải lịch sử giá…</p>';
     h += '<p>Kho nhận: <b>' + U.esc(p.ten) + '</b> ' + G.tdStr(p.c) + '</p>';
+    if (APP.mp && lichSu) h += U.lenhMua(tab);
     h += '<h4 class="cach-tren-sm">' + (tab === 'sieuthi' ? 'Hàng đang bán (giá gốc, giao ngay)' : 'Đơn chào bán (tự định giá, hàng về sau 6 giờ)') + '</h4>'; // lint-allow-line
     h += '<div class="bang-cuon"><table><tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá GL/đơn vị</th><th class="r">Mua số lượng</th><th></th></tr>'; // lint-allow-line
     for (var i = 0; i < donNgoai.length; i++) {
@@ -1314,31 +1375,35 @@ U.m_taichinh = function () {
     }
     h += '</table></div>';
     /* đơn của ta */
-    var donTa = (st.choDon || []).filter(function (x) { return !x.npc; });
+    var donTa = (st.choDon || []).filter(function (x) { return !x.npc && x.loai === tab; });
     if (donTa.length) {
       h += '<h4 class="cach-tren-sm">Đơn đang mở của ta</h4><div class="bang-cuon"><table>' +
         '<tr><th>Tài nguyên</th><th class="r">Còn</th><th class="r">Giá</th><th class="r">' +
-        (donTa[0].daBan ? 'Đã bán / Thu nhập sau thuế' : '') + '</th><th></th></tr>';
+        (donTa.some(don => don.daBan) ? 'Đã bán / Thu nhập sau thuế' : '') + '</th><th></th></tr>';
       for (var j = 0; j < donTa.length; j++) {
         var dj = donTa[j];
-        if (dj.loai !== tab) continue;
         var idHuy = U.idDonHuy(dj);
         h += '<tr><td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, dj.res)) + U.esc(G.byId(G.RES, dj.res).ten) + '</span></td>' + // lint-allow-line
           '<td class="r sz">' + G.so(dj.soConLai) + '</td><td class="r sz">' + G.so(dj.gia) + '</td>' +
-          '<td class="r sz">' + (dj.daBan ? G.so(dj.daBan) + ' / ' + G.so(dj.thuNhap || 0) : '') + '</td>' +
+          '<td class="r sz">' + (dj.daBan ? G.so(dj.daBan) + ' / ' + G.so(dj.thuNhap || 0) : '') +
+          (dj.han ? '<br>Hết hạn sau ' + U.dem(dj.han) : '') + '</td>' +
           '<td class="r"><button class="nut nho xoa" data-act="huy-don" data-id="' + U.esc(String(idHuy)) + '">Huỷ</button></td></tr>'; // lint-allow-line
       }
       h += '</table></div>';
     }
     /* đăng bán */
-    h += '<h4 class="cach-tren-sm">Đăng bán từ ' + U.esc(p.ten) + '</h4><table><tr>';
+    h += '<h4 class="cach-tren-sm">Đăng bán từ ' + U.esc(p.ten) + '</h4>';
+    if (APP.mp) h += '<p>Khớp ngay với giá mua cao nhất đủ điều kiện. Chỉ phần còn lại được đăng bán.</p>';
+    if (APP.mp) h += U.thoiHanCho('ban-han');
+    h += '<div class="bang-cuon"><table><tr>';
     for (var r2 = 0; r2 < G.RES_HANH_TINH.length; r2++) {
       var resId = G.RES_HANH_TINH[r2];
       h += '<td><span class="res-nhan">' + U.chamRes(G.byId(G.RES, resId)) + U.esc(G.byId(G.RES, resId).ky) +
         '</span>: <input id="ban-' + resId + '" aria-label="Số lượng ' + U.esc(G.byId(G.RES, resId).ten) + ' đăng bán" type="number" min="0" style="width:90px"></td>'; // lint-allow-line
     }
     if (tab === 'tudo') h += '<td>Giá GL: <input id="ban-gia" aria-label="Giá Galana mỗi đơn vị" type="number" min="1" style="width:90px"></td>'; // lint-allow-line
-    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab + '">Đăng bán</button></td></tr></table>'; // lint-allow-line
+    h += '<td><button class="nut nho oke" data-act="dang-ban" data-loai="' + tab +
+      '">Đăng bán</button></td></tr></table></div>';
     if (tab === 'tudo') {
       h += '<p class="mo">Thuế 5%. Hàng đến tay người mua sau 6 giờ — đúng nhịp bảo trì của bản gốc.</p>';
     }
@@ -1366,6 +1431,7 @@ U.XH_LOAI = [
   { id: 'nc', ten: 'Nghiên cứu' },
   { id: 'ham', ten: 'Hạm đội' },
   { id: 'lm', ten: 'Liên minh' },
+  { id: 'cho', ten: 'Thương nhân' },
   { id: 'thu', ten: 'Phòng thủ' }
 ];
 U.xhLoai = 'tong';
@@ -1376,11 +1442,21 @@ U.m_xephang = function () {
   h += '<div class="gal-dh xh-loc">Xếp theo: ';
   for (var t = 0; t < U.XH_LOAI.length; t++) {
     var L = U.XH_LOAI[t];
-    if (L.id === 'lm' && !APP.mp) continue;
+    if ((L.id === 'lm' || L.id === 'cho') && !APP.mp) continue;
     h += '<button class="nut nho ' + (U.xhLoai === L.id ? 'oke' : '') + '" data-act="xh-loai" data-loai="' + L.id + '">' + // lint-allow-line
       L.ten + '</button>';
   }
   h += '</div>';
+  if (U.xhLoai === 'cho' && APP.mp) {
+    h += '<p>Xếp theo thu sau thuế đủ điều kiện. Mỗi cặp chỉ huy được tính tối đa 100.000 GL/ngày, ' +
+      'gộp cả hai chiều. Không tính hợp đồng riêng và giao dịch trên 10 lần giá gốc. Ví vẫn nhận đủ sau thuế.</p>';
+    if (!xh.length) h += '<p>Chưa có chỉ huy bán được hàng trên chợ.</p>';
+    return h + '<ol class="hang-lm" id="hang-thuong-nhan">' + xh.map(function (row) {
+      return '<li><b>#' + row.hang + '</b><div>' + U.esc(row.ten) + (row.ta ? ' (ta)' : '') +
+        '</div><div><b class="sz">' + G.so(row.thu) + ' GL</b><small>' + G.so(row.luot) +
+        ' lượt bán</small></div></li>';
+    }).join('') + '</ol></div></div>';
+  }
   if (U.xhLoai === 'lm') {
     function chenhlech(so) { return (so > 0 ? '+' : '') + G.so(so); }
     h += '<p>Tổng điểm hiện tại của các thành viên. Thay đổi từ 00:00 giờ Việt Nam tính cả người vào và rời.</p>';

@@ -399,6 +399,41 @@ trước khi kiểm tra độ nhạy với lượng cầu. Luật đang chơi ch
 bằng chứng về thời hạn đề nghị 24 giờ. Đình chiến 7 ngày, nhật ký và bảng thành tích
 liên minh là thiết kế mới, không phải xác nhận về cơ chế của webgame nguyên bản.
 
+### Độ nhạy với sức mua NPC
+
+Chạy `node tools/kinh-te-90-ngay.js --suc-mua` với hai nhánh đầu tư 30 ngày ở trên,
+trần lãi 2%/ngày. Chỉ thay nhịp NPC **mua** từ người chơi trong mô phỏng, không thay
+kho NPC bán ra. Mỗi giờ, mỗi đơn đủ điều kiện bán được tỷ lệ sau trên **phần còn lại**,
+làm tròn gần nhất, tối thiểu một đơn vị. Riêng 0% tắt hẳn nhịp mua. Khi đủ 20 đơn,
+bỏ qua lần đăng mới, hàng dư ở lại kho và vẫn chịu giới hạn sức chứa. Không tự huỷ đơn.
+
+Mỗi ô dưới đây là **gửi / xây** (GL trong ví và ngân hàng). Cột cuối đếm ngày
+có dư hàng nhưng không đăng được vì đủ 20 đơn, cộng dồn đến ngày 365.
+
+| NPC mua/giờ | Ngày 90 | Ngày 180 | Ngày 365 | Ngày đầy đơn |
+|---|---:|---:|---:|---:|
+| 0% | 454.923 / 114.088 | 1.502.129 / 118.480 | 33.489.760 / 127.508 | 344 / 344 |
+| 0,5% | 755.328 / 4.317.357 | 2.128.121 / 8.111.902 | 34.753.672 / 18.067.607 | 184 / 244 |
+| 2% | 1.108.390 / 12.312.779 | 2.827.716 / 27.223.871 | 36.196.927 / 57.874.449 | 0 / 0 |
+| 8% (hiện hành) | 1.130.205 / 12.569.538 | 2.861.501 / 27.497.550 | 36.255.317 / 58.182.908 | 0 / 0 |
+| 16% | 1.133.515 / 12.597.722 | 2.867.061 / 27.529.154 | 36.265.502 / 58.221.542 | 0 / 0 |
+
+Ở 0,5%, xây dẫn trước ở ngày 180 nhưng bị tiền gửi vượt ở ngày 365. Ở 2% và 8%,
+xây đều dẫn trước ở cả ba mốc, dù lượng Kim Loại còn treo trên chợ cuối năm của
+nhánh xây rất khác nhau (301.393 so với 31.316). Tăng từ 8% lên 16% chỉ làm nhánh
+xây tăng 38.634 GL sau một năm. Đây là thử nghiệm độ nhạy, không xác định điểm
+hoà vốn chính xác và không dự báo được chợ nhiều người. Không đổi luật đang chơi.
+
+**[TÁI DỰNG] Giao thương nhiều người.** Lệnh mua giới hạn, ưu tiên giá rồi thời
+gian, giữ tiền chờ khớp, đổi tài nguyên hai chiều, huy hiệu và bảng thương nhân
+là thiết kế bổ sung. Chưa có tư liệu xác nhận game nguyên bản từng có các tính
+năng này. Giao dịch bằng GL tiếp tục dùng thuế và thời gian giao của từng chợ.
+Sổ lãi bán lại ước tính theo giá mua bình quân, không phải lợi nhuận sản xuất.
+Các kỳ hạn lệnh tự chọn, độ sâu 10 mức giá, cảnh báo giá và báo cáo theo kỳ cũng
+là bổ sung của bản phục dựng. Trần tính hạng 100.000 GL mỗi cặp mỗi ngày và bộ lọc
+giá trên 10 lần giá gốc là giả định cân bằng, không phải giá trần giao dịch hay
+kết luận gian lận. Cần theo dõi số liệu nhiều người trước khi điều chỉnh.
+
 ## 6. Nguồn đúng về webgame ITD
 
 - VnExpress – giải VietGames 2006, tác giả Trần Châu Quốc Bình:

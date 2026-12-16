@@ -5,6 +5,7 @@
 var crypto = require('crypto');
 var G = require('./rules.js').G;
 var hopTac = require('./hop-tac.js');
+var thuongMai = require('./thuong-mai.js');
 var taoClock = require('./clock.js').taoClock;
 var releaseVersion = require('../package.json').version;
 
@@ -190,6 +191,8 @@ API.prototype.goiState = function (p) {
   /* gắn thêm thông tin chỉ có server biết (không nằm trong state đã lưu) */
   st.pvpToi = this.tg.hamDangToi(p.tk);
   st.pvpGiu = this.tg.hamGiuTai(p.tk);
+  st.nhacHopTac = hopTac.nhacHopTac(this.kho.q, p.tk, this.tg.mocHoacGio(), st.lm?.ten);
+  st.nhacGia = thuongMai.nhacGia(this.kho.q, p.tk, st.canhGia, this.tg.mocHoacGio());
   return {
     st: st,
     sv: this.thongTin(),
@@ -326,7 +329,7 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
 
   if (duong === '/api/hopdong' && req.method === 'GET') {
     await self.markLastSeen(p);
-    return json(res, 200, { ds: self.kho.q.hdCho.all(p.tk, p.tk, self.gameNow()) });
+    return json(res, 200, hopTac.soCaNhan(self.kho.q, p.tk, self.gameNow()));
   }
 
   if (req.method === 'POST' && (duong === '/api/hopdong' || duong === '/api/hiepuoc')) {
@@ -335,7 +338,9 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     var ketQua = await self.commandFor(p, laHD ? 'contract' : 'treaty', function () {
       var loi = (laHD ? hopTac.hopDong : hopTac.hiepUoc)(self.tg, p.tk, deNghi || {});
       if (loi) return { loi: loi };
-      return laHD && deNghi.loai === 'ky' ? self.goiState(p) : { ok: true };
+      if (laHD && deNghi.loai === 'ky') return self.goiState(p);
+      var tenLM = self.tg.layStateNoiBo(p.tk).lm?.ten;
+      return { ok: true, nhacHopTac: hopTac.nhacHopTac(self.kho.q, p.tk, self.tg.mocHoacGio(), tenLM) };
     });
     return json(res, ketQua.loi ? 400 : 200, ketQua);
   }
@@ -344,28 +349,46 @@ API.prototype.xuLy = async function (req, res, duong, truyVan) {
     var loaiCho = truyVan.get('loai');
     if (!['sieuthi', 'tudo'].includes(loaiCho)) return json(res, 400, { loi: 'Loại chợ không hợp lệ.' });
     await self.markLastSeen(p);
-    var cho = self.tg.choDS(loaiCho);
+    var lucCho = self.gameNow();
+    var cho = self.tg.choDS(loaiCho, lucCho);
+    cho.cung = self.kho.q.choCung.all(loaiCho, lucCho);
+    cho.cau = self.kho.q.choCau.all(loaiCho, p.tk, lucCho);
+    cho.lenhMua = self.kho.q.muaCua.all(p.tk, loaiCho, lucCho);
+    cho.doSau = thuongMai.doSau(self.kho.q, p.tk, loaiCho, lucCho);
     cho.lichSuGia = lichSuGia().filter(function (row) { return row.loai === loaiCho; });
     return json(res, 200, cho);
   }
 
-  if (req.method === 'POST' && ['/api/cho', '/api/cho/mua', '/api/cho/huy'].includes(duong)) {
-    var don = await docBodyDaXacThuc();
-    if (duong === '/api/cho' && !['sieuthi', 'tudo'].includes(don.loai))
+  if (duong === '/api/cho/canh-gia' && req.method === 'POST') {
+    var canh = await docBodyDaXacThuc() || {};
+    var kqCanh = await self.commandFor(p, 'market-alert', function () {
+      var loi = thuongMai.canhGia(self.tg, p.tk, canh);
+      return loi ? { loi: loi } : self.goiState(p);
+    });
+    return json(res, kqCanh.loi ? 400 : 200, kqCanh);
+  }
+
+  var datMua = duong === '/api/cho/dat-mua', huyMua = duong === '/api/cho/huy-mua';
+  if (req.method === 'POST' && (datMua || huyMua || ['/api/cho', '/api/cho/mua', '/api/cho/huy'].includes(duong))) {
+    var don = await docBodyDaXacThuc() || {};
+    if ((datMua || duong === '/api/cho') && !['sieuthi', 'tudo'].includes(don.loai))
       return json(res, 400, { loi: 'Loại chợ không hợp lệ.' });
     var maDon = Number(don.choId);
-    if (duong !== '/api/cho' && (!Number.isSafeInteger(maDon) || maDon <= 0))
+    if (!datMua && duong !== '/api/cho' && (!Number.isSafeInteger(maDon) || maDon <= 0))
       return json(res, 400, { loi: 'Mã đơn không hợp lệ.' });
-    if (duong !== '/api/cho/huy' && (!Number.isSafeInteger(don.so) || don.so <= 0))
+    if (!huyMua && duong !== '/api/cho/huy' && (!Number.isSafeInteger(don.so) || don.so <= 0))
       return json(res, 400, { loi: 'Số lượng không hợp lệ.' });
     await self.markLastSeen(p);
-    var loiCho = await self.commandFor(p, 'market', function () {
-      if (duong === '/api/cho/mua') return self.tg.choMua(p.tk, maDon, don.so, don.pi);
-      if (duong === '/api/cho/huy') return self.tg.choHuy(p.tk, maDon);
-      return self.tg.choDangBan(p.tk, don.pi, don.loai, don.res, don.so, don.gia);
+    var ketQuaCho = await self.commandFor(p, 'market', function () {
+      var loi;
+      if (datMua) loi = thuongMai.giaoDich(self.tg, p.tk, 'mua', don);
+      else if (huyMua) loi = thuongMai.huyMua(self.tg, p.tk, maDon);
+      else if (duong === '/api/cho/mua') loi = self.tg.choMua(p.tk, maDon, don.so, don.pi);
+      else if (duong === '/api/cho/huy') loi = self.tg.choHuy(p.tk, maDon);
+      else loi = self.tg.choDangBan(p.tk, don.pi, don.loai, don.res, don.so, don.gia, don.gio);
+      return loi ? { loi: loi } : self.goiState(p);
     });
-    if (loiCho) return json(res, 400, { loi: loiCho });
-    return json(res, 200, await self.commandFor(p, 'state-read', function () { return self.goiState(p); }));
+    return json(res, ketQuaCho.loi ? 400 : 200, ketQuaCho);
   }
 
   if (duong === '/api/lam' && req.method === 'POST') {

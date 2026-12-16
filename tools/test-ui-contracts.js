@@ -324,6 +324,15 @@ var domCoBan = {
   }
 };
 var ctx = napUi(domCoBan), U = ctx.window.U;
+var dauNamCho = Date.UTC(2027, 0, 1) / 86400000;
+var cacNgayCho = [-5, -4, -1, 0, 1].map(function (lech) {
+  return { ngay: dauNamCho + lech, thu: 8, chi: 5, lai: -1, luot: 2, doi: 1 };
+});
+var kyCho = U.kyGiaoThuong(cacNgayCho, dauNamCho);
+ktra(kyCho[0].thu === 8 && kyCho[1].tu === dauNamCho - 4 && kyCho[1].lai === -3 &&
+  kyCho[2].chi === 5 && kyCho[1].doi === 3, 'Tuần giao thừa không gộp nhầm tháng hoặc ngày tương lai');
+ktra(U.kyGiaoThuong(cacNgayCho, dauNamCho + 3)[1].luot === 0,
+  'Thứ Hai bắt đầu kỳ mới ngay cả khi chưa phát sinh giao dịch');
 var fallbackIcon = U.svgIcon('__khong-ton-tai__');
 ktra(menuIcons.filter(function (id) { return id !== 'tongquan'; }).every(function (id) {
   return U.svgIcon(id) !== fallbackIcon;
@@ -479,6 +488,23 @@ ktra(bangNhau(p0.map(function (a) { return a.etaAt; }), [300, 350, 425]),
   'P0 tấn công sắp xếp ETA tăng dần, dedupe projection trùng và giữ ETA sớm nhất');
 ktra(duyNhat(phaseAlerts.map(function (a) { return a.dedupeKey; })).length === phaseAlerts.length,
   'alert model dedupe theo sự kiện');
+var nhacCtx = napUi(phaseDoc), nhacUI = nhacCtx.window.U, nhacSt = nhacCtx.window.ST;
+nhacSt.nhacHopTac = {
+  hopDong: [{ id: 1, han: 140, ten: '<b>Chỉ huy</b>' }, { id: 1, han: 140, ten: 'Trùng' }],
+  deNghi: [{ id: 1, han: 100, ten: 'Hết hạn' }, { id: 2, han: 160, ten: 'Hội A' }],
+  sapHet: [{ id: 1, han: 120, ten: 'Hội B' }]
+};
+var locNhac = () => nhacUI.tinhViecCanXuLy(nhacSt).filter(row => row.source in nhacSt.nhacHopTac);
+ktra(!locNhac().length, 'Bản solo không nhận nhắc hợp tác');
+nhacCtx.window.APP.mp = true;
+var tinNhac = locNhac();
+ktra(bangNhau(tinNhac.map(row => row.dedupeKey), ['sapHet:1', 'hopDong:1', 'deNghi:2']),
+  'Nhắc theo hạn, loại trùng, không gộp nhầm mã hiệp ước và mã hợp đồng');
+var nhacHtml = nhacUI.htmlHangCanXuLy(tinNhac[1]);
+ktra(nhacHtml.includes('data-viec="hopdong"') && nhacHtml.includes('&lt;b&gt;Chỉ huy&lt;/b&gt;') &&
+  !nhacHtml.includes('<b>Chỉ huy</b>'), 'Lời nhắc dẫn đúng tab và không chèn HTML tên chỉ huy');
+nhacSt.now = 160;
+ktra(!locNhac().length, 'Bỏ nhắc khi đồng hồ chạm hạn dù chưa đồng bộ');
 var p1Sources = phaseAlerts.filter(function (a) { return a.priority === 1; }).map(function (a) { return a.source; });
 ktra(p1Sources.indexOf('maintenance_debt') < p1Sources.indexOf('food_deficit') &&
   p1Sources.indexOf('food_deficit') < p1Sources.indexOf('power_deficit') &&
@@ -751,7 +777,9 @@ var sharedActual = duyNhat(layHandler(SRC.app, 'var ACT = {'));
 var soloActual = duyNhat(layHandler(SRC.solo, 'APP.themACT({'));
 var mpActual = duyNhat(layHandler(SRC.mp, 'APP.themACT({'));
 MP_ACTIONS.push('quy-mo', 'quy-xac-nhan');
-MP_ACTIONS.push('hd-mo', 'hd-gui', 'hd-tra-loi', 'hd-ky', 'uoc-mo', 'uoc-xac-nhan');
+MP_ACTIONS.push('dat-mua', 'xac-nhan-mua', 'huy-mua');
+MP_ACTIONS.push('gia-mo', 'gia-luu', 'gia-bo');
+MP_ACTIONS.push('hd-mo', 'hd-gui', 'hd-tra-loi', 'hd-ky', 'hd-doi-tac', 'uoc-mo', 'uoc-xac-nhan');
 SHARED_ACTIONS.push('nhan-tan-thu', 'dong-tom-tat', 'loc-tin', 'diem-danh', 'nhan-ngay');
 ktra(bangNhau(sharedActual, SHARED_ACTIONS.sort()), 'exact shared action ownership');
 ktra(bangNhau(soloActual, SOLO_ACTIONS), 'exact solo action registrations');

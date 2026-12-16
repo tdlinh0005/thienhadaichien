@@ -1261,6 +1261,9 @@ function nextTimelineCandidate(st, ownerAccountId, options, localOnly) {
   }
   if (isFinite(giaoLuc)) best = candidate('LOCAL_EVENT', giaoLuc, 0, 0,
     'market-delivery', null, function () { G.nhanHangCho(st, st.now); });
+  var hanCho = G.hanCho(st);
+  if (finiteDue(hanCho)) best = betterCandidate(candidate('LOCAL_EVENT', hanCho, 0, 3,
+    'market-expiry', null, function () { G.hoanLenh(st); }), best);
   if (st.dauTuST && st.dauTuST.von > 0 && finiteDue(st.dauTuST.ketThucAt))
     best = betterCandidate(candidate('LOCAL_EVENT', st.dauTuST.ketThucAt, 0, 1,
       'market-investment', null, function () { G.daoHanST(st); }), best);
